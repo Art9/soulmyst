@@ -15,6 +15,7 @@ h1{font-family:Georgia,"DejaVu Serif",serif;font-size:20px;text-align:center;mar
 #goto{display:none;text-align:center;margin:2px 0 8px}#goto input[type=text]{font-size:18px;width:9.5em;padding:6px 8px;border:1px solid #a8863a;border-radius:8px;background:#fffaf0;color:#1f2a4a;text-align:center}#goto button{font-size:16px;padding:7px 10px;margin-left:4px;border:1px solid #a8863a;border-radius:8px;background:#1f2a4a;color:#fff}#goto button.l{background:#fffaf0;color:#1f2a4a}#gerr{color:#b3261e;font-size:14px;margin-top:4px;min-height:1px}
 #hint{text-align:center;font-size:13px;color:#7a7468;margin:2px 0 6px}
 #ppl{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;margin:0 0 4px;-webkit-overflow-scrolling:touch}#ppl button{flex:none;font-size:15px;padding:6px 12px;border:1px solid #a8863a;background:#fffaf0;color:#1f2a4a;border-radius:16px;white-space:nowrap}#ppl button.on{background:#1f2a4a;color:#fff}#ppl button.add{border-style:dashed;color:#7a6a40}
+#psheet{position:fixed;inset:0;z-index:50;background:#f8f4ea;display:none;flex-direction:column;padding:10px 10px 0}#psheet .ph{display:flex;gap:8px}#psheet #pq{flex:1;font-size:18px;padding:9px 10px;border:1px solid #a8863a;border-radius:10px;background:#fffaf0;color:#1f2a4a}#psheet #px{font-size:18px;padding:0 14px;border:1px solid #a8863a;border-radius:10px;background:#fffaf0;color:#1f2a4a}#psheet .ps{display:flex;gap:6px;margin:8px 0}#psheet .ps button{font-size:14px;padding:6px 10px;border:1px solid #a8863a;background:#fffaf0;color:#1f2a4a;border-radius:14px}#psheet .ps button.on{background:#1f2a4a;color:#fff}#psheet .pl{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}#psheet .pr{display:flex;align-items:center;gap:8px;padding:11px 6px;border-bottom:1px solid #e6dcc3;font-size:17px;color:#1f2a4a}#psheet .pr.on{background:#efe5cc;border-radius:8px}#psheet .pf{width:30px;text-align:center;font-size:21px;color:#a8863a;flex:none}#psheet .pn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#psheet .pn small{display:block;font-size:13px;color:#7a7468}#psheet .pt{flex:none;font-weight:bold;font-size:16px}#psheet .pg{text-align:center;font-size:13px;color:#7a7468;padding:10px 4px 14px}
 #tabs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:4px 0 8px}
 #tabs button{font-size:14px;padding:6px 10px;border:1px solid #a8863a;background:#fffaf0;color:#1f2a4a;border-radius:14px}
 #tabs button.on{background:#1f2a4a;color:#fff}
@@ -353,20 +354,60 @@ if(WM){ YW=windows(t0,-7,365).filter(o=>o.end>=-7&&o.start<=365); WI=Math.max(0,
 // switch between «Ваш день» and «Волны на год» inside the same window
 if(!GROUP){ const b=document.createElement('button'); b.textContent=WM?WMT.toDay:WMT.toWaves; b.onclick=()=>{window.scrollTo(0,0);const h=location.hash.slice(1).replace(/&?w=1/,'');location.replace(location.pathname+'#'+h+(WM?'':'&w=1'));location.reload()}; el('bb').prepend(b); }
 
-// ---- person switcher: «Я» + saved people (p=name~date~rank|…) — switches the whole page without reloading ----
+// ---- person switcher: «Я» + favourites/recent chips + «Все» sheet with search and today's state (p=name~date~rank|…) ----
 if(!GROUP&&q.get('b')){
   const ME={n:(LG==='ru'?'Я':LG==='en'?'Me':'Yo'),b:q.get('b'),r:q.get('r'),who:(q.get('n')||'').trim()};
   const PL=[ME,...(q.get('p')||'').split('|').map(s=>s.split('~')).filter(a=>a.length>=2&&pd(a[1])!=null).map(([n,b,r])=>({n,b,r,who:n}))];
   let PI=Math.max(0,Math.min(PL.length-1,+q.get('s')||0));
-  const ADD={ru:'➕ Добавить',en:'➕ Add',es:'➕ Añadir',pt:'➕ Adicionar'}[LG]||'➕ Добавить';
-  const chips=()=>{el('ppl').innerHTML=PL.map((p,i)=>`<button data-i="${i}" class="${i===PI?'on':''}">${i===0?'👤 ':''}${p.n.replace(/</g,'&lt;')}</button>`).join('')+`<button class="add">${ADD}</button>`;
-    el('ppl').querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>pickPerson(+b.dataset.i)); el('ppl').querySelector('.add').onclick=()=>{try{window._go('addperson')}catch(e){}};};
+  const TX={ru:{add:'➕ Добавить',all:'☰ Все',find:'Поиск по имени',az:'А–Я',hard:'Сначала трудный день',leg:'🟢 подъём · 🟡 середина · 🔴 спад · ⚠ критический день',none:'Никого не нашлось',close:'Закрыть',star:'☆ — закрепить вверху'},
+    en:{add:'➕ Add',all:'☰ All',find:'Search by name',az:'A–Z',hard:'Hard day first',leg:'🟢 rising · 🟡 middle · 🔴 low · ⚠ critical day',none:'Nobody found',close:'Close',star:'☆ — pin to the top'},
+    es:{add:'➕ Añadir',all:'☰ Todos',find:'Buscar por nombre',az:'A–Z',hard:'Día difícil primero',leg:'🟢 subida · 🟡 medio · 🔴 bajada · ⚠ día crítico',none:'No se encontró a nadie',close:'Cerrar',star:'☆ — fijar arriba'},
+    pt:{add:'➕ Adicionar',all:'☰ Todos',find:'Buscar pelo nome',az:'A–Z',hard:'Dia difícil primeiro',leg:'🟢 alta · 🟡 meio · 🔴 baixa · ⚠ dia crítico',none:'Ninguém encontrado',close:'Fechar',star:'☆ — fixar no topo'}}[LG]||null;
+  const tx=TX||{add:'➕ Добавить',all:'☰ Все',find:'Поиск',az:'А–Я',hard:'Сначала трудный день',leg:'',none:'—',close:'×',star:''};
+  const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'), key=p=>p.n+'~'+p.b;
+  // favourites and recently opened people are kept on the phone only (localStorage), never sent anywhere
+  const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem('sm_'+k))||d}catch(e){return d}}, lsw=(k,v)=>{try{localStorage.setItem('sm_'+k,JSON.stringify(v))}catch(e){}};
+  let FAV=ls('fav',[]), REC=ls('rec',[]);
+  const MAXCHIPS=6;
+  const st=p=>{const t=(today-pd(p.b))/DAY,pc=Math.round(apc(t)),cr=P.filter(x=>crit(t,x)).length;return {pc,cr,e:pc>=60?'🟢':pc>=40?'🟡':'🔴'}};
+  const chipIdx=()=>{ if(PL.length<=MAXCHIPS+1) return PL.map((_,i)=>i);
+    const out=[0], push=i=>{if(i>0&&!out.includes(i)&&out.length<MAXCHIPS+1)out.push(i)}, ix=k=>PL.findIndex(p=>key(p)===k);
+    FAV.forEach(k=>push(ix(k))); REC.forEach(k=>push(ix(k))); for(let i=1;i<PL.length;i++)push(i); if(!out.includes(PI))out[out.length-1]=PI; return out; };
+  const chips=()=>{ const ids=chipIdx(), more=PL.length>ids.length;
+    el('ppl').innerHTML=ids.map(i=>`<button data-i="${i}" class="${i===PI?'on':''}">${i===0?'👤 ':''}${esc(PL[i].n)}</button>`).join('')+(more?`<button class="all">${tx.all} (${PL.length-1})</button>`:'')+`<button class="add">${tx.add}</button>`;
+    el('ppl').querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>pickPerson(+b.dataset.i));
+    const ab=el('ppl').querySelector('.all'); if(ab) ab.onclick=openSheet;
+    el('ppl').querySelector('.add').onclick=()=>{try{window._go('addperson')}catch(e){}}; };
+  // ---- «Все» sheet ----
+  let SORT=ls('sort','az'), sh=null;
+  function openSheet(){
+    if(!sh){ sh=document.createElement('div'); sh.id='psheet';
+      sh.innerHTML=`<div class="ph"><input id="pq" type="search" placeholder="${tx.find}" autocomplete="off"><button id="px">✕</button></div><div class="ps"><button data-s="az"></button><button data-s="hard"></button></div><div class="pl" id="plist"></div><div class="pg">${tx.leg}<br>${tx.star}</div>`;
+      document.body.appendChild(sh);
+      sh.querySelector('#px').onclick=closeSheet; sh.querySelector('#pq').oninput=renderList;
+      sh.querySelectorAll('.ps button').forEach(b=>b.onclick=()=>{SORT=b.dataset.s;lsw('sort',SORT);renderList()});
+      try{Telegram.WebApp.BackButton.onClick(closeSheet)}catch(e){} }
+    sh.querySelector('#pq').value=''; sh.style.display='flex'; document.body.style.overflow='hidden'; renderList();
+    try{Telegram.WebApp.BackButton.show()}catch(e){} }
+  function closeSheet(){ if(sh) sh.style.display='none'; document.body.style.overflow=''; try{Telegram.WebApp.BackButton.hide()}catch(e){} }
+  function renderList(){
+    sh.querySelectorAll('.ps button').forEach(b=>{b.textContent=tx[b.dataset.s];b.className=b.dataset.s===SORT?'on':''});
+    const qs=sh.querySelector('#pq').value.trim().toLowerCase();
+    let rows=PL.map((p,i)=>({p,i,s:st(p),f:FAV.includes(key(p))})).filter(r=>!qs||r.p.n.toLowerCase().includes(qs)||(r.p.who||'').toLowerCase().includes(qs));
+    const az=(a,b)=>a.p.n.localeCompare(b.p.n,LG);
+    rows.sort((a,b)=>(a.i===0?-1:b.i===0?1:0)||(b.f-a.f)||(SORT==='hard'?(b.s.cr-a.s.cr)||(a.s.pc-b.s.pc):0)||az(a,b));
+    el('plist').innerHTML=rows.length?rows.map(r=>`<div class="pr${r.i===PI?' on':''}" data-i="${r.i}">${r.i===0?'<span class="pf">👤</span>':`<span class="pf" data-f="${r.i}">${r.f?'★':'☆'}</span>`}<span class="pn">${esc(r.p.n)}<small>${r.p.b.split('-').reverse().join('.')}</small></span><span class="pt">${r.s.cr?'⚠ ':''}${r.s.e} ${r.s.pc}%</span></div>`).join(''):`<div class="pg">${tx.none}</div>`;
+    el('plist').querySelectorAll('.pr').forEach(d=>d.onclick=ev=>{ const f=ev.target.closest('[data-f]');
+      if(f){ const k=key(PL[+f.dataset.f]); FAV=FAV.includes(k)?FAV.filter(x=>x!==k):[k,...FAV]; lsw('fav',FAV); try{Telegram.WebApp.HapticFeedback.selectionChanged()}catch(e){} renderList(); chips(); return; }
+      closeSheet(); pickPerson(+d.dataset.i); }); }
   function pickPerson(i){ PI=i; const p=PL[i]; t0=(today-pd(p.b))/DAY; MYW=cwOf(p.r); TH=null; ARR=null; WINS=null;
+    if(i>0){ const k=key(p); REC=[k,...REC.filter(x=>x!==k)].slice(0,10); lsw('rec',REC); }
     el('who').textContent=(p.who?'👤 '+p.who+' · ':'🎂 ')+p.b.split('-').reverse().join('.'); chips();
     try{Telegram.WebApp.HapticFeedback.selectionChanged()}catch(e){}
     if(WM){ YW=windows(t0,-7,365).filter(o=>o.end>=-7&&o.start<=365); goWave(Math.max(0,YW.findIndex(o=>o.end>=0))); } else draw(); }
-  if(PL.length>1||true){ chips(); if(PI) setTimeout(()=>pickPerson(PI),0); }
+  chips(); if(PI) setTimeout(()=>pickPerson(PI),0);
 }
+
 // ---- subscribers: offer the morning forecast at 8:00 of the phone's timezone (bot passes s=1 and its current tz in ut) ----
 { const ptz=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){return ''}})(), ut=q.get('ut')||'Europe/Kyiv';
   const same=(a,b)=>{try{const t=new Date(),f=z=>t.toLocaleString('en-US',{timeZone:z});return f(a)===f(b)}catch(e){return a===b}};
