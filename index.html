@@ -360,12 +360,12 @@ if(!GROUP&&q.get('b')){
   let PI=Math.max(0,Math.min(PL.length-1,+q.get('s')||0));
   const ADD={ru:'➕ Добавить',en:'➕ Add',es:'➕ Añadir',pt:'➕ Adicionar'}[LG]||'➕ Добавить';
   const chips=()=>{el('ppl').innerHTML=PL.map((p,i)=>`<button data-i="${i}" class="${i===PI?'on':''}">${i===0?'👤 ':''}${p.n.replace(/</g,'&lt;')}</button>`).join('')+`<button class="add">${ADD}</button>`;
-    el('ppl').querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>pick(+b.dataset.i)); el('ppl').querySelector('.add').onclick=()=>{try{window._go('addperson')}catch(e){}};};
-  function pick(i){ PI=i; const p=PL[i]; t0=(today-pd(p.b))/DAY; MYW=cwOf(p.r); TH=null; ARR=null; WINS=null;
+    el('ppl').querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>pickPerson(+b.dataset.i)); el('ppl').querySelector('.add').onclick=()=>{try{window._go('addperson')}catch(e){}};};
+  function pickPerson(i){ PI=i; const p=PL[i]; t0=(today-pd(p.b))/DAY; MYW=cwOf(p.r); TH=null; ARR=null; WINS=null;
     el('who').textContent=(p.who?'👤 '+p.who+' · ':'🎂 ')+p.b.split('-').reverse().join('.'); chips();
     try{Telegram.WebApp.HapticFeedback.selectionChanged()}catch(e){}
     if(WM){ YW=windows(t0,-7,365).filter(o=>o.end>=-7&&o.start<=365); goWave(Math.max(0,YW.findIndex(o=>o.end>=0))); } else draw(); }
-  if(PL.length>1||true){ chips(); if(PI) setTimeout(()=>pick(PI),0); }
+  if(PL.length>1||true){ chips(); if(PI) setTimeout(()=>pickPerson(PI),0); }
 }
 // ---- subscribers: offer the morning forecast at 8:00 of the phone's timezone (bot passes s=1 and its current tz in ut) ----
 { const ptz=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){return ''}})(), ut=q.get('ut')||'Europe/Kyiv';
