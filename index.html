@@ -14,6 +14,7 @@ h1{font-family:Georgia,"DejaVu Serif",serif;font-size:20px;text-align:center;mar
 #date.go{cursor:pointer}#date.go:before{content:"✎ ";font-size:20px;font-weight:bold;color:#8a6a1c}
 #goto{display:none;text-align:center;margin:2px 0 8px}#goto input[type=text]{font-size:18px;width:9.5em;padding:6px 8px;border:1px solid #a8863a;border-radius:8px;background:#fffaf0;color:#1f2a4a;text-align:center}#goto button{font-size:16px;padding:7px 10px;margin-left:4px;border:1px solid #a8863a;border-radius:8px;background:#1f2a4a;color:#fff}#goto button.l{background:#fffaf0;color:#1f2a4a}#gerr{color:#b3261e;font-size:14px;margin-top:4px;min-height:1px}
 #hint{text-align:center;font-size:13px;color:#7a7468;margin:2px 0 6px}
+#ppl{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;margin:0 0 4px;-webkit-overflow-scrolling:touch}#ppl button{flex:none;font-size:15px;padding:6px 12px;border:1px solid #a8863a;background:#fffaf0;color:#1f2a4a;border-radius:16px;white-space:nowrap}#ppl button.on{background:#1f2a4a;color:#fff}#ppl button.add{border-style:dashed;color:#7a6a40}
 #tabs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:4px 0 8px}
 #tabs button{font-size:14px;padding:6px 10px;border:1px solid #a8863a;background:#fffaf0;color:#1f2a4a;border-radius:14px}
 #tabs button.on{background:#1f2a4a;color:#fff}
@@ -31,7 +32,7 @@ svg{width:100%;height:auto;display:block;touch-action:none}
 .card{background:#fffaf0;border:1px solid #e0d3b0;border-radius:10px;padding:10px 12px;margin:10px 0;font-size:15px;line-height:1.45}.card h3{margin:0 0 6px;font-size:17px;font-family:Georgia,"DejaVu Serif",serif}.rt{font-size:14px;color:#4a4030;margin-top:4px;line-height:1.4}
 .note{text-align:center;color:#7a7468;font-size:13px;margin-top:8px}
 </style></head><body><div id="wrap">
-<div id="old"></div><h1 id="h"></h1><div id="who"></div><div id="tzb" class="card" style="display:none;text-align:center"></div><div id="date"></div><div id="goto"><input type="text" id="gin" inputmode="numeric" maxlength="10" autocomplete="off"><button id="gok"></button><button id="gcal" class="l">📅</button><input type="date" id="gdt" style="position:absolute;opacity:0;width:1px;height:1px;pointer-events:none"><div id="gerr"></div></div><div id="tabs"></div><div id="hint"></div>
+<div id="old"></div><h1 id="h"></h1><div id="who"></div><div id="ppl"></div><div id="tzb" class="card" style="display:none;text-align:center"></div><div id="date"></div><div id="goto"><input type="text" id="gin" inputmode="numeric" maxlength="10" autocomplete="off"><button id="gok"></button><button id="gcal" class="l">📅</button><input type="date" id="gdt" style="position:absolute;opacity:0;width:1px;height:1px;pointer-events:none"><div id="gerr"></div></div><div id="tabs"></div><div id="hint"></div>
 <div id="yr" style="display:none;margin:2px 0 8px"></div><svg id="c" viewBox="0 0 1080 1215"></svg>
 <div class="nav"><button id="pv">◀ 7</button><button id="td"></button><button id="nx">7 ▶</button></div><div class="card" id="wv" style="display:none"></div>
 <div class="card" id="lun"></div><div class="card" id="bio"></div><div id="leg"></div><div class="sum" id="sum"></div><div class="note" id="note"></div><div class="nav" id="bb"></div>
@@ -63,7 +64,8 @@ const pd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?Date.UTC(+
 const now=new Date(), today=pd(q.get('d'))||Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()), DAY=864e5;
 // group mode: m=Name~YYYY-MM-DD|Name~YYYY-MM-DD ; single mode: b=YYYY-MM-DD
 const members=(q.get('m')||'').split('|').map(s=>s.split('~')).filter(a=>a.length>=2&&pd(a[1])!=null).map(([n,b,r])=>({n,t0:(today-pd(b))/DAY,w:cwOf(r)}));
-const MYW=cwOf(q.get('r')), GROUP=members.length>=2, WM=q.get('w')==='1'&&members.length<2, t0=GROUP?0:((today-(pd(q.get('b'))??today))/DAY);
+const GROUP=members.length>=2, WM=q.get('w')==='1'&&members.length<2;
+let MYW=cwOf(q.get('r')), t0=GROUP?0:((today-(pd(q.get('b'))??today))/DAY);   // let: the person switcher changes them
 const BEFORE=10,N=21,W=1080,L=84,R=1064,TT=78,B=1095,CW=(R-L)/N,MID=(TT+B)/2,AMP=(B-TT)/2-12;
 let PIN=false, center=0, sel=0, tab=-2;   // (reset to -1 below for the personal chart)            // -2 = all rhythms of all members, -1 = overall tone, 0..6 = one rhythm
 const DASH=['','22 10','5 9','24 8 5 8','12 6','2 6'];
@@ -213,7 +215,7 @@ const LU={ru:{h1:'1. Лунный день',h2:'2. Ваши биоритмы',fr
       '<b>Рикта — «пустой».</b> Энергия рассеивается: не начинайте важного, лучше завершать, убирать лишнее, отдыхать и очищаться.',
       '<b>Пурна — «полный».</b> День наполненности: удачен для завершения, важных событий, благодарности и духовной практики.'],
    sp:{8:'Аштами — день внутренней работы: возможны напряжение и конфликты, полезны практика и сдержанность.',11:'Экадаши — день очищения: традиционно лёгкое питание или пост, молитва, медитация, меньше суеты.',14:'Чатурдаши — самый напряжённый день перед пиком цикла: берегите силы, избегайте рисков.',15:'Пурнима — полнолуние: чувства на максимуме, хорошо для духовной практики, хуже — для споров.',30:'Амавасья — новолуние: время тишины, итогов и новых намерений; не начинайте больших дел.'},
-   menu:'◂ Главное меню',bd:'✏️ Изменить дату'},
+   menu:'◂ Главное меню',bd:'➕ Добавить человека'},
  en:{h1:'1. Lunar day',h2:'2. Your biorhythms',from:'from',to:'until',next:(n,nm,t)=>`From ${t} <b>lunar day ${n} — ${nm}</b> begins.`,
    wax:'Shukla paksha (waxing Moon)',wane:'Krishna paksha (waning Moon)',ld:n=>`Lunar day ${n}`,moon:(il,sg,nk)=>`Moon ${il}%, in ${sg}, nakshatra ${nk}.`,
    names:['Pratipada','Dvitiya','Tritiya','Chaturthi','Panchami','Shashthi','Saptami','Ashtami','Navami','Dashami','Ekadashi','Dvadashi','Trayodashi','Chaturdashi','Purnima','Amavasya'],
@@ -223,7 +225,7 @@ const LU={ru:{h1:'1. Лунный день',h2:'2. Ваши биоритмы',fr
       '<b>Rikta — "empty".</b> Energy scatters: don\'t start important things; better to finish, clear out, rest and cleanse.',
       '<b>Purna — "full".</b> A day of fullness: good for completion, important events, gratitude and spiritual practice.'],
    sp:{8:'Ashtami — a day of inner work: tension and conflicts are possible; practice and restraint help.',11:'Ekadashi — a day of cleansing: light food or fasting, prayer, meditation, less bustle.',14:'Chaturdashi — the most intense day before the peak of the cycle: save energy, avoid risks.',15:'Purnima — full Moon: feelings at their height; good for spiritual practice, bad for arguments.',30:'Amavasya — new Moon: a time of silence, summing up and new intentions; don\'t start big things.'},
-   menu:'◂ Main menu',bd:'✏️ Change date'}};
+   menu:'◂ Main menu',bd:'➕ Add a person'}};
 LU.es={...LU.en,h1:'1. Día lunar',h2:'2. Tus biorritmos',from:'desde',to:'hasta',next:(n,nm,t)=>`Desde las ${t} comienza el <b>día lunar ${n} — ${nm}</b>.`,wax:'Shukla paksha (luna creciente)',wane:'Krishna paksha (luna menguante)',ld:n=>`Día lunar ${n}`,moon:(il,sg,nk)=>`Luna ${il}%, en ${sg}, nakshatra ${nk}.`,menu:'◂ Menú principal',bd:'✏️ Cambiar fecha'};
 LU.pt={...LU.en,h1:'1. Dia lunar',h2:'2. Seus biorritmos',from:'de',to:'até',next:(n,nm,t)=>`A partir das ${t} começa o <b>dia lunar ${n} — ${nm}</b>.`,wax:'Shukla paksha (lua crescente)',wane:'Krishna paksha (lua minguante)',ld:n=>`Dia lunar ${n}`,moon:(il,sg,nk)=>`Lua ${il}%, em ${sg}, nakshatra ${nk}.`,menu:'◂ Menu principal',bd:'✏️ Mudar data'};
 const LX=LU[LG]||LU.en;
@@ -274,7 +276,7 @@ function dayCards(){ const ok=!GROUP&&DL&&!WM; el('lun').style.display=ok&&AS?''
   try{el('lun').innerHTML=lunarHtml(sel);}catch(e){el('lun').style.display='none';} el('bio').innerHTML=bioHtml(sel); }
 { const bn=q.get('bn')||'SoulMystBot', go=p=>{try{const W=Telegram.WebApp;if(W.initData&&!W.initDataUnsafe.query_id){W.sendData(p);return}if(p==='menu'){W.close();W.openTelegramLink(`https://t.me/${bn}?start=${p}`)}else W.openTelegramLink(`https://t.me/${bn}?start=${p}`)}catch(e){location.href=`https://t.me/${bn}?start=${p}`}};
   el('bb').innerHTML=`<button id="bm">${LX.menu}</button>`+(GROUP?'':`<button id="bd">${LX.bd}</button>`);
-  el('bm').onclick=()=>go('menu'); if(!GROUP) el('bd').onclick=()=>go('setbirth'); }
+  el('bm').onclick=()=>go('menu'); if(!GROUP) el('bd').onclick=()=>go('addperson'); window._go=go; }
 const svg=el('c');
 function pick(ev){const r=svg.getBoundingClientRect(),px=(ev.clientX-r.left)/r.width*W,i=Math.max(0,Math.min(N-1,Math.floor((px-L)/CW))),ns=center-BEFORE+i;
   if(ns!==sel){sel=ns;draw();try{Telegram.WebApp.HapticFeedback.selectionChanged()}catch(e){}}}
@@ -350,6 +352,21 @@ if(WM){ YW=windows(t0,-7,365).filter(o=>o.end>=-7&&o.start<=365); WI=Math.max(0,
   const _hint=()=>{el('hint').textContent=WMT.hint}; _hint(); }
 // switch between «Ваш день» and «Волны на год» inside the same window
 if(!GROUP){ const b=document.createElement('button'); b.textContent=WM?WMT.toDay:WMT.toWaves; b.onclick=()=>{window.scrollTo(0,0);const h=location.hash.slice(1).replace(/&?w=1/,'');location.replace(location.pathname+'#'+h+(WM?'':'&w=1'));location.reload()}; el('bb').prepend(b); }
+
+// ---- person switcher: «Я» + saved people (p=name~date~rank|…) — switches the whole page without reloading ----
+if(!GROUP&&q.get('b')){
+  const ME={n:(LG==='ru'?'Я':LG==='en'?'Me':'Yo'),b:q.get('b'),r:q.get('r'),who:(q.get('n')||'').trim()};
+  const PL=[ME,...(q.get('p')||'').split('|').map(s=>s.split('~')).filter(a=>a.length>=2&&pd(a[1])!=null).map(([n,b,r])=>({n,b,r,who:n}))];
+  let PI=Math.max(0,Math.min(PL.length-1,+q.get('s')||0));
+  const ADD={ru:'➕ Добавить',en:'➕ Add',es:'➕ Añadir',pt:'➕ Adicionar'}[LG]||'➕ Добавить';
+  const chips=()=>{el('ppl').innerHTML=PL.map((p,i)=>`<button data-i="${i}" class="${i===PI?'on':''}">${i===0?'👤 ':''}${p.n.replace(/</g,'&lt;')}</button>`).join('')+`<button class="add">${ADD}</button>`;
+    el('ppl').querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>pick(+b.dataset.i)); el('ppl').querySelector('.add').onclick=()=>{try{window._go('addperson')}catch(e){}};};
+  function pick(i){ PI=i; const p=PL[i]; t0=(today-pd(p.b))/DAY; MYW=cwOf(p.r); TH=null; ARR=null; WINS=null;
+    el('who').textContent=(p.who?'👤 '+p.who+' · ':'🎂 ')+p.b.split('-').reverse().join('.'); chips();
+    try{Telegram.WebApp.HapticFeedback.selectionChanged()}catch(e){}
+    if(WM){ YW=windows(t0,-7,365).filter(o=>o.end>=-7&&o.start<=365); goWave(Math.max(0,YW.findIndex(o=>o.end>=0))); } else draw(); }
+  if(PL.length>1||true){ chips(); if(PI) setTimeout(()=>pick(PI),0); }
+}
 // ---- subscribers: offer the morning forecast at 8:00 of the phone's timezone (bot passes s=1 and its current tz in ut) ----
 { const ptz=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){return ''}})(), ut=q.get('ut')||'Europe/Kyiv';
   const same=(a,b)=>{try{const t=new Date(),f=z=>t.toLocaleString('en-US',{timeZone:z});return f(a)===f(b)}catch(e){return a===b}};
