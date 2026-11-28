@@ -368,7 +368,7 @@ if(!GROUP&&q.get('b')){
   // favourites and recently opened people are kept on the phone only (localStorage), never sent anywhere
   const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem('sm_'+k))||d}catch(e){return d}}, lsw=(k,v)=>{try{localStorage.setItem('sm_'+k,JSON.stringify(v))}catch(e){}};
   let FAV=ls('fav',[]), REC=ls('rec',[]);
-  const MAXCHIPS=6;
+  const MAXCHIPS=3;
   const st=p=>{const t=(today-pd(p.b))/DAY,pc=Math.round(apc(t)),cr=P.filter(x=>crit(t,x)).length;return {pc,cr,e:pc>=60?'🟢':pc>=40?'🟡':'🔴'}};
   const chipIdx=()=>{ if(PL.length<=MAXCHIPS+1) return PL.map((_,i)=>i);
     const out=[0], push=i=>{if(i>0&&!out.includes(i)&&out.length<MAXCHIPS+1)out.push(i)}, ix=k=>PL.findIndex(p=>key(p)===k);
