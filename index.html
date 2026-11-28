@@ -367,13 +367,14 @@ if(!GROUP&&q.get('b')){
   const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'), key=p=>p.n+'~'+p.b;
   // favourites and recently opened people are kept on the phone only (localStorage), never sent anywhere
   const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem('sm_'+k))||d}catch(e){return d}}, lsw=(k,v)=>{try{localStorage.setItem('sm_'+k,JSON.stringify(v))}catch(e){}};
-  let FAV=ls('fav',[]), REC=ls('rec',[]);
+  let FAV=ls('fav',[]), REC=ls('rec',[]); const REC0=REC.slice();   // chip order uses the list as it was on opening, so chips don't jump while tapping
   const MAXCHIPS=3;
   const st=p=>{const t=(today-pd(p.b))/DAY,pc=Math.round(apc(t)),cr=P.filter(x=>crit(t,x)).length;return {pc,cr,e:pc>=60?'🟢':pc>=40?'🟡':'🔴'}};
-  const chipIdx=()=>{ if(PL.length<=MAXCHIPS+1) return PL.map((_,i)=>i);
-    const out=[0], push=i=>{if(i>0&&!out.includes(i)&&out.length<MAXCHIPS+1)out.push(i)}, ix=k=>PL.findIndex(p=>key(p)===k);
-    FAV.forEach(k=>push(ix(k))); REC.forEach(k=>push(ix(k))); for(let i=1;i<PL.length;i++)push(i); if(!out.includes(PI))out[out.length-1]=PI; return out; };
-  const chips=()=>{ const ids=chipIdx(), more=PL.length>ids.length;
+  // chips next to «Я»: ONLY ★ favourites; more than MAXCHIPS → the most recently opened favourites first, then newest star
+  const chipIdx=()=>{ const out=[0], ix=k=>PL.findIndex(p=>key(p)===k), fav=FAV.map(ix).filter(i=>i>0);
+    const rank=i=>{const r=REC0.indexOf(key(PL[i]));return r<0?1e6+fav.indexOf(i):r};
+    fav.slice().sort((a,b)=>rank(a)-rank(b)).slice(0,MAXCHIPS).forEach(i=>{if(!out.includes(i))out.push(i)}); return out; };
+  const chips=()=>{ const ids=chipIdx(), more=PL.length>1;
     el('ppl').innerHTML=ids.map(i=>`<button data-i="${i}" class="${i===PI?'on':''}">${i===0?'👤 ':''}${esc(PL[i].n)}</button>`).join('')+(more?`<button class="all">${tx.all} (${PL.length-1})</button>`:'')+`<button class="add">${tx.add}</button>`;
     el('ppl').querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>pickPerson(+b.dataset.i));
     const ab=el('ppl').querySelector('.all'); if(ab) ab.onclick=openSheet;
