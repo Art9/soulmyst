@@ -108,6 +108,10 @@ function series(){
 const x=d=>L+(d-center+BEFORE+0.5)*CW, y=v=>MID-v*AMP, el=id=>document.getElementById(id);
 el('h').textContent=GROUP?X.hg:X.h;
 // whose chart: name + birth date under the title (the minimized-window title is the bot name and can't be changed)
+// circle chart: «💞 Пара «Мы»: Артём, Катя» — first 5 names, then «и ещё N»
+if(GROUP){const CT={ru:{pair:'💞 Пара',family:'👨‍👩‍👧 Семья',work:'💼 Работа',other:'👥 Круг',more:n=>' и ещё '+n},en:{pair:'💞 Couple',family:'👨‍👩‍👧 Family',work:'💼 Work',other:'👥 Circle',more:n=>' and '+n+' more'},es:{pair:'💞 Pareja',family:'👨‍👩‍👧 Familia',work:'💼 Trabajo',other:'👥 Círculo',more:n=>' y '+n+' más'},pt:{pair:'💞 Casal',family:'👨‍👩‍👧 Família',work:'💼 Trabalho',other:'👥 Círculo',more:n=>' e mais '+n}};
+  const T=CT[q.get('l')||'ru']||CT.en, cn=(q.get('cn')||'').trim(), ns=members.map(m=>m.n);
+  const tl=T[q.get('ct')]||T.other; el('who').textContent=tl+(cn&&cn.toLowerCase()!==tl.replace(/^\S+\s/,'').toLowerCase()?' «'+cn+'»':'')+': '+ns.slice(0,5).join(', ')+(ns.length>5?T.more(ns.length-5):'');}
 if(!GROUP&&q.get('b')){const b=q.get('b').split('-').reverse().join('.'),n=(q.get('n')||'').trim();el('who').textContent=(n?'👤 '+n+' · ':'🎂 ')+b;}
 // stale-window check: the newest window (largest v) records itself in Telegram CloudStorage; older windows show a banner
 if(!GROUP){const OLD={ru:['⚠️ Дата изменена — это старый график','Открыть актуальный'],en:['⚠️ The date was changed — this chart is outdated','Open the current one'],es:['⚠️ La fecha cambió: este gráfico es antiguo','Abrir el actual'],pt:['⚠️ A data foi alterada — este gráfico é antigo','Abrir o atual']}[q.get('l')]||0;
