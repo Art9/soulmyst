@@ -295,10 +295,10 @@ function pdToggle(){ PDOPEN=!PDOPEN; dayCards(); if(PDOPEN){ const b=document.ge
 // pair: animated picture of the chakra exchange (pairviz.js), redrawn ~15 fps while visible
 const PVH={ru:'Обмен энергией чакр в этот день',en:'Chakra exchange this day',es:'Intercambio de chakras este día',pt:'Troca de chakras neste dia'};
 function pvHtml(){ return typeof PV!=='undefined'&&members.length===2?`<h3>${PVH[LG]||PVH.en}</h3><div id="pvz" style="margin:4px -4px 10px;border-radius:10px;overflow:hidden;line-height:0"></div>`:''; }
-let PVT0=null;
+let PVT0=null; const PVME={ru:'Я',en:'Me',es:'Yo',pt:'Eu'};   // the user is always «Я» on the picture
 function pvTick(ts){ const box=document.getElementById('pvz');
   if(box&&!document.hidden){ try{ if(PVT0==null)PVT0=ts; const mi=q.get('mi'), mn=q.get('mn'), FL={a:'a→b',b:'b→a',p:'both+',m:'both−'}, fl=(q.get('fl')||'').split('').map(c=>FL[c]||null);
-      const ps=members.map((m,i)=>({name:mi!=null&&+mi===i&&mn?mn:m.n,date:m.b,rank:m.r,sex:m.x||''}));
+      const ps=members.map((m,i)=>({name:mi!=null&&+mi===i?(PVME[LG]||PVME.en):m.n,date:m.b,rank:m.r,sex:m.x||''}));
       box.innerHTML=PV.pairVizSvg(ps[0],ps[1],fl.length===7?fl:null,today+sel*DAY,{lang:LG==='ru'?'ru':'en',t:(ts-PVT0)/1000}).replace(/ width="1080" height="\d+"/,' width="100%"'); }catch(e){ box.style.display='none'; } }
   setTimeout(()=>requestAnimationFrame(pvTick),66); }
 if(typeof PV!=='undefined'&&members.length===2) requestAnimationFrame(pvTick);
