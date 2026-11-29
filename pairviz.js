@@ -83,7 +83,7 @@ function glowDot(x, y, k, pc, wt, cr, t, ph = 0) {
   const lv = pc / 100, c = COL[k];
   let beat = Math.pow(Math.max(0, Math.sin(2 * Math.PI * (t / PULSE[k] + ph))), 2);
   if (cr) beat = Math.max(0, .5 + .5 * Math.sin(t * 23 + k) * Math.sin(t * 7.3 + 2 * k));
-  const act = lv * lv * (3 - 2 * lv), r0 = 9 + 9 * wt, rr = r0 * (1 + .5 * act * beat), halo = rr * (1 + 2 * act) * (1 + .15 * beat);
+  const act = Math.pow(lv, 1.6), r0 = 8 + 22 * wt, rr = r0 * (1 + .85 * act * beat), halo = rr * (1 + 1.8 * act) * (1 + .2 * beat);
   const n = act > .8 ? 8 : act > .6 ? 6 : act > .45 ? 5 : act > .2 ? 2 : act > .08 ? 1 : 0;
   let s = '';
   for (let j = 0; j < n; j++) { const dur = 2.6 - act, q = ((t / dur + j / n) % 1 + 1) % 1, an = (k * 2.39 + j * 2.0 + Math.floor(t / dur + j / n) * 1.3) % (2 * Math.PI), d = rr + q * (30 + 60 * act);
@@ -148,7 +148,8 @@ function pairVizSvg(a, b, flows, day, { lang = 'ru', t = 0, title = '' } = {}) {
     // fog: the receiving side's centre is barely open — the flow dissolves before reaching them
     for (const [wr, wg, xf] of [[wb[k], wa[k], x1 - 40], [wa[k], wb[k], x0 + 40]]) if (wr < .3 && wg >= .45) s += `<ellipse cx="${xf}" cy="${y}" rx="70" ry="30" fill="${BGD}" fill-opacity=".85" filter="url(#fog)"/>`;
     // pulsing chakra points: size = openness × today's level; a mismatch makes the two beat in antiphase
-    for (const [x, pc, wt, cr, ph] of [[xa0, pa, wa[k], ca, 0], [xb0, pb, wb[k], cb, mis ? .5 : 0]]) s += glowDot(x, y, k, pc, wt, cr, t, ph);
+    for (const [x, pc, wt, cr, ph, side] of [[xa0, pa, wa[k], ca, 0, -1], [xb0, pb, wb[k], cb, mis ? .5 : 0, 1]]) s += glowDot(x, y, k, pc, wt, cr, t, ph)
+      + `<text x="${side < 0 ? 30 : W - 30}" y="${y + 10}" font-size="30" font-weight="bold" fill="${c}" text-anchor="${side < 0 ? 'start' : 'end'}" stroke="${BGD}" stroke-width="6" paint-order="stroke">${Math.round(pc)}%</text>`;
     const big = gap || f === 'both−' || !f, side = big && k === 4;   // throat: right of the big symbol (above would hit «Интуиция»)
     s += `<text x="${side ? mid + 60 : mid}" y="${side ? y - 14 : k === 5 ? y + 40 : y - (big ? 46 : 24)}" font-size="25" font-weight="bold" fill="${c}" text-anchor="${side ? 'start' : 'middle'}" stroke="${BGD}" stroke-width="6" paint-order="stroke">${L[k]}</text>`;
   }
@@ -269,20 +270,8 @@ function soloGlowSvg(p, day, { lang = 'ru', t = 0 } = {}) {
   s += `<g transform="translate(0,${OY})">${sil}</g>` + nameHead(CX + 30, p, lang).replace(/#1f2a4a/g, '#f1ecdf').replace(/#7a4f1e/g, '#e8b866');
   PER.forEach((per, k) => {
     const pc = pcOf(td, per), lv = pc / 100, up = pcOf(td + 1, per) > pc, cr = crit(td, per), wt = w[k], c = COL[k], x = CX + CHP[k][0], y = CHP[k][1] + OY;
-    let beat = Math.pow(Math.max(0, Math.sin(2 * Math.PI * t / PULSE[k])), 2);
-    if (cr) beat = Math.max(0, .5 + .5 * Math.sin(t * 23 + k) * Math.sin(t * 7.3 + 2 * k));   // transition day: uneven flicker
-    const act = lv * lv * (3 - 2 * lv);                                   // smooth 0…1: low ≈ still, high = strong breathing
-    const r0 = 9 + 9 * wt, rr = r0 * (1 + .5 * act * beat);              // 1) pulse: active point grows up to 1.5×, inactive barely moves
-    const halo = rr * (1 + 2 * act) * (1 + .15 * beat), sat = .35 + .65 * act;   // 2) glow: halo 2–3× radius when active, minimal when not
-    // 3) particles: 5–8 small sparks drifting away from an active chakra, 0–2 faint ones from a quiet one
-    const n = act > .8 ? 8 : act > .6 ? 6 : act > .45 ? 5 : act > .2 ? 2 : act > .08 ? 1 : 0;
-    for (let j = 0; j < n; j++) { const dur = 2.6 - act, q = ((t / dur + j / n) % 1 + 1) % 1, an = (k * 2.39 + j * 2.0 + Math.floor(t / dur + j / n) * 1.3) % (2 * Math.PI), d = rr + q * (30 + 60 * act);
-      s += `<circle cx="${(x + Math.cos(an) * d).toFixed(1)}" cy="${(y + Math.sin(an) * d).toFixed(1)}" r="${(2 + 2.5 * act * (1 - q)).toFixed(1)}" fill="${c}" fill-opacity="${((1 - q) * (.25 + .75 * act)).toFixed(2)}"/>`; }
-    s += `<circle cx="${x}" cy="${y}" r="${halo.toFixed(1)}" fill="${c}" fill-opacity="${(.08 + .42 * act).toFixed(2)}" filter="url(#g2)"/>`
-      + `<circle cx="${x}" cy="${y}" r="${(rr * 1.25).toFixed(1)}" fill="${c}" fill-opacity="${(.15 + .6 * act).toFixed(2)}" filter="url(#g1)"/>`
-      + `<circle cx="${x}" cy="${y}" r="${rr.toFixed(1)}" fill="${c}" fill-opacity="${sat.toFixed(2)}"/>`
-      + `<circle cx="${x}" cy="${y}" r="${(rr * .4).toFixed(1)}" fill="#fff" fill-opacity="${(act * (.45 + .45 * beat)).toFixed(2)}"/>`;
-    s += `<text x="${W - 40}" y="${y + 9}" font-size="26" fill="#a9abb2" text-anchor="end">${L[k]}</text>`;
+    s += glowDot(x, y, k, pc, wt, cr, t);
+    s += `<text x="${W - 36}" y="${y - 6}" font-size="26" fill="${MUTE}" text-anchor="end">${L[k]}</text><text x="${W - 36}" y="${y + 28}" font-size="30" font-weight="bold" fill="${c}" text-anchor="end">${Math.round(pc)}% ${up ? '↑' : '↓'}</text>`;
   });
   const tone = Math.round(PER.reduce((q, per) => q + pcOf(td, per), 0) / 7), tup = PER.reduce((q, per) => q + pcOf(td + 1, per), 0) / 7 > tone;
   s += `<text x="${W / 2}" y="${OY + 830}" font-size="30" fill="#cfc8b8" text-anchor="middle">${ru ? 'Общий тонус' : 'Overall tone'}: <tspan font-weight="bold" fill="#fff">${tone}% ${tup ? '↑' : '↓'}</tspan></text>`;
