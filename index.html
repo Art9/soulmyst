@@ -28,6 +28,14 @@ svg{width:100%;height:auto;display:block;touch-action:none}
 .nav{display:flex;justify-content:space-between;margin:6px 0}
 .nav button{font-size:16px;padding:8px 14px;border:1px solid #a8863a;background:#fffaf0;color:#1f2a4a;border-radius:8px}
 .nav button:only-child{margin:0 auto}
+.gm{margin:10px 0;border:1px solid #e3d3ad;border-radius:12px;background:#fffaf0;box-shadow:0 2px 5px rgba(80,50,10,.12)}
+.gm>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;font-size:17px}
+.gm>summary::-webkit-details-marker{display:none}
+.gm .gt{flex:1}.gm .gt small{display:block;font-size:13px;color:#8a7a5a;margin-top:2px}.gm[open] .gt small{display:none}
+.gm .gi{flex:none;width:32px;height:32px;border-radius:50%;background:#7b3fc4;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;transition:transform .25s}
+.gm[open] .gi{transform:rotate(180deg)}.gm .gb{padding:0 12px 10px}
+.gm .gi.w{animation:gw 1s ease .7s 2}
+@keyframes gw{0%,100%{transform:translateY(0)}30%{transform:translateY(5px)}60%{transform:translateY(-2px)}}
 .row{display:flex;align-items:center;margin:9px 0;font-size:18px}
 .dot{width:16px;height:16px;border-radius:50%;margin-right:8px;flex:none}
 .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nm small{color:#7a7468;font-size:14px}
@@ -289,6 +297,7 @@ function bioHtml(dd){ const st=P.map(p=>rSt(t0+dd,p)), avg=P.reduce((a,p)=>a+val
   if(weak.length) h+='<div style="margin-top:6px">'+DL.avoid+weak.map(i=>DL.avoidItem(vpick(DL.T[i].care,DVL&&DVL.T[i].care,n+i),X.n[i][0],st[i].crit)).join('; ')+'.</div>';
   return strip(h); }
 // circle: the same day cards as «Мой день» — lunar day once, then for every member their day text + each active rhythm (collapsible)
+let GW=0; const GHINT={ru:'Нажмите — подробности дня',en:'Tap to see the day details',es:'Toque para ver los detalles del día',pt:'Toque para ver os detalhes do dia'};
 const GBH={ru:'Каждый в круге в этот день',en:'Everyone in the circle this day',es:'Cada uno del círculo este día',pt:'Cada um do círculo neste dia'};
 const PDB={ru:['💞 Как вы взаимодействуете в этот день','Свернуть описание'],en:['💞 How you interact this day','Hide'],es:['💞 Cómo interactúan este día','Ocultar'],pt:['💞 Como vocês interagem neste dia','Ocultar']};
 let PDOPEN=false; const PDH={ru:'Нажмите — нюансы обмена по каждой чакре',en:'Tap — chakra-by-chakra details',es:'Toque — detalles por cada chakra',pt:'Toque — detalhes por chakra'};
@@ -311,7 +320,7 @@ if(typeof PV!=='undefined'&&members.length===2) requestAnimationFrame(pvTick);
 function groupBioHtml(dd){ const keep=t0; let h=pvHtml()+(typeof PD!=='undefined'?`<button id="pdb" class="pdbtn" onclick="pdToggle()"><span>${(PDB[LG]||PDB.en)[PDOPEN?1:0]}${PDOPEN?'':`<small>${(PDH[LG]||PDH.en)}</small>`}</span><span class="ch">${PDOPEN?'▲':'▼'}</span></button>`+(PDOPEN?pdHtml(dd):''):'')+`<h3>${GBH[LG]||GBH.en}</h3>`;
   try{ members.forEach((m,i)=>{ t0=m.t0; const pc=Math.round(apc(t0+dd)), e=pc>=60?'🟢':pc>=40?'🟡':'🔴', cr=P.some(p=>crit(t0+dd,p))?' ⚠':'';
     const body=bioHtml(dd).replace(/<h3>.*?<\/h3>/,''), rows=P.map((p,k)=>{const w=m.w[k]??1;return `<div class="rt" style="margin-top:6px;opacity:${w<.3?.5:w<.7?.78:1}"><span style="display:inline-block;width:10px;height:10px;border-radius:5px;background:${COL[k]};margin-right:6px"></span><b>${X.n[k][0]}</b>${X.act?` <span style="font-size:12px;color:#7a7468">(${X.act(w)})</span>`:''} — ${rText(k,dd)}</div>`}).join('');   // all rhythms; low-activity ones paler (potential, not removed)
-    h+=`<details style="margin:8px 0;border-top:1px solid #eee3cc;padding-top:6px"><summary style="font-size:17px;cursor:pointer"><b>👤 ${String(m.n).replace(/</g,'&lt;')}</b> — ${e} ${pc}%${cr}</summary><div style="margin-top:6px">${body}</div>${rows}</details>`; }); }
+    h+=`<details class="gm"><summary><span class="gt"><b>👤 ${String(m.n).replace(/</g,'&lt;')}</b> — ${e} ${pc}%${cr}<small>${GHINT[LG]||GHINT.en}</small></span><span class="gi${GW?'':' w'}">▼</span></summary><div class="gb"><div style="margin-top:2px">${body}</div>${rows}</div></details>`; }); GW=1; }
   finally{ t0=keep; }
   return h; }
 function dayCards(){ const ok=DL&&!WM; el('lun').style.display=ok&&AS?'':'none'; el('bio').style.display=ok?'':'none'; if(!ok) return;
