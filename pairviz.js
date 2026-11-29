@@ -7,7 +7,7 @@ window.PV=(()=>{
 // pairVizSvg(..., { t }) renders one frame at time t (seconds); the Mini App redraws it every frame, the server makes a GIF.
 const PER = [23.6884, 28.426125, 33.163812, 37.901499, 42.6392, 47.3769, 52.1146];
 const PULSE = [2.4, 1.6, 1.2, 0.96, 0.8, 0.48, 0.24];   // seconds per beat: root … crown (all divide 4.8 s → seamless loop)
-const COL = ['#c62828', '#e67e00', '#c9a000', '#2e8b57', '#1e88c8', '#1f3c9e', '#8e3fc0'];
+const COL = ['#e0403a', '#f08a1c', '#e0b81a', '#3aa86a', '#2a9de0', '#5a78f0', '#b064e0'];   // brightened for the dark «Сияние» background
 const NM = { ru: ['Тело', 'Чувства', 'Воля', 'Сердце', 'Общение', 'Интуиция', 'Смысл'], en: ['Body', 'Feelings', 'Will', 'Heart', 'Expression', 'Intuition', 'Meaning'] };
 const VW = { 0: [1, .9, .4, .2, .05, .05, .05], S: [1, 1, .6, .3, .2, .1, .05], V: [1, 1, 1, .7, .4, .25, .1], K: [1, 1, 1, 1, .8, .5, .25], B: [1, 1, 1, 1, 1, .9, .8] }, ORD = ['0', 'S', 'V', 'K', 'B'];
 function cw(r) { if (r == null || r === '' || isNaN(+r)) r = 5; r = +r; if (r <= 0) return VW[0].slice(); const vi = Math.ceil(r / 3), st = (r - 1) % 3, c = VW[ORD[vi]], pv = VW[ORD[vi - 1]], nx = vi < 4 ? VW[ORD[vi + 1]] : [1, 1, 1, 1, 1, 1, 1];
@@ -74,17 +74,39 @@ function nameHead(x, p, lang) {
   return s;
 }
 
-const G = '#2e8b57', IC = {
+// «Сияние» theme (2026-11-29): dark-grey background, neutral grey silhouettes; chakra activity = pulse + glow + particles only.
+const BGD = '#2e3036', INK = '#f1ecdf', MUTE = '#a9abb2';
+const sil = (cx, sex) => body(cx, sex).replace(new RegExp(SKIN[sex] || SKIN.x, 'g'), '#4a4d55').replace(new RegExp(HAIR[sex] || HAIR.x, 'g'), '#3a3c43').replace(/#00000018/g, '#ffffff14').replace(/#2b2520|#9a5a50/g, '#5d6069').replace(/fill="#fff"/g, 'fill="#5d6069"');
+const GDEFS = '<filter id="g1" x="-2" y="-2" width="5" height="5"><feGaussianBlur stdDeviation="10"/></filter><filter id="g2" x="-2" y="-2" width="5" height="5"><feGaussianBlur stdDeviation="24"/></filter>';
+// one chakra: pulse up to 1.5× when active (still when quiet), halo 2–3× radius, 5–8 sparks drifting away; size of the point = openness (rank); transition = flicker
+function glowDot(x, y, k, pc, wt, cr, t, ph = 0) {
+  const lv = pc / 100, c = COL[k];
+  let beat = Math.pow(Math.max(0, Math.sin(2 * Math.PI * (t / PULSE[k] + ph))), 2);
+  if (cr) beat = Math.max(0, .5 + .5 * Math.sin(t * 23 + k) * Math.sin(t * 7.3 + 2 * k));
+  const act = lv * lv * (3 - 2 * lv), r0 = 9 + 9 * wt, rr = r0 * (1 + .5 * act * beat), halo = rr * (1 + 2 * act) * (1 + .15 * beat);
+  const n = act > .8 ? 8 : act > .6 ? 6 : act > .45 ? 5 : act > .2 ? 2 : act > .08 ? 1 : 0;
+  let s = '';
+  for (let j = 0; j < n; j++) { const dur = 2.6 - act, q = ((t / dur + j / n) % 1 + 1) % 1, an = (k * 2.39 + j * 2.0 + Math.floor(t / dur + j / n) * 1.3) % (2 * Math.PI), d = rr + q * (30 + 60 * act);
+    s += `<circle cx="${(x + Math.cos(an) * d).toFixed(1)}" cy="${(y + Math.sin(an) * d).toFixed(1)}" r="${(2 + 2.5 * act * (1 - q)).toFixed(1)}" fill="${c}" fill-opacity="${((1 - q) * (.25 + .75 * act)).toFixed(2)}"/>`; }
+  return s + `<circle cx="${x}" cy="${y}" r="${halo.toFixed(1)}" fill="${c}" fill-opacity="${(.08 + .42 * act).toFixed(2)}" filter="url(#g2)"/>`
+    + `<circle cx="${x}" cy="${y}" r="${(rr * 1.25).toFixed(1)}" fill="${c}" fill-opacity="${(.15 + .6 * act).toFixed(2)}" filter="url(#g1)"/>`
+    + `<circle cx="${x}" cy="${y}" r="${rr.toFixed(1)}" fill="${c}" fill-opacity="${(.35 + .65 * act).toFixed(2)}"/>`
+    + `<circle cx="${x}" cy="${y}" r="${(rr * .4).toFixed(1)}" fill="#fff" fill-opacity="${(act * (.45 + .45 * beat)).toFixed(2)}"/>`
+    + (cr ? `<text x="${x + rr + 8}" y="${y - rr}" font-size="24" fill="#e8b866">⚡</text>` : '');
+}
+const headDark = (x, p, lang) => nameHead(x, p, lang).replace(/#1f2a4a/g, INK).replace(/#7a4f1e/g, '#e8b866');
+
+const G = '#3fbf7f', IC = {
     thick: y => `<line x1="0" y1="${y}" x2="70" y2="${y}" stroke="${G}" stroke-width="26" stroke-linecap="round" stroke-opacity=".9"/>`,
     thin: y => `<line x1="0" y1="${y}" x2="70" y2="${y}" stroke="${G}" stroke-width="7" stroke-linecap="round" stroke-opacity=".9"/>`,
     dash: y => `<line x1="0" y1="${y}" x2="70" y2="${y}" stroke="${G}" stroke-width="14" stroke-dasharray="16 12" stroke-opacity=".5"/>`,
-    zig: y => `<path d="M0,${y} L14,${y + 10} L28,${y - 10} L42,${y + 10} L56,${y - 10} L70,${y}" fill="none" stroke="${G}" stroke-width="7"/><text x="80" y="${y + 8}" font-size="24" fill="#b23">⚡</text>`,
-    ring: y => `<line x1="0" y1="${y}" x2="70" y2="${y}" stroke="${G}" stroke-width="12" stroke-opacity=".7"/><circle cx="35" cy="${y}" r="15" fill="#f8f4ea" stroke="${G}" stroke-width="5"/>`,
-    broken: y => `<line x1="0" y1="${y}" x2="22" y2="${y}" stroke="${G}" stroke-width="14"/><line x1="48" y1="${y}" x2="70" y2="${y}" stroke="${G}" stroke-width="14" stroke-opacity=".35"/><text x="35" y="${y + 10}" font-size="28" font-weight="bold" fill="#b23" text-anchor="middle">≠</text>`,
+    zig: y => `<path d="M0,${y} L14,${y + 10} L28,${y - 10} L42,${y + 10} L56,${y - 10} L70,${y}" fill="none" stroke="${G}" stroke-width="7"/><text x="80" y="${y + 8}" font-size="24" fill="#ff6b6b">⚡</text>`,
+    ring: y => `<line x1="0" y1="${y}" x2="70" y2="${y}" stroke="${G}" stroke-width="12" stroke-opacity=".7"/><circle cx="35" cy="${y}" r="15" fill="${BGD}" stroke="${G}" stroke-width="5"/>`,
+    broken: y => `<line x1="0" y1="${y}" x2="22" y2="${y}" stroke="${G}" stroke-width="14"/><line x1="48" y1="${y}" x2="70" y2="${y}" stroke="${G}" stroke-width="14" stroke-opacity=".35"/><text x="35" y="${y + 10}" font-size="28" font-weight="bold" fill="#ff6b6b" text-anchor="middle">≠</text>`,
     big: y => `<circle cx="35" cy="${y}" r="24" fill="${G}" stroke="#fff" stroke-width="3"/>`,
     small: y => `<circle cx="35" cy="${y}" r="9" fill="${G}" stroke="#fff" stroke-width="3"/>`,
     pale: y => `<circle cx="35" cy="${y}" r="12" fill="${G}" fill-opacity=".3" stroke="#fff" stroke-width="3"/>`,
-    fog: y => `<line x1="0" y1="${y}" x2="70" y2="${y}" stroke="${G}" stroke-width="14"/><ellipse cx="62" cy="${y}" rx="34" ry="20" fill="#f8f4ea" fill-opacity=".9" filter="url(#fog)"/>`,
+    fog: y => `<line x1="0" y1="${y}" x2="70" y2="${y}" stroke="${G}" stroke-width="14"/><ellipse cx="62" cy="${y}" rx="34" ry="20" fill="${BGD}" fill-opacity=".9" filter="url(#fog)"/>`,
 };
 
 function pairState(a, b, flows, day) {
@@ -96,10 +118,10 @@ function pairState(a, b, flows, day) {
 function pairVizSvg(a, b, flows, day, { lang = 'ru', t = 0, title = '' } = {}) {
   const OY = 160, W = 1080, H = 1600 + OY, LX = 250, RX = W - 250, mid = W / 2, L = NM[lang] || NM.en, st = pairState(a, b, flows, day), { wa, wb } = st;
   let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="DejaVu Sans, Arial, sans-serif">
-  <defs><filter id="blur"><feGaussianBlur stdDeviation="7"/></filter><filter id="fog"><feGaussianBlur stdDeviation="14"/></filter></defs>
-  <rect width="${W}" height="${H}" fill="#f8f4ea"/>`;
+  <defs>${GDEFS}<filter id="fog"><feGaussianBlur stdDeviation="14"/></filter></defs>
+  <rect width="${W}" height="${H}" fill="${BGD}"/>`;
   if (title) s += `<text x="${mid}" y="-60" font-size="34" font-weight="bold" fill="#1f2a4a" text-anchor="middle">${esc(title)}</text>`;
-  s += `<g transform="translate(0,${OY})">${body(LX, a.sex)}</g><g transform="translate(${W},${OY}) scale(-1,1)">${body(W - RX, b.sex)}</g>`;
+  s += `<g transform="translate(0,${OY})">${sil(LX, a.sex)}</g><g transform="translate(${W},${OY}) scale(-1,1)">${sil(W - RX, b.sex)}</g>`;
   for (const r of st.rows) {
     const { k, pa, pb, ca, cb, f, mis } = r, y = CHP[k][1] + OY, xa0 = LX + CHP[k][0], xb0 = RX - CHP[k][0], x0 = xa0 + 30, x1 = xb0 - 30, c = COL[k];
     const lvl = f === 'a→b' ? pa : f === 'b→a' ? pb : (pa + pb) / 2, dev = f === 'a→b' ? wa[k] : f === 'b→a' ? wb[k] : (wa[k] + wb[k]) / 2;
@@ -120,35 +142,30 @@ function pairVizSvg(a, b, flows, day, { lang = 'ru', t = 0, title = '' } = {}) {
       s += seg(x0, mid - 24 - gap, ca, W_(wa[k]), OP(pa), pa < 40) + seg(mid + 24 + gap, x1, cb, W_(wb[k]), OP(pb), pb < 40)
         + head(mid - 4 - gap, 1, W_(wa[k]), OP(pa)) + head(mid + 4 + gap, -1, W_(wb[k]), OP(pb)) + runner(x0, mid - 28 - gap, pa, W_(wa[k])) + runner(x1, mid + 28 + gap, pb, W_(wb[k]));
     } else {
-      s += seg(x0, mid - 44 - gap, ca, W_(wa[k]), OP(pa), pa < 40) + seg(mid + 44 + gap, x1, cb, W_(wb[k]), OP(pb), pb < 40) + `<circle cx="${mid}" cy="${y}" r="40" fill="#f8f4ea" stroke="${c}" stroke-width="11"/>`;
+      s += seg(x0, mid - 44 - gap, ca, W_(wa[k]), OP(pa), pa < 40) + seg(mid + 44 + gap, x1, cb, W_(wb[k]), OP(pb), pb < 40) + `<circle cx="${mid}" cy="${y}" r="40" fill="${BGD}" stroke="${c}" stroke-width="11"/>`;
     }
-    if (gap) s += `<text x="${mid}" y="${y + 26}" font-size="76" font-weight="bold" fill="#b23" text-anchor="middle" stroke="#f8f4ea" stroke-width="10" paint-order="stroke">≠</text>`;
+    if (gap) s += `<text x="${mid}" y="${y + 26}" font-size="76" font-weight="bold" fill="#ff6b6b" text-anchor="middle" stroke="${BGD}" stroke-width="10" paint-order="stroke">≠</text>`;
     // fog: the receiving side's centre is barely open — the flow dissolves before reaching them
-    for (const [wr, wg, xf] of [[wb[k], wa[k], x1 - 40], [wa[k], wb[k], x0 + 40]]) if (wr < .3 && wg >= .45) s += `<ellipse cx="${xf}" cy="${y}" rx="70" ry="30" fill="#f8f4ea" fill-opacity=".85" filter="url(#fog)"/>`;
+    for (const [wr, wg, xf] of [[wb[k], wa[k], x1 - 40], [wa[k], wb[k], x0 + 40]]) if (wr < .3 && wg >= .45) s += `<ellipse cx="${xf}" cy="${y}" rx="70" ry="30" fill="${BGD}" fill-opacity=".85" filter="url(#fog)"/>`;
     // pulsing chakra points: size = openness × today's level; a mismatch makes the two beat in antiphase
-    for (const [x, pc, wt, cr, side, ph] of [[xa0, pa, wa[k], ca, -1, 0], [xb0, pb, wb[k], cb, 1, mis ? .5 : 0]]) {
-      const base = 2 * (5 + 17 * wt * (.35 + .65 * pc / 100)), beat = Math.pow(Math.max(0, Math.sin(2 * Math.PI * (t / PULSE[k] + ph))), 3), amp = .10 + .25 * wt * pc / 100, rr = base * (1 + amp * beat);
-      s += `<circle cx="${x}" cy="${y}" r="${(rr + 18).toFixed(1)}" fill="${COL[k]}" fill-opacity="${((.12 + .3 * beat) * wt).toFixed(2)}" filter="url(#blur)"/><circle cx="${x}" cy="${y}" r="${rr.toFixed(1)}" fill="${COL[k]}" fill-opacity="${(.25 + .75 * wt).toFixed(2)}" stroke="#fff" stroke-width="3"/>`;
-      if (cr) s += `<text x="${x}" y="${y - rr - 6}" font-size="24" text-anchor="middle" fill="#b23">⚡</text>`;
-      s += `<text x="${side < 0 ? 34 : W - 34}" y="${y + 9}" font-size="26" font-weight="bold" fill="${COL[k]}" fill-opacity="${.45 + .55 * wt}" text-anchor="${side < 0 ? 'start' : 'end'}">${Math.round(pc)}%</text>`;
-    }
+    for (const [x, pc, wt, cr, ph] of [[xa0, pa, wa[k], ca, 0], [xb0, pb, wb[k], cb, mis ? .5 : 0]]) s += glowDot(x, y, k, pc, wt, cr, t, ph);
     const big = gap || f === 'both−' || !f, side = big && k === 4;   // throat: right of the big symbol (above would hit «Интуиция»)
-    s += `<text x="${side ? mid + 60 : mid}" y="${side ? y - 14 : k === 5 ? y + 40 : y - (big ? 46 : 24)}" font-size="25" font-weight="bold" fill="${c}" text-anchor="${side ? 'start' : 'middle'}" stroke="#f8f4ea" stroke-width="6" paint-order="stroke">${L[k]}</text>`;
+    s += `<text x="${side ? mid + 60 : mid}" y="${side ? y - 14 : k === 5 ? y + 40 : y - (big ? 46 : 24)}" font-size="25" font-weight="bold" fill="${c}" text-anchor="${side ? 'start' : 'middle'}" stroke="${BGD}" stroke-width="6" paint-order="stroke">${L[k]}</text>`;
   }
   const tone = tt => Math.round(PER.reduce((q, p) => q + pcOf(tt, p), 0) / 7);
   for (const [x, p, tt] of [[LX, a, st.ta], [RX, b, st.tb]]) {
-    s += nameHead(x, p, lang);
-    s += `<text x="${x}" y="${OY + 830}" font-size="27" fill="#5a5040" text-anchor="middle">${lang === 'ru' ? 'Общий тонус' : 'Overall tone'}: <tspan font-weight="bold" fill="#1f2a4a">${tone(tt)}%</tspan></text>`;
+    s += headDark(x, p, lang);
+    s += `<text x="${x}" y="${OY + 830}" font-size="27" fill="#cfc8b8" text-anchor="middle">${lang === 'ru' ? 'Общий тонус' : 'Overall tone'}: <tspan font-weight="bold" fill="#fff">${tone(tt)}%</tspan></text>`;
   }
   // legend: real icons from the picture, two columns over the full width
-  const ic = IC;
+  const ic = { ...IC, big: y => `<circle cx="35" cy="${y}" r="34" fill="#3fbf7f" fill-opacity=".45" filter="url(#g1)"/><circle cx="35" cy="${y}" r="14" fill="#3fbf7f"/>`, small: y => `<circle cx="35" cy="${y}" r="9" fill="#3fbf7f" fill-opacity=".35"/>`, pale: y => `<circle cx="35" cy="${y}" r="7" fill="#3fbf7f" fill-opacity=".9"/>` };
   const items = lang === 'ru' ? [['thick', 'толстый поток — чакра раскрыта'], ['thin', 'тонкий поток — раскрыта слабо'], ['dash', 'пунктир — спад сегодня'], ['zig', 'зигзаг — переходный день'],
-    ['ring', 'кольцо — оба берут'], ['broken', 'разрыв ≠ — нестыковка ритмов'], ['big', 'крупная — подъём и раскрытость'], ['small', 'мелкая — спад'],
-    ['pale', 'бледная — центр раскрыт слабо'], ['fog', 'туман — поток не доходит']]
+    ['ring', 'кольцо — оба берут'], ['broken', 'разрыв ≠ — нестыковка ритмов'], ['big', 'яркая, «дышит», искры — активна'], ['small', 'тусклая, неподвижна — спад'],
+    ['pale', 'мелкая точка — центр раскрыт слабо'], ['fog', 'туман — поток не доходит']]
     : [['thick', 'thick flow — chakra open'], ['thin', 'thin flow — barely open'], ['dash', 'dashed — low today'], ['zig', 'zigzag — transition day'], ['ring', 'ring — both take (sync)'], ['broken', 'break ≠ — mismatch, pulses out of step'],
-      ['big', 'big chakra — rise and openness'], ['small', 'small chakra — low'], ['pale', 'pale chakra — barely open'], ['fog', 'fog — flow does not reach a closed centre']];
+      ['big', 'bright, breathing, sparks — active'], ['small', 'dim, still — low'], ['pale', 'small dot — barely open'], ['fog', 'fog — flow does not reach a closed centre']];
   items.forEach(([key, txt], i) => { const y = OY + 900 + i * 66;   // one column, large font (readable on a phone)
-    s += `<g transform="translate(40,0)">${ic[key](y)}<text x="${key === 'zig' ? 130 : 104}" y="${y + 12}" font-size="34" fill="#3d3a33">${txt}</text></g>`; });
+    s += `<g transform="translate(40,0)">${ic[key](y)}<text x="${key === 'zig' ? 130 : 104}" y="${y + 12}" font-size="34" fill="#e6e0d2">${txt}</text></g>`; });
   return s + '</svg>';
 }
 
@@ -185,5 +202,95 @@ function soloVizSvg(p, day, { lang = 'ru', t = 0 } = {}) {
   return s + '</svg>';
 }
 
-return { pairVizSvg, soloVizSvg, PULSE };
+// Sketch styles for «Мой день» without rays: 'lotus' (petals + rings) and 'spine' (light channel along the spine).
+const PET = [4, 6, 10, 12, 16, 2, 20];
+function soloSketchSvg(p, day, { lang = 'ru', t = 0, style = 'lotus' } = {}) {
+  const OY = 160, W = 1080, H = OY + 860 + 7 * 66 + 40, CX = 290, L = NM[lang] || NM.en, ru = lang === 'ru';
+  const td = days(day, p.date), w = cw(p.rank);
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="DejaVu Sans, Arial, sans-serif">
+  <defs><filter id="blur"><feGaussianBlur stdDeviation="7"/></filter><filter id="soft"><feGaussianBlur stdDeviation="4"/></filter></defs><rect width="${W}" height="${H}" fill="#f8f4ea"/>`;
+  s += `<g transform="translate(0,${OY})">${body(CX, p.sex)}</g>` + nameHead(CX + 30, p, lang);
+  const R = PER.map((per, k) => { const pc = pcOf(td, per); return { k, pc, up: pcOf(td + 1, per) > pc, cr: crit(td, per), wt: w[k], c: COL[k], x: CX + CHP[k][0], y: CHP[k][1] + OY,
+    beat: Math.pow(Math.max(0, Math.sin(2 * Math.PI * t / PULSE[k])), 3) }; });
+  if (style === 'spine') {
+    // light channel: one segment per chakra between the midpoints to its neighbours; width/brightness = today's level × openness
+    R.forEach((r, i) => { const lo = i ? (R[i - 1].y + r.y) / 2 : r.y + 30, hi = i < 6 ? (R[i + 1].y + r.y) / 2 : r.y - 24, xl = i ? (R[i - 1].x + r.x) / 2 : r.x, xh = i < 6 ? (R[i + 1].x + r.x) / 2 : r.x;
+      const wd = 4 + 26 * r.wt * r.pc / 100, op = .15 + .75 * r.pc / 100;
+      s += `<path d="M${xl},${lo} Q${r.x},${r.y} ${xh},${hi}" fill="none" stroke="${r.c}" stroke-width="${wd + 16}" stroke-opacity="${(op * .35).toFixed(2)}" stroke-linecap="round" filter="url(#soft)"/>`
+        + `<path d="M${xl},${lo} Q${r.x},${r.y} ${xh},${hi}" fill="none" stroke="${r.c}" stroke-width="${wd}" stroke-opacity="${op.toFixed(2)}" stroke-linecap="round"${r.cr ? ' stroke-dasharray="10 8"' : ''}/>`; });
+    // sparks rising from the root to the crown; speed = overall tone
+    const tone = R.reduce((q, r) => q + r.pc, 0) / 7, dur = 6 - 3.5 * tone / 100;
+    for (let j = 0; j < 6; j++) { const q = ((t / dur + j / 6) % 1 + 1) % 1, f = q * 6, i = Math.min(5, Math.floor(f)), u = f - i, a = R[i], b = R[i + 1];
+      const lit = (a.pc * (1 - u) + b.pc * u) / 100;
+      s += `<circle cx="${a.x + (b.x - a.x) * u}" cy="${a.y + (b.y - a.y) * u}" r="${3 + 4 * lit}" fill="#fff" fill-opacity="${(.25 + .7 * lit).toFixed(2)}"/>`; }
+    R.forEach(r => { const base = 2 * (5 + 15 * r.wt * (.35 + .65 * r.pc / 100)), rr = base * (1 + (.1 + .25 * r.wt * r.pc / 100) * r.beat);
+      s += `<circle cx="${r.x}" cy="${r.y}" r="${(rr + 16).toFixed(1)}" fill="${r.c}" fill-opacity="${((.1 + .3 * r.beat) * r.wt).toFixed(2)}" filter="url(#blur)"/><circle cx="${r.x}" cy="${r.y}" r="${rr.toFixed(1)}" fill="${r.c}" fill-opacity="${(.25 + .75 * r.wt).toFixed(2)}" stroke="#fff" stroke-width="3"/>`; });
+  } else {
+    // lotus: petals open with the rank (bud → open flower), size/brightness = today's level; rings spread with the pulse
+    R.forEach(r => { const ring = 18 + 70 * r.pc / 100 * (.4 + .6 * r.wt);
+      for (const o of [0, .5]) { const q = ((t / (PULSE[r.k] * 2) + o) % 1 + 1) % 1;
+        s += `<circle cx="${r.x}" cy="${r.y}" r="${(14 + ring * q).toFixed(1)}" fill="none" stroke="${r.c}" stroke-width="${(2 + 3 * r.wt).toFixed(1)}" stroke-opacity="${((1 - q) * (.15 + .5 * r.pc / 100)).toFixed(2)}"${r.cr ? ' stroke-dasharray="9 7"' : ''}/>`; } });
+    R.forEach(r => { const n = PET[r.k], open = .3 + .7 * r.wt, Lp = (14 + 20 * (.4 + .6 * r.pc / 100)) * (1 + (.06 + .14 * r.wt * r.pc / 100) * r.beat), wd = Lp * Math.min(.55, 2.6 / n + .12);
+      const spread = 360 * open, jit = r.cr ? 5 * Math.sin(t * 18) : 0, op = .3 + .65 * r.pc / 100;
+      s += `<circle cx="${r.x}" cy="${r.y}" r="${(Lp + 10).toFixed(1)}" fill="${r.c}" fill-opacity="${((.08 + .25 * r.beat) * r.wt).toFixed(2)}" filter="url(#blur)"/><g transform="translate(${r.x},${r.y})">`;
+      for (let i = 0; i < n; i++) { const a = -90 + (i - (n - 1) / 2) * spread / n + jit;
+        s += `<path transform="rotate(${(a + 90).toFixed(1)})" d="M0,0 C${wd.toFixed(1)},${(-Lp * .35).toFixed(1)} ${(wd * .6).toFixed(1)},${(-Lp).toFixed(1)} 0,${(-Lp).toFixed(1)} C${(-wd * .6).toFixed(1)},${(-Lp).toFixed(1)} ${(-wd).toFixed(1)},${(-Lp * .35).toFixed(1)} 0,0 Z" fill="${r.c}" fill-opacity="${op.toFixed(2)}" stroke="#fff" stroke-width="1.5"/>`; }
+      s += `<circle r="${(Lp * .28).toFixed(1)}" fill="${r.c}" stroke="#fff" stroke-width="2"/></g>`; });
+  }
+  R.forEach(r => { if (r.cr) s += `<text x="${r.x + 46}" y="${r.y - 18}" font-size="24" fill="#b23">⚡</text>`;
+    s += `<text x="${W - 36}" y="${r.y - 8}" font-size="27" font-weight="bold" fill="${r.c}" fill-opacity="${.55 + .45 * r.wt}" text-anchor="end">${L[r.k]}</text>`
+      + `<text x="${W - 36}" y="${r.y + 26}" font-size="27" font-weight="bold" fill="${r.c}" fill-opacity="${.55 + .45 * r.wt}" text-anchor="end">${r.cr ? '⚡ ' : ''}${Math.round(r.pc)}% ${r.up ? '↑' : '↓'}</text>`; });
+  const tone = Math.round(R.reduce((q, r) => q + r.pc, 0) / 7), tup = PER.reduce((q, per) => q + pcOf(td + 1, per), 0) / 7 > tone;
+  s += `<text x="${W / 2}" y="${OY + 830}" font-size="30" fill="#5a5040" text-anchor="middle">${ru ? 'Общий тонус' : 'Overall tone'}: <tspan font-weight="bold" fill="#1f2a4a">${tone}% ${tup ? '↑' : '↓'}</tspan></text>`;
+  const lot = (n, op, sp) => `<g transform="translate(35,0)">` + [...Array(n)].map((_, i) => `<path transform="rotate(${((i - (n - 1) / 2) * sp / n).toFixed(1)})" d="M0,0 C9,-8 6,-24 0,-24 C-6,-24 -9,-8 0,0 Z" fill="${G}" fill-opacity="${op}"/>`).join('') + '</g>';
+  const items = style === 'spine'
+    ? [[y => `<line x1="35" y1="${y + 18}" x2="35" y2="${y - 18}" stroke="${G}" stroke-width="22" stroke-linecap="round"/>`, 'широкий яркий канал — ритм высокий'],
+       [y => `<line x1="35" y1="${y + 18}" x2="35" y2="${y - 18}" stroke="${G}" stroke-width="6" stroke-opacity=".3" stroke-linecap="round"/>`, 'тонкий бледный — спад, энергия пережата'],
+       [y => `<line x1="35" y1="${y + 18}" x2="35" y2="${y - 18}" stroke="${G}" stroke-width="12" stroke-dasharray="8 6"/>`, 'прерывистый — переходный день ⚡'],
+       [y => `<circle cx="35" cy="${y}" r="7" fill="#fff" stroke="${G}" stroke-width="2"/>`, 'искры поднимаются — скорость = тонус'],
+       [IC.big, 'крупная — подъём и раскрытость'], [IC.pale, 'бледная — центр раскрыт слабо'], [IC.small, '↑ ↓ — ритм растёт / снижается'].map((v, i) => i ? v : y => `<text x="35" y="${y + 11}" font-size="34" font-weight="bold" fill="${G}" text-anchor="middle">↑↓</text>`)]
+    : [[y => `<g transform="translate(0,${y + 12})">${lot(10, .9, 330)}</g>`, 'раскрытый цветок — чакра раскрыта'], [y => `<g transform="translate(0,${y + 12})">${lot(10, .9, 90)}</g>`, 'бутон — раскрыта слабо'],
+       [y => `<g transform="translate(0,${y + 12})">${lot(10, .35, 330)}</g>`, 'бледный цветок — спад сегодня'],
+       [y => `<circle cx="35" cy="${y}" r="12" fill="${G}"/><circle cx="35" cy="${y}" r="22" fill="none" stroke="${G}" stroke-width="3" stroke-opacity=".5"/><circle cx="35" cy="${y}" r="32" fill="none" stroke="${G}" stroke-width="3" stroke-opacity=".2"/>`, 'широкие волны — ритм высокий'],
+       [y => `<circle cx="35" cy="${y}" r="12" fill="${G}"/><circle cx="35" cy="${y}" r="24" fill="none" stroke="${G}" stroke-width="3" stroke-dasharray="7 6"/>`, 'прерывистые волны, дрожь — переходный ⚡'],
+       [y => `<text x="35" y="${y + 11}" font-size="34" font-weight="bold" fill="${G}" text-anchor="middle">↑↓</text>`, '↑ ↓ — ритм растёт / снижается']];
+  items.forEach(([f, txt], i) => { const y = OY + 900 + i * 66; s += `<g transform="translate(40,0)">${f(y)}<text x="104" y="${y + 12}" font-size="34" fill="#3d3a33">${txt}</text></g>`; });
+  return s + '</svg>';
+}
+
+// Sketch 'glow': dark neutral silhouette, activity = brightness + motion only (pre-attentive): hot chakra = big bright halo that breathes strongly;
+// low = small dim, almost still dot; rank openness = core size & colour saturation; transition day = irregular flicker.
+function soloGlowSvg(p, day, { lang = 'ru', t = 0 } = {}) {
+  const OY = 160, W = 1080, H = OY + 860 + 5 * 66 + 40, CX = 290, L = NM[lang] || NM.en, ru = lang === 'ru', BG = '#2e3036';
+  const td = days(day, p.date), w = cw(p.rank);
+  const sil = body(CX, p.sex).replace(new RegExp(SKIN[p.sex] || SKIN.x, 'g'), '#4a4d55').replace(new RegExp(HAIR[p.sex] || HAIR.x, 'g'), '#3a3c43').replace(/#00000018/g, '#ffffff14').replace(/#2b2520|#9a5a50/g, '#5d6069').replace(/fill="#fff"/g, 'fill="#5d6069"');
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="DejaVu Sans, Arial, sans-serif">
+  <defs><filter id="g1" x="-2" y="-2" width="5" height="5"><feGaussianBlur stdDeviation="10"/></filter><filter id="g2" x="-2" y="-2" width="5" height="5"><feGaussianBlur stdDeviation="24"/></filter></defs><rect width="${W}" height="${H}" fill="${BG}"/>`;
+  s += `<g transform="translate(0,${OY})">${sil}</g>` + nameHead(CX + 30, p, lang).replace(/#1f2a4a/g, '#f1ecdf').replace(/#7a4f1e/g, '#e8b866');
+  PER.forEach((per, k) => {
+    const pc = pcOf(td, per), lv = pc / 100, up = pcOf(td + 1, per) > pc, cr = crit(td, per), wt = w[k], c = COL[k], x = CX + CHP[k][0], y = CHP[k][1] + OY;
+    let beat = Math.pow(Math.max(0, Math.sin(2 * Math.PI * t / PULSE[k])), 2);
+    if (cr) beat = Math.max(0, .5 + .5 * Math.sin(t * 23 + k) * Math.sin(t * 7.3 + 2 * k));   // transition day: uneven flicker
+    const act = lv * lv * (3 - 2 * lv);                                   // smooth 0…1: low ≈ still, high = strong breathing
+    const r0 = 9 + 9 * wt, rr = r0 * (1 + .5 * act * beat);              // 1) pulse: active point grows up to 1.5×, inactive barely moves
+    const halo = rr * (1 + 2 * act) * (1 + .15 * beat), sat = .35 + .65 * act;   // 2) glow: halo 2–3× radius when active, minimal when not
+    // 3) particles: 5–8 small sparks drifting away from an active chakra, 0–2 faint ones from a quiet one
+    const n = act > .8 ? 8 : act > .6 ? 6 : act > .45 ? 5 : act > .2 ? 2 : act > .08 ? 1 : 0;
+    for (let j = 0; j < n; j++) { const dur = 2.6 - act, q = ((t / dur + j / n) % 1 + 1) % 1, an = (k * 2.39 + j * 2.0 + Math.floor(t / dur + j / n) * 1.3) % (2 * Math.PI), d = rr + q * (30 + 60 * act);
+      s += `<circle cx="${(x + Math.cos(an) * d).toFixed(1)}" cy="${(y + Math.sin(an) * d).toFixed(1)}" r="${(2 + 2.5 * act * (1 - q)).toFixed(1)}" fill="${c}" fill-opacity="${((1 - q) * (.25 + .75 * act)).toFixed(2)}"/>`; }
+    s += `<circle cx="${x}" cy="${y}" r="${halo.toFixed(1)}" fill="${c}" fill-opacity="${(.08 + .42 * act).toFixed(2)}" filter="url(#g2)"/>`
+      + `<circle cx="${x}" cy="${y}" r="${(rr * 1.25).toFixed(1)}" fill="${c}" fill-opacity="${(.15 + .6 * act).toFixed(2)}" filter="url(#g1)"/>`
+      + `<circle cx="${x}" cy="${y}" r="${rr.toFixed(1)}" fill="${c}" fill-opacity="${sat.toFixed(2)}"/>`
+      + `<circle cx="${x}" cy="${y}" r="${(rr * .4).toFixed(1)}" fill="#fff" fill-opacity="${(act * (.45 + .45 * beat)).toFixed(2)}"/>`;
+    s += `<text x="${W - 40}" y="${y + 9}" font-size="26" fill="#a9abb2" text-anchor="end">${L[k]}</text>`;
+  });
+  const tone = Math.round(PER.reduce((q, per) => q + pcOf(td, per), 0) / 7), tup = PER.reduce((q, per) => q + pcOf(td + 1, per), 0) / 7 > tone;
+  s += `<text x="${W / 2}" y="${OY + 830}" font-size="30" fill="#cfc8b8" text-anchor="middle">${ru ? 'Общий тонус' : 'Overall tone'}: <tspan font-weight="bold" fill="#fff">${tone}% ${tup ? '↑' : '↓'}</tspan></text>`;
+  const G = '#3fbf7f', dot = (r, op, hl) => y => `<circle cx="35" cy="${y}" r="${hl}" fill="${G}" fill-opacity="${op * .5}" filter="url(#g1)"/><circle cx="35" cy="${y}" r="${r}" fill="${G}" fill-opacity="${op}"/>`;
+  [[dot(14, 1, 36), 'яркая, «дышит», искры — активна'], [dot(9, .35, 11), 'тусклая, почти неподвижна — спад'], [dot(18, .9, 22), 'крупная точка — центр раскрыт (ранг)'], [dot(9, .9, 12), 'мелкая точка — раскрыт слабо'], [y => `<text x="35" y="${y + 11}" font-size="30" text-anchor="middle" fill="#e8b866">⚡</text>`, 'мерцает неровно — переходный день']]
+    .forEach(([f, txt], i) => { const y = OY + 900 + i * 66; s += `<g transform="translate(40,0)">${f(y)}<text x="104" y="${y + 12}" font-size="34" fill="#e6e0d2">${txt}</text></g>`; });
+  return s + '</svg>';
+}
+
+return { pairVizSvg, soloVizSvg, soloGlowSvg, PULSE };
 })();
