@@ -20,6 +20,11 @@ h1{font-family:Georgia,"DejaVu Serif",serif;font-size:20px;text-align:center;mar
 #tabs button{font-size:14px;padding:6px 10px;border:1px solid #a8863a;background:#fffaf0;color:#1f2a4a;border-radius:14px}
 #tabs button.on{background:#1f2a4a;color:#fff}
 svg{width:100%;height:auto;display:block;touch-action:none}
+#pvz svg{touch-action:pan-y;pointer-events:none}
+.pdbtn{width:100%;padding:13px 14px;margin:4px 0 8px;border:0;border-radius:12px;background:linear-gradient(180deg,#a052d6,#7d32b0);color:#fff;font-size:16px;font-weight:bold;box-shadow:0 3px 0 #5e2287,0 5px 12px rgba(94,34,135,.35);display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;cursor:pointer}
+.pdbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #5e2287,0 2px 6px rgba(94,34,135,.3)}
+.pdbtn .ch{flex:none;width:30px;height:30px;border-radius:15px;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-size:15px}
+.pdbtn small{display:block;font-weight:normal;font-size:12px;opacity:.85;margin-top:2px}
 .nav{display:flex;justify-content:space-between;margin:6px 0}
 .nav button{font-size:16px;padding:8px 14px;border:1px solid #a8863a;background:#fffaf0;color:#1f2a4a;border-radius:8px}
 .row{display:flex;align-items:center;margin:9px 0;font-size:18px}
@@ -284,8 +289,8 @@ function bioHtml(dd){ const st=P.map(p=>rSt(t0+dd,p)), avg=P.reduce((a,p)=>a+val
   return strip(h); }
 // circle: the same day cards as «Мой день» — lunar day once, then for every member their day text + each active rhythm (collapsible)
 const GBH={ru:'Каждый в круге в этот день',en:'Everyone in the circle this day',es:'Cada uno del círculo este día',pt:'Cada um do círculo neste dia'};
-const PDB={ru:['💞 Как вы взаимодействуете в этот день','▲ Свернуть описание'],en:['💞 How you interact this day','▲ Hide'],es:['💞 Cómo interactúan este día','▲ Ocultar'],pt:['💞 Como vocês interagem neste dia','▲ Ocultar']};
-let PDOPEN=false;
+const PDB={ru:['💞 Как вы взаимодействуете в этот день','Свернуть описание'],en:['💞 How you interact this day','Hide'],es:['💞 Cómo interactúan este día','Ocultar'],pt:['💞 Como vocês interagem neste dia','Ocultar']};
+let PDOPEN=false; const PDH={ru:'Нажмите — нюансы обмена по каждой чакре',en:'Tap — chakra-by-chakra details',es:'Toque — detalles por cada chakra',pt:'Toque — detalhes por chakra'};
 function pdHtml(dd){ try{ const esc=x=>String(x).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]), mi=q.get('mi'), mn=q.get('mn');
     const ps=members.map((m,i)=>({name:esc(mi!=null&&+mi===i&&mn?mn:m.n),date:m.b,rank:m.r})), day=today+dd*DAY, ct=q.get('ct')||'other';
     const FL={a:'a→b',b:'b→a',p:'both+',m:'both−'}, fl=(q.get('fl')||'').split('').map(c=>FL[c]||null);
@@ -294,7 +299,7 @@ function pdHtml(dd){ try{ const esc=x=>String(x).replace(/[&<>]/g,c=>({'&':'&amp
 function pdToggle(){ PDOPEN=!PDOPEN; dayCards(); if(PDOPEN){ const b=document.getElementById('pdb'); b&&b.scrollIntoView({behavior:'smooth',block:'start'}); } }
 // pair: animated picture of the chakra exchange (pairviz.js), redrawn ~15 fps while visible
 const PVH={ru:'Обмен энергией чакр в этот день',en:'Chakra exchange this day',es:'Intercambio de chakras este día',pt:'Troca de chakras neste dia'};
-function pvHtml(){ return typeof PV!=='undefined'&&members.length===2?`<h3>${PVH[LG]||PVH.en}</h3><div id="pvz" style="margin:4px -4px 10px;border-radius:10px;overflow:hidden;line-height:0"></div>`:''; }
+function pvHtml(){ return typeof PV!=='undefined'&&members.length===2?`<h3>${PVH[LG]||PVH.en}</h3><div style="position:relative;margin:4px -4px 10px;border-radius:10px;overflow:hidden;line-height:0"><div id="pvz"></div><div style="position:absolute;inset:0;touch-action:pan-y"></div></div>`:''; }
 let PVT0=null; const PVME={ru:'Я',en:'Me',es:'Yo',pt:'Eu'};   // the user is always «Я» on the picture
 function pvTick(ts){ const box=document.getElementById('pvz');
   if(box&&!document.hidden){ try{ if(PVT0==null)PVT0=ts; const mi=q.get('mi'), mn=q.get('mn'), FL={a:'a→b',b:'b→a',p:'both+',m:'both−'}, fl=(q.get('fl')||'').split('').map(c=>FL[c]||null);
@@ -302,7 +307,7 @@ function pvTick(ts){ const box=document.getElementById('pvz');
       box.innerHTML=PV.pairVizSvg(ps[0],ps[1],fl.length===7?fl:null,today+sel*DAY,{lang:LG==='ru'?'ru':'en',t:(ts-PVT0)/1000}).replace(/ width="1080" height="\d+"/,' width="100%"'); }catch(e){ box.style.display='none'; } }
   setTimeout(()=>requestAnimationFrame(pvTick),66); }
 if(typeof PV!=='undefined'&&members.length===2) requestAnimationFrame(pvTick);
-function groupBioHtml(dd){ const keep=t0; let h=pvHtml()+(typeof PD!=='undefined'?`<button id="pdb" onclick="pdToggle()" style="width:100%;padding:12px;margin:4px 0 8px;border:0;border-radius:10px;background:#8e3fc0;color:#fff;font-size:16px;font-weight:bold">${(PDB[LG]||PDB.en)[PDOPEN?1:0]}</button>`+(PDOPEN?pdHtml(dd):''):'')+`<h3>${GBH[LG]||GBH.en}</h3>`;
+function groupBioHtml(dd){ const keep=t0; let h=pvHtml()+(typeof PD!=='undefined'?`<button id="pdb" class="pdbtn" onclick="pdToggle()"><span>${(PDB[LG]||PDB.en)[PDOPEN?1:0]}${PDOPEN?'':`<small>${(PDH[LG]||PDH.en)}</small>`}</span><span class="ch">${PDOPEN?'▲':'▼'}</span></button>`+(PDOPEN?pdHtml(dd):''):'')+`<h3>${GBH[LG]||GBH.en}</h3>`;
   try{ members.forEach((m,i)=>{ t0=m.t0; const pc=Math.round(apc(t0+dd)), e=pc>=60?'🟢':pc>=40?'🟡':'🔴', cr=P.some(p=>crit(t0+dd,p))?' ⚠':'';
     const body=bioHtml(dd).replace(/<h3>.*?<\/h3>/,''), rows=P.map((p,k)=>{const w=m.w[k]??1;return `<div class="rt" style="margin-top:6px;opacity:${w<.3?.5:w<.7?.78:1}"><span style="display:inline-block;width:10px;height:10px;border-radius:5px;background:${COL[k]};margin-right:6px"></span><b>${X.n[k][0]}</b>${X.act?` <span style="font-size:12px;color:#7a7468">(${X.act(w)})</span>`:''} — ${rText(k,dd)}</div>`}).join('');   // all rhythms; low-activity ones paler (potential, not removed)
     h+=`<details style="margin:8px 0;border-top:1px solid #eee3cc;padding-top:6px"><summary style="font-size:17px;cursor:pointer"><b>👤 ${String(m.n).replace(/</g,'&lt;')}</b> — ${e} ${pc}%${cr}</summary><div style="margin-top:6px">${body}</div>${rows}</details>`; }); }
