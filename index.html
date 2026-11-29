@@ -419,9 +419,12 @@ function embOverlay(){ let s=''; const lo=center-BEFORE, hi=lo+N-1, o=EBAND;
   s+=`<circle cx="${x(sel)}" cy="${y(g(sel))}" r="13" fill="#1f2a4a" stroke="#fff" stroke-width="4"/>`;
   s+=labels([{name:'общий фон пары',col:'#1f2a4a',dy:-27,f:g}]);
   return s; }
-if(EMB){ const st=document.createElement('style'); st.textContent='html,body{background:#f8f4ea;overflow:hidden}#wrap{padding:0!important;max-width:none!important}#wrap>*:not(#c):not(#tabs){display:none!important}#tabs{margin:2px 0 10px!important}'; document.head.appendChild(st);
+if(EMB){ const st=document.createElement('style'); st.textContent='html,body{background:#f8f4ea;overflow:hidden}#wrap{padding:0!important;max-width:none!important}#wrap>*:not(#c):not(#tabs):not(#h):not(#who):not(#date):not(#hint){display:none!important}#tabs{margin:2px 0 10px!important}#h{margin-top:2px!important}'; document.head.appendChild(st);
   window.addEventListener('message',ev=>{ const m=ev.data||{}; if(m.t!=='wv') return; center=m.center; sel=m.sel; EBAND=m.band||null; PIN=false; draw(); });
   const sendH=()=>{try{parent.postMessage({t:'h',h:document.getElementById('wrap').scrollHeight},'*')}catch(e){}};
+  el('h').textContent=members.length===2?'Ежедневная активность чакр пары':'Ежедневная активность чакр круга';
+  el('who').textContent=(q.get('ct')==='pair'||members.length===2?'💞 ':'👥 ')+members.map(m=>m.n+' · '+m.b.split('-').reverse().join('.')).join('   ');
+  el('date').classList.remove('go'); el('date').onclick=null;
   try{new ResizeObserver(sendH).observe(document.getElementById('wrap'))}catch(e){} window.addEventListener('resize',sendH); setTimeout(sendH,300);
   try{parent.postMessage({t:'ready'},'*')}catch(e){} }
 // ---- «Волны на год» mode (#w=1): year ribbon + one wave per screen + prev/next ----
