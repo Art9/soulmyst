@@ -77,6 +77,12 @@ es:{h:'Actividad diaria de los chakras',hg:'Biorritmos del círculo',hint:'Desli
 pt:{h:'Atividade diária dos chakras',hg:'Biorritmos do círculo',hint:'Deslize o dedo pelo gráfico para escolher um dia',today:'Hoje',bars:'Barras — tônus do dia',note:'⚠️ — dia de transição',all:'Geral',every:'Todos',act:w=>w>=.7?'centro ativo':w>=.3?'centro em abertura':'centro potencial',zP:'zona de pico',zT:'zona de transição',zR:'zona de recuperação',okz:'zona ideal',sup:'⚡ Dia de alta tensão — coincidências incomumente numerosas em zonas sensíveis',cnt1:n=>`Tensão do dia: ${n}`,cntG:n=>`Tensão no círculo: ${n}`,zn:{hi:'aproximando-se do pico',lo:'descendo à recuperação',mid:'transição'},cross:(n,m)=>`Cruzamentos entre linhas de pessoas diferentes neste dia: ${n}`+(m?` · mesmo chakra: ${m}`:''),spread:'Diferença entre os membros',ncrit:n=>'ritmos críticos: '+n,
  n:[['Físico','Muladhara'],['Emocional','Svadhisthana'],['Intelectual','Manipura'],['Do coração','Anahata'],['Criativo','Vishuddha'],['Intuitivo','Ajna'],['Espiritual','Sahasrara']],
  wd:['dom','seg','ter','qua','qui','sex','sáb'],mon:['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'],fd:(d,m,y)=>d+' de '+m+' de '+y}};
+// opened from the home-screen icon (no #hash): restore the last personal chart saved on this phone / in Telegram CloudStorage
+(()=>{ try{ const h=location.hash.slice(1);
+  if(/(^|&)b=/.test(h)&&!/(^|&)m=/.test(h)){ const k=h.replace(/&home=1/,''); localStorage.setItem('rd_hash',k); try{Telegram.WebApp.CloudStorage.setItem('h',k.slice(0,4000))}catch(e){} }
+  else if(!h){ const v=localStorage.getItem('rd_hash'); if(v) history.replaceState(null,'',location.pathname+location.search+'#'+v);
+    else try{ Telegram.WebApp.CloudStorage.getItem('h',(e,x)=>{ if(!e&&x){ location.hash=x; location.reload(); } }); }catch(e){} }
+}catch(e){} })();
 const q=new URLSearchParams(location.hash.slice(1));
 const X=T[q.get('l')]||T.ru;
 const pd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?Date.UTC(+m[1],m[2]-1,+m[3]):null};
@@ -504,6 +510,14 @@ if(!GROUP&&q.get('b')){
     btn.style.cssText='margin-top:8px;font-size:15px;padding:7px 14px;border:0;border-radius:8px;background:#1f2a4a;color:#fff';
     btn.onclick=()=>{const bn=q.get('bn')||'SoulMystBot';try{const W=Telegram.WebApp;if(W.initData&&!W.initDataUnsafe.query_id){W.sendData('tz|'+ptz);return}W.openTelegramLink(`https://t.me/${bn}?start=tz-${btoa(ptz).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}`)}catch(e){location.href=`https://t.me/${bn}?start=tz-${btoa(ptz).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}`}};
     b.append(btn);b.style.display='block';}}
+
+// «📲 Значок на рабочий стол» (Telegram Bot API 8.0+): button at the bottom while the icon is not added; &home=1 asks right away
+{ const W=window.Telegram&&Telegram.WebApp, HT={ru:['📲 Значок на рабочий стол','✅ Значок добавлен на рабочий стол','Значок уже есть на рабочем столе 👍'],en:['📲 Add to home screen','✅ Icon added to your home screen','The icon is already on your home screen 👍'],es:['📲 Icono en la pantalla de inicio','✅ Icono añadido','El icono ya está en tu pantalla de inicio 👍'],pt:['📲 Ícone na tela inicial','✅ Ícone adicionado','O ícone já está na sua tela inicial 👍']}, ht=HT[LG]||HT.en;
+  if(W&&W.isVersionAtLeast&&W.isVersionAtLeast('8.0')&&W.initData){ const b=document.createElement('button'); b.textContent=ht[0]; b.style.display='none';
+    b.onclick=()=>{try{W.addToHomeScreen()}catch(e){}}; el('bb').append(b);
+    try{W.onEvent('homeScreenAdded',()=>{b.style.display='none';try{W.HapticFeedback.notificationOccurred('success');W.showAlert(ht[1])}catch(e){}})}catch(e){}
+    try{W.checkHomeScreenStatus(st=>{ if(st==='added'){ if(q.get('home')==='1')try{W.showAlert(ht[2])}catch(e){} return; } if(st==='unsupported') return;
+      b.style.display=''; if(q.get('home')==='1') setTimeout(()=>{try{W.addToHomeScreen()}catch(e){}},400); });}catch(e){} } }
 try{Telegram.WebApp.ready();Telegram.WebApp.expand();Telegram.WebApp.setHeaderColor('#f8f4ea');Telegram.WebApp.setBackgroundColor('#f8f4ea')}catch(e){}
 if(!GROUP) tab=-1;   // personal chart: never the circle table view
 tabs(); if(WM) goWave(WI); else draw(); window.scrollTo(0,0); window.addEventListener('load',()=>window.scrollTo(0,0));
