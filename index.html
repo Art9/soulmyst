@@ -213,7 +213,7 @@ function draw(){
     P.forEach((p,k)=>{h+=`<tr style="border-top:1px solid #e6dcc3"><td style="padding:6px 2px"><span class="dot" style="display:inline-block;vertical-align:middle;background:${COL[k]}"></span>${hz('r'+k,X.n[k][0])}</td>`+members.map(m=>{const v=val(m.t0+sel,p),pc=Math.round((v+1)*50),up=val(m.t0+sel+1,p)>v,cr=crit(m.t0+sel,p);return `<td style="text-align:right;white-space:nowrap;padding:4px 2px"><b>${pc}%</b><span style="color:${up?'#2e8b57':'#c62828'}">${up?'▲':'▼'}</span>${cr?'<span style="color:#c27a00">⚠</span>':''}<div style="height:8px;background:#e6dcc3;border-radius:4px;margin-top:3px;overflow:hidden"><div style="height:8px;width:${Math.max(4,pc)}%;background:${COL[k]};border-radius:4px"></div></div></td>`}).join('')+'</tr>';});
     el('leg').innerHTML=h+'</table>'; }
 }
-// ---- "Ваш день": lunar day (tithi) + biorhythm description (texts: daydata.js, built from daily*.mjs) ----
+// ---- "Мой день": lunar day (tithi) + biorhythm description (texts: daydata.js, built from daily*.mjs) ----
 const DTL=()=>DAYTYPE.TX[LG]||DAYTYPE.TX.ru;
 const LG=q.get('l')||'ru', DL=typeof DD!=='undefined'?(DD[LG]||DD.ru):null, AS=typeof Astronomy!=='undefined'?Astronomy:null;
 const LU={ru:{h1:'1. Лунный день',h2:'2. Ваши биоритмы',from:'с',to:'до',next:(n,nm,t)=>`С ${t} наступает <b>${n}-й лунный день — ${nm}</b>.`,
@@ -282,7 +282,7 @@ function bioHtml(dd){ const st=P.map(p=>rSt(t0+dd,p)), avg=P.reduce((a,p)=>a+val
   if(strong.length) h+='<div style="margin-top:6px">'+DL.lean+strong.map(i=>DL.leanItem(X.n[i][0],vpick(DL.T[i].good,DVL&&DVL.T[i].good,n+i))).join('; ')+'.</div>';
   if(weak.length) h+='<div style="margin-top:6px">'+DL.avoid+weak.map(i=>DL.avoidItem(vpick(DL.T[i].care,DVL&&DVL.T[i].care,n+i),X.n[i][0],st[i].crit)).join('; ')+'.</div>';
   return strip(h); }
-// circle: the same day cards as «Ваш день» — lunar day once, then for every member their day text + each active rhythm (collapsible)
+// circle: the same day cards as «Мой день» — lunar day once, then for every member their day text + each active rhythm (collapsible)
 const GBH={ru:'Каждый в круге в этот день',en:'Everyone in the circle this day',es:'Cada uno del círculo este día',pt:'Cada um do círculo neste dia'};
 const PDB={ru:['💞 Как вы взаимодействуете в этот день','▲ Свернуть описание'],en:['💞 How you interact this day','▲ Hide'],es:['💞 Cómo interactúan este día','▲ Ocultar'],pt:['💞 Como vocês interagem neste dia','▲ Ocultar']};
 let PDOPEN=false;
@@ -342,7 +342,7 @@ el('pv').onclick=()=>{center-=7;sel-=7;draw()};el('nx').onclick=()=>{center+=7;s
 // ---- «Волны на год» mode (#w=1): year ribbon + one wave per screen + prev/next ----
 const WMT={h:'Волны на год',hint:'Тап по волне на ленте — переход к ней. Ведите пальцем по графику, чтобы выбрать день',prev:'◀ Предыдущая',next:'Следующая ▶',of:(i,n)=>`Волна ${i} из ${n}`,none:'В ближайший год волн нет',
   now:n=>`идёт сейчас · осталось ${n} дн.`,in:n=>`через ${n} дн.`,past:'уже прошла',len:n=>`${n} дн.`,prep:'подготовка',avg:'общий фон',
-  ext:(hi,v)=>hi?`Максимум общего фона: ${v}%`:`Минимум общего фона: ${v}%`,porog:(hi,d)=>`${hi?'↗ Порог силы':'↘ Порог тишины'}: ${d}`,toDay:'◂ Ваш день',toWaves:'📅 Волны на год'};
+  ext:(hi,v)=>hi?`Максимум общего фона: ${v}%`:`Минимум общего фона: ${v}%`,porog:(hi,d)=>`${hi?'↗ Порог силы':'↘ Порог тишины'}: ${d}`,toDay:'◂ Мой день',toWaves:'📅 Волны на год'};
 let YW=[],WI=0;
 function wmOverlay(S){ let s=''; const o=YW[WI];
   if(o){ for(let d=o.start-7;d<o.start;d++){ if(d<center-BEFORE||d>center-BEFORE+N-1) continue; const i=d-(center-BEFORE);
@@ -386,14 +386,14 @@ if(WM){ YW=windows(t0,-7,365).filter(o=>o.end>=-7&&o.start<=365); WI=Math.max(0,
   el('h').textContent=WMT.h; el('note').textContent='Столбики и тёмная линия — общий фон дня. ⚠ — переходный день'; el('yr').style.display='block'; el('wv').style.display='block'; el('pv').textContent=WMT.prev; el('nx').textContent=WMT.next;
   el('pv').onclick=()=>goWave(WI-1); el('nx').onclick=()=>goWave(WI+1); el('td').onclick=()=>goWave(Math.max(0,YW.findIndex(o=>o.end>=0)));
   const _hint=()=>{el('hint').textContent=WMT.hint}; _hint(); }
-// switch between «Ваш день» and «Волны на год» inside the same window
+// switch between «Мой день» and «Волны на год» inside the same window
 if(!GROUP){ const b=document.createElement('button'); b.textContent=WM?WMT.toDay:WMT.toWaves; b.onclick=()=>{window.scrollTo(0,0);const h=location.hash.slice(1).replace(/&?w=1/,'');location.replace(location.pathname+'#'+h+(WM?'':'&w=1'));location.reload()}; el('bb').prepend(b); }
 
 // ---- person switcher: «Я» + favourites/recent chips + «Все» sheet with search and today's state (p=name~date~rank|…) ----
 if(!GROUP&&q.get('b')){
   const ME={n:(LG==='ru'?'Я':LG==='en'?'Me':'Yo'),b:q.get('b'),r:q.get('r'),who:(q.get('n')||'').trim()};
   const PL=[ME,...(q.get('p')||'').split('|').map(s=>s.split('~')).filter(a=>a.length>=2&&pd(a[1])!=null).map(([n,b,r])=>({n,b,r,who:n}))];
-  let PI=Math.max(0,Math.min(PL.length-1,+q.get('s')||0));
+  let PI=Math.max(0,Math.min(PL.length-1,+q.get('pi')||0));
   const TX={ru:{add:'➕ Добавить',all:'☰ Все',find:'Поиск по имени',az:'А–Я',hard:'Сначала трудный день',leg:'🟢 подъём · 🟡 середина · 🔴 спад · ⚠ критический день',none:'Никого не нашлось',close:'Закрыть',star:'☆ — закрепить вверху'},
     en:{add:'➕ Add',all:'☰ All',find:'Search by name',az:'A–Z',hard:'Hard day first',leg:'🟢 rising · 🟡 middle · 🔴 low · ⚠ critical day',none:'Nobody found',close:'Close',star:'☆ — pin to the top'},
     es:{add:'➕ Añadir',all:'☰ Todos',find:'Buscar por nombre',az:'A–Z',hard:'Día difícil primero',leg:'🟢 subida · 🟡 medio · 🔴 bajada · ⚠ día crítico',none:'No se encontró a nadie',close:'Cerrar',star:'☆ — fijar arriba'},
