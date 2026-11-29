@@ -108,6 +108,7 @@ const meOut = (t, lang = 'ru') => !t || !t.includes(ME) ? t : lang === 'ru' ? t.
 function decline(name, c) {
   if (name === ME) return c ? YOU[c] : '\u0003';
   if (!c || !/[а-яё]$/i.test(name)) return name;
+  if (name.trim().length < 3 || !/[а-яё]{2}$/.test(name)) return name;   // initials / 1–2 letters («А», «АБ») are never declined
   const l = name.slice(-1).toLowerCase(), st = name.slice(0, -1), hush = /[жшчщц]$/i.test(st), gk = /[гкхжшчщ]$/i.test(st);
   if (l === 'а') return st + { g: gk ? 'и' : 'ы', d: 'е', a: 'у', i: hush ? 'ей' : 'ой', p: 'е' }[c];
   if (l === 'я') return /и$/i.test(st) ? st + { g: 'и', d: 'и', a: 'ю', i: 'ей', p: 'и' }[c] : st + { g: 'и', d: 'е', a: 'ю', i: 'ей', p: 'е' }[c];
