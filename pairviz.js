@@ -21,7 +21,7 @@ const SKIN = { m: '#cdbb98', f: '#e0c7b5', x: '#d6ccb8' }, HAIR = { m: '#7a6248'
 // seated (lotus) silhouette in profile facing right; spine at cx. Mirrored by the caller for the right person.
 // Chakra points (offset from the spine, height): crown — top of the head, ajna — between the brows, throat — above the jugular
 // notch, heart — between the nipples, solar plexus, pubis, perineum.
-const CHP = [[4, 712], [44, 640], [44, 486], [42, 400], [30, 284], [50, 190], [6, 146]];
+const CHP = [[4, 712], [44, 624], [44, 502], [42, 400], [30, 284], [50, 190], [6, 146]];
 function body(cx, sex) {
   const f = sex === 'f', m = sex === 'm', sk = SKIN[sex] || SKIN.x, hr = HAIR[sex] || HAIR.x, sh = '#00000018';
   let s = '<g>';
@@ -101,8 +101,8 @@ function pairVizSvg(a, b, flows, day, { lang = 'ru', t = 0, title = '' } = {}) {
     for (const [wr, wg, xf] of [[wb[k], wa[k], x1 - 40], [wa[k], wb[k], x0 + 40]]) if (wr < .3 && wg >= .45) s += `<ellipse cx="${xf}" cy="${y}" rx="70" ry="30" fill="#f8f4ea" fill-opacity=".85" filter="url(#fog)"/>`;
     // pulsing chakra points: size = openness × today's level; a mismatch makes the two beat in antiphase
     for (const [x, pc, wt, cr, side, ph] of [[xa0, pa, wa[k], ca, -1, 0], [xb0, pb, wb[k], cb, 1, mis ? .5 : 0]]) {
-      const base = 5 + 17 * wt * (.35 + .65 * pc / 100), beat = Math.pow(Math.max(0, Math.sin(2 * Math.PI * (t / PULSE[k] + ph))), 3), amp = .12 + .38 * wt * pc / 100, rr = base * (1 + amp * beat);
-      s += `<circle cx="${x}" cy="${y}" r="${(rr + 14).toFixed(1)}" fill="${COL[k]}" fill-opacity="${((.12 + .3 * beat) * wt).toFixed(2)}" filter="url(#blur)"/><circle cx="${x}" cy="${y}" r="${rr.toFixed(1)}" fill="${COL[k]}" fill-opacity="${(.25 + .75 * wt).toFixed(2)}" stroke="#fff" stroke-width="3"/>`;
+      const base = 2 * (5 + 17 * wt * (.35 + .65 * pc / 100)), beat = Math.pow(Math.max(0, Math.sin(2 * Math.PI * (t / PULSE[k] + ph))), 3), amp = .10 + .25 * wt * pc / 100, rr = base * (1 + amp * beat);
+      s += `<circle cx="${x}" cy="${y}" r="${(rr + 18).toFixed(1)}" fill="${COL[k]}" fill-opacity="${((.12 + .3 * beat) * wt).toFixed(2)}" filter="url(#blur)"/><circle cx="${x}" cy="${y}" r="${rr.toFixed(1)}" fill="${COL[k]}" fill-opacity="${(.25 + .75 * wt).toFixed(2)}" stroke="#fff" stroke-width="3"/>`;
       if (cr) s += `<text x="${x}" y="${y - rr - 6}" font-size="24" text-anchor="middle" fill="#b23">⚡</text>`;
       s += `<text x="${side < 0 ? 34 : W - 34}" y="${y + 9}" font-size="26" font-weight="bold" fill="${COL[k]}" fill-opacity="${.45 + .55 * wt}" text-anchor="${side < 0 ? 'start' : 'end'}">${Math.round(pc)}%</text>`;
     }
