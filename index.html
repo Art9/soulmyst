@@ -20,7 +20,7 @@ h1{font-family:Georgia,"DejaVu Serif",serif;font-size:20px;text-align:center;mar
 #tabs button{font-size:14px;font-weight:600;padding:7px 14px;border:1px solid #c9a95a;background:linear-gradient(#fffdf6,#f1e2bd);color:#1f2a4a;border-radius:999px;box-shadow:0 2px 0 #c9a95a,0 3px 6px rgba(80,50,10,.18);transition:transform .08s,box-shadow .08s}
 #tabs button:active{transform:translateY(2px);box-shadow:0 0 0 #c9a95a}
 #tabs button.on{background:linear-gradient(#3a4785,#1f2a4a);color:#fff;border-color:#1f2a4a;box-shadow:inset 0 2px 4px rgba(0,0,0,.35)}
-svg{width:100%;height:auto;display:block;touch-action:none}
+svg{width:100%;height:auto;display:block;touch-action:pan-y}
 #pvz svg{touch-action:pan-y;pointer-events:none}
 .pdbtn{width:100%;padding:13px 14px;margin:4px 0 8px;border:0;border-radius:12px;background:linear-gradient(180deg,#a052d6,#7d32b0);color:#fff;font-size:16px;font-weight:bold;box-shadow:0 3px 0 #5e2287,0 5px 12px rgba(94,34,135,.35);display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;cursor:pointer}
 .pdbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #5e2287,0 2px 6px rgba(94,34,135,.3)}
@@ -343,10 +343,14 @@ function dayCards(){ const ok=DL&&!WM; el('lun').style.display=ok&&AS?'':'none';
 const svg=el('c');
 function pick(ev){const r=svg.getBoundingClientRect(),px=(ev.clientX-r.left)/r.width*W,i=Math.max(0,Math.min(N-1,Math.floor((px-L)/CW))),ns=center-BEFORE+i;
   if(ns!==sel){sel=ns;draw();try{Telegram.WebApp.HapticFeedback.selectionChanged()}catch(e){}}}
-let down=false;
-svg.addEventListener('pointerdown',e=>{down=true;svg.setPointerCapture(e.pointerId);pick(e)});
-svg.addEventListener('pointermove',e=>{if(down)pick(e)});
-svg.addEventListener('pointerup',()=>down=false);svg.addEventListener('pointercancel',()=>down=false);
+// gesture: horizontal drag moves the selected day, vertical swipe scrolls the page (touch-action:pan-y), a tap selects the day
+function hDrag(node,act){ let g=null;
+  node.addEventListener('pointerdown',e=>{g={x:e.clientX,y:e.clientY,m:e.pointerType==='mouse'?'h':''}; if(g.m) act(e);});
+  node.addEventListener('pointermove',e=>{ if(!g) return; if(!g.m){ const dx=Math.abs(e.clientX-g.x),dy=Math.abs(e.clientY-g.y); if(dx<8&&dy<8) return;
+      g.m=dx>dy?'h':'v'; if(g.m==='h'){ try{node.setPointerCapture(e.pointerId)}catch(_){} } }
+    if(g.m==='h') act(e); });
+  node.addEventListener('pointerup',e=>{ if(g&&!g.m) act(e); g=null; }); node.addEventListener('pointercancel',()=>g=null); }
+hDrag(svg,pick);
 el('pv').onclick=()=>{center-=7;sel-=7;draw()};el('nx').onclick=()=>{center+=7;sel+=7;draw()};el('td').onclick=()=>{center=0;sel=0;PIN=false;draw()};
 // ---- jump to any date: from the birth date (circle: the youngest member's) but not before 15.10.1582, up to 31.12.2100 ----
 { const GT={ru:['Показать','Введите дату: ДД.ММ.ГГГГ','Такой даты нет','Это раньше даты рождения ','Дата не может быть позже 31.12.2100','📌 выбранная дата'],en:['Show','Enter a date: DD.MM.YYYY','No such date','This is before the date of birth ','The date cannot be later than 31.12.2100','📌 chosen date'],es:['Mostrar','Escribe una fecha: DD.MM.AAAA','Esa fecha no existe','Es anterior a la fecha de nacimiento ','La fecha no puede ser posterior al 31.12.2100','📌 fecha elegida'],pt:['Mostrar','Digite uma data: DD.MM.AAAA','Essa data não existe','É anterior à data de nascimento ','A data não pode ser posterior a 31.12.2100','📌 data escolhida']}[q.get('l')]||0;
@@ -393,12 +397,11 @@ function ribbon(){ const W0=1080,H0=150,LL=L,RR=R,D0=-7,D1=365,cw=(RR-LL)/(D1-D0
   s+=`<line x1="${xd(0)}" y1="22" x2="${xd(0)}" y2="108" stroke="#c0392b" stroke-width="4"/><text x="${xd(0)-3}" y="148" font-size="19" font-weight="bold" fill="#c0392b" text-anchor="start">${X.today.toLowerCase()}</text>`;
   s+=`<rect x="${LL}" y="30" width="${RR-LL}" height="70" fill="none" stroke="#a8863a" stroke-width="1.5"/>`;
   let sv=el('yr').firstChild;
-  if(!sv){ el('yr').innerHTML=`<svg viewBox="0 0 ${W0} ${H0}" style="width:100%;height:auto;display:block;touch-action:none"></svg>`; sv=el('yr').firstChild;
+  if(!sv){ el('yr').innerHTML=`<svg viewBox="0 0 ${W0} ${H0}" style="width:100%;height:auto;display:block;touch-action:pan-y"></svg>`; sv=el('yr').firstChild;
     // slide a finger along the ribbon like a volume slider: the nearest wave opens as soon as the finger reaches it
     let drag=false; const at=ev=>{const r=sv.getBoundingClientRect(),d=RB.D0+((ev.clientX-r.left)/r.width*RB.W0-RB.LL)/RB.cw; if(!YW.length) return;
       let bi=0,bd=1e9; YW.forEach((o,i)=>{const dd=d<o.start?o.start-d:d>o.end+1?d-o.end-1:0; if(dd<bd){bd=dd;bi=i}}); if(bi!==WI){goWave(bi);try{Telegram.WebApp.HapticFeedback.selectionChanged()}catch(e){}}};
-    sv.addEventListener('pointerdown',e=>{drag=true;try{sv.setPointerCapture(e.pointerId)}catch(_){}at(e)}); sv.addEventListener('pointermove',e=>{if(drag)at(e)});
-    sv.addEventListener('pointerup',()=>drag=false); sv.addEventListener('pointercancel',()=>drag=false); }
+    hDrag(sv,at); }
   sv.innerHTML=s; }
 function waveCard(){ const o=YW[WI]; if(!o){el('wv').innerHTML=WMT.none;return}
   const fm=d=>{const t=new Date(today+d*DAY);return t.getUTCDate()+' '+X.mon[t.getUTCMonth()]}, hi=o.type==='hi';
