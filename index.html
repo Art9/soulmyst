@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Soul Myst</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="astronomy.min.js"></script><script src="daydata.js?v=20261129e"></script><script src="help.js?v=20261129u"></script><script src="daytype.js?v=20261129e"></script><script src="dayvar.js?v=20261129e"></script><script src="pairday.js?v=20261129e"></script><script src="pairviz.js?v=20261129i"></script>
+<script src="astronomy.min.js"></script><script src="daydata.js?v=20261129e"></script><script src="help.js?v=20261129t"></script><script src="daytype.js?v=20261129t"></script><script src="dayvar.js?v=20261129e"></script><script src="pairday.js?v=20261129e"></script><script src="pairviz.js?v=20261129i"></script>
 <style>
 html,body{margin:0;background:#f8f4ea;color:#1f2a4a;font-family:"DejaVu Sans",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none}
 #wrap{max-width:720px;margin:0 auto;padding:8px 8px 16px}
@@ -103,6 +103,11 @@ const zoneOf=(v,up)=>v>=Z.HI?(up?'hi':null):v<=Z.LO?(up?null:'lo'):Math.abs(v-50
 const states=t=>{const o=[];P.forEach((p,k)=>{const v=(val(t,p)+1)*50,z=crit(t,p)?'mid':zoneOf(v,Math.cos(2*Math.PI*t/p)>0);if(z)o.push({k,v:Math.round(v),z})});return o};   // a day with the 50% crossing (⚠️) is always a transition
 const Wt=(st,w)=>st.reduce((a,o)=>a+(o.z==='mid'?2:1)*w[o.k],0);   // transition = 2, approach to peak/trough = 1, × chakra activity
 function score(ts){const ws=WS(),S=ts.map(states);if(ts.length===1)return Math.round(Wt(S[0],ws[0])*10)/10;let s=0;for(let a=0;a<S.length;a++)for(let b=a+1;b<S.length;b++){s+=Wt(S[a],ws[a])*Wt(S[b],ws[b]);s+=S[a].filter(x=>S[b].some(y=>y.k===x.k)).reduce((q,x)=>q+Math.min(ws[a][x.k],ws[b][x.k]),0);}return Math.round(s*10)/10;}
+// ⚡ day banner by strength inside the top 10 % of the year: 90–95 % / 95–99 % / top 1 %
+const SUPL={ru:['⚡ День повышенного напряжения — много ритмов в чувствительных зонах','⚡⚡ День высокого напряжения — необычно много совпадений в чувствительных зонах','⚡⚡⚡ День пикового напряжения — один из самых трудных в году'],
+ en:['⚡ Elevated-tension day — many rhythms in sensitive zones','⚡⚡ High-tension day — unusually many coincidences in sensitive zones','⚡⚡⚡ Peak-tension day — one of the hardest of the year'],
+ es:['⚡ Día de tensión elevada — muchos ritmos en zonas sensibles','⚡⚡ Día de alta tensión — coincidencias inusualmente numerosas en zonas sensibles','⚡⚡⚡ Día de tensión máxima — uno de los más difíciles del año'],
+ pt:['⚡ Dia de tensão elevada — muitos ritmos em zonas sensíveis','⚡⚡ Dia de alta tensão — coincidências incomumente numerosas em zonas sensíveis','⚡⚡⚡ Dia de tensão máxima — um dos mais difíceis do ano']};
 let TH=null,ARR=null;function thr(ts){if(TH!=null)return TH;const arr=[];for(let d=-365;d<=365;d++)arr.push(score(ts.map(t=>t+d)));arr.sort((a,b)=>a-b);ARR=arr;TH=Math.max(arr[Math.floor(arr.length*.90)],ts.length===1?3:1);return TH;}
 
 // ---- waves (same as waves.mjs on the server): Окно силы avg>=70 / Период тишины avg<=30, min 3 days ----
@@ -228,7 +233,7 @@ function draw(){
     const wl=(cw?`<div style="background:${cw.type==='hi'?'#d4a017':'#5b3f99'};color:#fff;border-radius:8px;padding:8px;margin:6px 0;font-weight:bold">${cw.type==='hi'?'✨':'🌙'} ${wName(cw)}${GROUP?' '+W.jt:''}: ${fm(cw.start)} – ${fm(cw.end)}</div>`:'')
       +((cv=>cv?`<div style="color:#7a5c00;font-weight:bold;margin:4px 0">${hz('porog',(W.cv[cv.type]||W.cv.hi)(cv.start-sel))}</div>`:'')(wins().find(o=>o.conv===sel&&o.start>sel)))
 ;
-    el('sum').innerHTML=wl+(sup?`<div data-h="sup" style="background:#c0392b;color:#fff;border-radius:8px;padding:8px;margin:6px 0;font-weight:bold">${X.sup}</div>`:'')
+    el('sum').innerHTML=wl+(sup?(v=>`<div data-h="sup" style="background:${['#e07b1a','#c0392b','#7a1212'][v]};color:#fff;border-radius:8px;padding:8px;margin:6px 0;font-weight:bold">${(SUPL[LG]||SUPL.en)[v]}</div>`)(DAYTYPE.level(sc,ARR,thr(TS()))-3):'')
       +(GROUP?`<div><b>${hz('tension',X.cntG(DTL().lvl[DAYTYPE.level(sc,ARR,thr(TS()))].replace(/^.*?: /,'')))}</b></div>`+(lines.length?`<div style="font-size:14px;color:#5a4a2a;margin-top:4px">${lines.join('<br>')}</div>`:''):(r=>`<div style="font-size:17px"><b>${r.title}</b></div>`+(r.rhythms?`<div style="font-size:15px;margin-top:3px">${r.rhythms}</div>`:'')+`<div style="font-size:13px;color:#7a7468;margin-top:2px">${hz('phase',r.phase)}</div><div style="text-align:left;font-size:15px;line-height:1.45;margin-top:6px">${r.parts.map(t=>`<p style="margin:5px 0">${t}</p>`).join('')}</div>`)(DAYTYPE.describe(t0+sel,MYW,DAYTYPE.level(sc,ARR,thr(TS())),LG,hz)))
       +(GROUP&&tab!==-2?`<div style="margin-top:6px">${X.spread}: ${Math.max(...pcs)-Math.min(...pcs)}%</div>`:''); }
   dayCards();
