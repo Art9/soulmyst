@@ -138,7 +138,7 @@ if(!GROUP){const OLD={ru:['⚠️ Дата изменена — это стар�
     if(!c||myV>(+c.v||0)){if(myV)CS.setItem('soulcur',JSON.stringify({v:myV,h:location.hash.slice(1)}),()=>{});return}
     if(myV<+c.v&&c.h&&c.h!==location.hash.slice(1)){const o=el('old'),t=OLD||['⚠️ Дата изменена — это старый график','Открыть актуальный'];
       o.innerHTML='';o.append(document.createTextNode(t[0]),document.createElement('br'));const btn=document.createElement('button');btn.textContent=t[1];
-      btn.onclick=()=>{location.replace(location.pathname+'#'+c.h);location.reload()};o.append(btn);o.style.display='block';window.scrollTo(0,0)}})}catch(e){}};
+      btn.onclick=()=>{try{history.replaceState(null,'',location.pathname+location.search+'#'+c.h)}catch(_){location.hash=c.h} location.reload()};o.append(btn);o.style.display='block';window.scrollTo(0,0)}})}catch(e){}};
   check();try{Telegram.WebApp.onEvent('activated',check)}catch(e){}document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});} el('hint').textContent=X.hint; el('note').textContent=X.note; el('bars').textContent=X.bars; el('td').textContent=X.today;
 function tabs(){ if(!GROUP) return; const names=[X.every,X.all,...X.n.map(a=>a[0])];
   el('tabs').innerHTML=names.map((n,i)=>`<button data-t="${i-2}" class="${i-2===tab?'on':''}">${n}</button>`).join('');
@@ -417,7 +417,7 @@ if(WM){ YW=windows(t0,-7,365).filter(o=>o.end>=-7&&o.start<=365); WI=Math.max(0,
   el('pv').onclick=()=>goWave(WI-1); el('nx').onclick=()=>goWave(WI+1); el('td').onclick=()=>goWave(Math.max(0,YW.findIndex(o=>o.end>=0)));
   const _hint=()=>{el('hint').textContent=WMT.hint}; _hint(); }
 // switch between «Мой день» and «Волны на год» inside the same window
-if(!GROUP){ const b=document.createElement('button'); b.textContent=WM?WMT.toDay:WMT.toWaves; b.onclick=()=>{window.scrollTo(0,0);const h=location.hash.slice(1).replace(/&?w=1/,'');location.replace(location.pathname+'#'+h+(WM?'':'&w=1'));location.reload()}; el('bb').prepend(b); }
+if(!GROUP){ const b=document.createElement('button'); b.textContent=WM?WMT.toDay:WMT.toWaves; b.onclick=()=>{window.scrollTo(0,0);const h=location.hash.slice(1).replace(/&?w=1/,'');try{history.replaceState(null,'',location.pathname+location.search+'#'+h+(WM?'':'&w=1'))}catch(_){location.hash=h+(WM?'':'&w=1')} location.reload()}; el('bb').prepend(b); }
 
 // ---- person switcher: «Я» + favourites/recent chips + «Все» sheet with search and today's state (p=name~date~rank|…) ----
 if(!GROUP&&q.get('b')){
