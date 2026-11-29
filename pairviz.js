@@ -21,7 +21,7 @@ const SKIN = { m: '#cdbb98', f: '#e0c7b5', x: '#d6ccb8' }, HAIR = { m: '#7a6248'
 // seated (lotus) silhouette in profile facing right; spine at cx. Mirrored by the caller for the right person.
 // Chakra points (offset from the spine, height): crown — top of the head, ajna — between the brows, throat — above the jugular
 // notch, heart — between the nipples, solar plexus, pubis, perineum.
-const CHP = [[4, 712], [44, 624], [44, 502], [42, 400], [30, 284], [50, 190], [8, 100]];
+const CHP = [[4, 712], [44, 624], [44, 502], [42, 400], [30, 284], [50, 190], [8, 114]];
 function body(cx, sex) {
   const f = sex === 'f', m = sex === 'm', sk = SKIN[sex] || SKIN.x, hr = HAIR[sex] || HAIR.x, sh = '#00000018';
   let s = '<g>';
