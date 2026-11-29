@@ -8,7 +8,7 @@
 const P=[23.6884,28.426125,33.163812,37.901499,42.6392,47.3769,52.1146];
 const TX={ru:{
  nm:['Физический','Эмоциональный','Интеллектуальный','Сердечный','Творческий','Интуитивный','Духовный'],
- type:{flat:'🟢 Ровный день',trans:'⚠ Переходный день',rise:'⤒ День подъёма',rec:'⤓ День восстановления',span:'⇅ День размаха',allup:'⇈ Общий подъём',alldn:'⇊ Общий спуск',morup:'↗ Перевес подъёма',mordn:'↘ Перевес спуска',cross:'✕ Перекрёсток'},
+ type:{flat:'🟢 Ровный день',trans:'⚠️ Переходный день',rise:'⤒ День подъёма',rec:'⤓ День восстановления',span:'⇅ День размаха',allup:'⇈ Общий подъём',alldn:'⇊ Общий спуск',morup:'↗ Перевес подъёма',mordn:'↘ Перевес спуска',cross:'✕ Перекрёсток'},
  lvl:['без напряжения','напряжённость: лёгкая степень','напряжённость: заметная степень','⚡ напряжённость: высокая степень'],
  phase:{hi:'Фаза силы',lo:'Фаза тишины'},
  R:[
@@ -132,7 +132,7 @@ const pick=(a,n)=>a[((n%a.length)+a.length)%a.length];
 const ARW={pk:'⤒',up:'↑',dn:'↓',lo:'⤓'};
 // state of every active rhythm on day t (days lived)
 function rstates(t,w){const o=[];P.forEach((p,k)=>{if(w&&w[k]<.3)return;const v=(Math.sin(2*Math.PI*t/p)+1)*50,up=Math.cos(2*Math.PI*t/p)>0;
-  const h=p/2,r=((t%h)+h)%h,cross=Math.min(r,h-r)<=.5;   // the 50% crossing falls within this day (same rule as the ⚠ mark)
+  const h=p/2,r=((t%h)+h)%h,cross=Math.min(r,h-r)<=.5;   // the 50% crossing falls within this day (same rule as the ⚠️ mark)
   const s=Math.abs(v-50)<=5||cross?(up?'up':'dn'):v>=95?(up?'pk':null):v<=5?(up?null:'lo'):null; if(s)o.push({k,s,v:Math.round(v),w:w?w[k]:1})});return o;}
 function classify(st){const n=st.length;if(!n)return 'flat';const u=st.filter(o=>o.s==='pk'||o.s==='up').length,d=n-u;
   if(n<=2){if(st.some(o=>o.s==='up'||o.s==='dn'))return 'trans';if(u&&d)return 'span';return u?'rise':'rec';}
