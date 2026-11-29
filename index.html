@@ -89,7 +89,7 @@ const pd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?Date.UTC(+
 const now=new Date(), today=pd(q.get('d'))||Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()), DAY=864e5;
 // group mode: m=Name~YYYY-MM-DD|Name~YYYY-MM-DD ; single mode: b=YYYY-MM-DD
 const members=(q.get('m')||'').split('|').map(s=>s.split('~')).filter(a=>a.length>=2&&pd(a[1])!=null).map(([n,b,r,x])=>({n,b,r,x,t0:(today-pd(b))/DAY,w:cwOf(r)}));
-const GROUP=members.length>=2, WM=q.get('w')==='1'&&members.length<2;
+const GROUP=members.length>=2, EMB=GROUP&&q.get('emb')==='1', WM=q.get('w')==='1'&&members.length<2;
 let MYW=cwOf(q.get('r')), t0=GROUP?0:((today-(pd(q.get('b'))??today))/DAY);   // let: the person switcher changes them
 const BEFORE=10,N=21,W=1080,L=84,R=1064,TT=78,B=1095,CW=(R-L)/N,MID=(TT+B)/2,AMP=(B-TT)/2-12;
 let PIN=false, center=0, sel=0, tab=-2;   // (reset to -1 below for the personal chart)            // -2 = all rhythms of all members, -1 = overall tone, 0..6 = one rhythm
@@ -212,6 +212,7 @@ function draw(){
     s+=z==='mid'?`<path d="M${X0-9} ${Y0-9}L${X0+9} ${Y0+9}M${X0+9} ${Y0-9}L${X0-9} ${Y0+9}" stroke="${sr.col}" stroke-width="5" stroke-linecap="round"/>`
       :z==='hi'?`<path d="M${X0} ${Y0-13}L${X0+11} ${Y0+7}L${X0-11} ${Y0+7}Z" fill="${sr.col}" stroke="#fff" stroke-width="2"/>`:`<path d="M${X0} ${Y0+13}L${X0+11} ${Y0-7}L${X0-11} ${Y0-7}Z" fill="${sr.col}" stroke="#fff" stroke-width="2"/>`;}});
   if(WM) s+=wmOverlay(S);
+  if(EMB) s+=embOverlay();
   if(tab!==-2) s+=labels(WM?[{name:WMT.avg,col:'#1f2a4a',dy:-27,f:d=>avg7(t0+d)},...S]:S);   // wave mode: «общий фон» is labelled along its own line first   // in wave mode labels also keep clear of the bold average line
   S.forEach(sr=>{s+=`<circle cx="${x(sel)}" cy="${y(sr.f(sel))}" r="10" fill="${sr.col}" stroke="#fff" stroke-width="3"/>`;});
   s+=`<rect x="${L}" y="${TT}" width="${R-L}" height="${B-TT+80}" fill="none" stroke="#a8863a" stroke-width="1.5" rx="4"/>`;
@@ -374,7 +375,7 @@ function dayCards(){ const ok=DL&&!WM; el('lun').style.display=ok&&AS?'':'none';
   el('bm').onclick=()=>go('menu'); if(!GROUP) el('bd').onclick=()=>go('addperson'); window._go=go; }
 const svg=el('c');
 function pick(ev){const r=svg.getBoundingClientRect(),px=(ev.clientX-r.left)/r.width*W,i=Math.max(0,Math.min(N-1,Math.floor((px-L)/CW))),ns=center-BEFORE+i;
-  if(ns!==sel){sel=ns;draw();try{Telegram.WebApp.HapticFeedback.selectionChanged()}catch(e){}}}
+  if(ns!==sel){sel=ns;draw();if(EMB)try{parent.postMessage({t:'sel',sel},'*')}catch(e){}try{Telegram.WebApp.HapticFeedback.selectionChanged()}catch(e){}}}
 // gesture: horizontal drag moves the selected day, vertical swipe scrolls the page (touch-action:pan-y), a tap selects the day
 function hDrag(node,act){ let g=null;
   node.addEventListener('pointerdown',e=>{g={x:e.clientX,y:e.clientY,m:e.pointerType==='mouse'?'h':''}; if(g.m) act(e);});
@@ -402,6 +403,23 @@ el('pv').onclick=()=>{center-=7;sel-=7;draw()};el('nx').onclick=()=>{center+=7;s
   cal.addEventListener('change',()=>{if(!cal.value)return;const t=pd(cal.value);if(t==null)return;if(t<LO||t>HI){inp.value=dmy(t);submit();return}inp.value=dmy(t);go(t)});
 }
 
+
+// ---- embedded mode (&emb=1, circle only): just the chart inside waves.html; the parent sends {t:'wv',center,sel,band} ----
+let EBAND=null;
+function embOverlay(){ let s=''; const lo=center-BEFORE, hi=lo+N-1, o=EBAND;
+  if(o){ const a=Math.max(o.s,lo), b=Math.min(o.e,hi); if(b>=a){ const x0=L+(a-lo)*CW, x1=L+(b-lo+1)*CW;
+      s+=`<rect x="${x0}" y="${TT}" width="${x1-x0}" height="${B-TT}" fill="${o.best?'#3d9a5a':'#6a50a8'}" opacity=".13"/><rect x="${x0}" y="${TT}" width="${x1-x0}" height="12" fill="${o.best?'#3d9a5a':'#6a50a8'}"/>`;
+      s+=`<text x="${(x0+x1)/2}" y="${TT+44}" font-size="26" font-weight="bold" fill="${o.best?'#2d6e41':'#4a3880'}" stroke="#f8f4ea" stroke-width="7" paint-order="stroke" text-anchor="middle">${o.best?'✨ лучший период':'🌙 трудный период'}</text>`; } }
+  for(const v of [.4,-.4]) s+=`<line x1="${L}" y1="${y(v)}" x2="${R}" y2="${y(v)}" stroke="${v>0?'#b8860b':'#5b3f99'}" stroke-width="2.5" stroke-dasharray="14 9"/><text x="${L+8}" y="${y(v)+(v>0?-8:26)}" font-size="22" font-weight="bold" fill="${v>0?'#9a7400':'#5b3f99'}">${v>0?70:30}%</text>`;
+  const g=d=>members.reduce((a,m)=>a+avg7(m.t0+d),0)/members.length, pts=[];
+  for(let d=lo-.5;d<=hi+.5+1e-9;d+=.125) pts.push(x(d).toFixed(1)+','+y(g(d)).toFixed(1));
+  s+=`<polyline points="${pts.join(' ')}" fill="none" stroke="#f8f4ea" stroke-width="16" stroke-linejoin="round"/><polyline points="${pts.join(' ')}" fill="none" stroke="#1f2a4a" stroke-width="9" stroke-linejoin="round"/>`;
+  s+=`<circle cx="${x(sel)}" cy="${y(g(sel))}" r="13" fill="#1f2a4a" stroke="#fff" stroke-width="4"/>`;
+  s+=labels([{name:'общий фон пары',col:'#1f2a4a',dy:-27,f:g}]);
+  return s; }
+if(EMB){ const st=document.createElement('style'); st.textContent='html,body{background:#f8f4ea;overflow:hidden}#wrap{padding:0!important;max-width:none!important}#wrap>*:not(#c){display:none!important}'; document.head.appendChild(st);
+  window.addEventListener('message',ev=>{ const m=ev.data||{}; if(m.t!=='wv') return; center=m.center; sel=m.sel; EBAND=m.band||null; PIN=false; draw(); });
+  try{parent.postMessage({t:'ready'},'*')}catch(e){} }
 // ---- «Волны на год» mode (#w=1): year ribbon + one wave per screen + prev/next ----
 const WMT={h:'Волны на год',hint:'Тап по волне на ленте — переход к ней. Ведите пальцем по графику, чтобы выбрать день',prev:'◀ Предыдущая',next:'Следующая ▶',of:(i,n)=>`Волна ${i} из ${n}`,none:'В ближайший год волн нет',
   now:n=>`идёт сейчас · осталось ${n} дн.`,in:n=>`через ${n} дн.`,past:'уже прошла',len:n=>`${n} дн.`,prep:'подготовка',avg:'общий фон',
