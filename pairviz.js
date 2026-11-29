@@ -8,7 +8,7 @@ window.PV=(()=>{
 const PER = [23.6884, 28.426125, 33.163812, 37.901499, 42.6392, 47.3769, 52.1146];
 const PULSE = [2.4, 1.6, 1.2, 0.96, 0.8, 0.48, 0.24];   // seconds per beat: root … crown (all divide 4.8 s → seamless loop)
 const COL = ['#e0403a', '#f08a1c', '#e0b81a', '#3aa86a', '#2a9de0', '#5a78f0', '#b064e0'];   // brightened for the dark «Сияние» background
-const NM = { ru: ['Тело', 'Чувства', 'Воля', 'Сердце', 'Общение', 'Интуиция', 'Смысл'], en: ['Body', 'Feelings', 'Will', 'Heart', 'Expression', 'Intuition', 'Meaning'] };
+const NM = { ru: ['Тело', 'Эмоции', 'Воля', 'Сердце', 'Общение', 'Интуиция', 'Смысл'], en: ['Body', 'Emotions', 'Will', 'Heart', 'Expression', 'Intuition', 'Meaning'] };
 const VW = { 0: [1, .9, .4, .2, .05, .05, .05], S: [1, 1, .6, .3, .2, .1, .05], V: [1, 1, 1, .7, .4, .25, .1], K: [1, 1, 1, 1, .8, .5, .25], B: [1, 1, 1, 1, 1, .9, .8] }, ORD = ['0', 'S', 'V', 'K', 'B'];
 function cw(r) { if (r == null || r === '' || isNaN(+r)) r = 5; r = +r; if (r <= 0) return VW[0].slice(); const vi = Math.ceil(r / 3), st = (r - 1) % 3, c = VW[ORD[vi]], pv = VW[ORD[vi - 1]], nx = vi < 4 ? VW[ORD[vi + 1]] : [1, 1, 1, 1, 1, 1, 1];
   return c.map((v, k) => Math.max(.05, Math.min(1, st === 0 ? (v + pv[k]) / 2 : st === 2 ? (v + nx[k]) / 2 : v))); }
