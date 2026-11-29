@@ -178,7 +178,7 @@ function hDrag(node,act){ let g=null;
 const bn=q.get('bn')||'SoulMystBot', go=p=>{try{if(W.initData&&!W.initDataUnsafe.query_id){W.sendData(p);return} if(p==='menu'){W.openTelegramLink(`https://t.me/${bn}?start=${p}`);setTimeout(()=>W.close(),400)} else W.openTelegramLink(`https://t.me/${bn}?start=${p}`)}catch(e){location.href=`https://t.me/${bn}?start=${p}`}};
 el('bb').innerHTML=`<button class="btn" id="gc">📈 График круга</button><button class="btn" id="bm">◂ Главное меню</button>`;
 el('bm').onclick=()=>go('menu');
-el('gc').onclick=()=>{ const h=location.hash.slice(1).replace(/&?wz=[^&]*/,''); location.href='index.html?v='+(q.get('iv')||'1')+'#'+h; };
+el('gc').onclick=()=>{ location.href='index.html?v='+(q.get('iv')||'1')+'#'+location.hash.slice(1); };
 months(); setF(); goP(Math.max(0,VIS.findIndex(o=>o.e>=TOD))); if(hasPV) requestAnimationFrame(tick);
 })();
 </script></body></html>
