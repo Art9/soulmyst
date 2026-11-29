@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Soul Myst — Волны на год</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="pairviz.js?v=20261129w1"></script>
+<script src="pairviz.js?v=20261129w2"></script>
 <style>
 html,body{margin:0;background:#f8f4ea;color:#1f2a4a;font-family:"DejaVu Sans",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none}
 #wrap{max-width:720px;margin:0 auto;padding:8px 8px 16px}
@@ -34,6 +34,7 @@ svg{width:100%;height:auto;display:block;touch-action:pan-y}
 .note{text-align:center;color:#7a7468;font-size:12.5px;margin:8px 4px;line-height:1.4}
 #bb{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0 6px}
 #err{display:none}
+#rt button{font-size:13px;padding:6px 11px}#rt button i{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:5px}
 </style></head><body><div id="wrap">
 <h1>🌊 Волны на год</h1><div id="who"></div>
 <div class="sub" id="span"></div>
@@ -45,6 +46,7 @@ svg{width:100%;height:auto;display:block;touch-action:pan-y}
 <div id="pich"></div><div id="pic"></div>
 <svg id="c" viewBox="0 0 1080 760"></svg>
 <div class="sub">Ведите пальцем по графику, чтобы выбрать день</div>
+<h2>Биоритмы: все семь</h2><div class="tabs" id="rt" style="flex-wrap:wrap"></div><svg id="c2" viewBox="0 0 1080 760"></svg><div id="leg2" class="note" style="text-align:left"></div>
 <div class="card" id="day"></div>
 <h2>По месяцам</h2><div id="mons"></div>
 <div class="note">🟢 благоприятный · ⚪ ровный · 🟠 сниженный фон · ✨/🌙 — в месяце есть лучший/трудный период</div>
@@ -115,8 +117,31 @@ function chart(){ const o=VIS[PI]; let s=`<rect width="1080" height="760" fill="
   // legend
   let lx=CL; s+=`<line x1="${lx}" y1="${CB+90}" x2="${lx+44}" y2="${CB+90}" stroke="#1f2a4a" stroke-width="9"/><text x="${lx+52}" y="${CB+98}" font-size="22" fill="#1f2a4a">взаимодействие</text>`; lx+=260;
   members.forEach((m,i)=>{ if(lx>980) return; s+=`<line x1="${lx}" y1="${CB+90}" x2="${lx+40}" y2="${CB+90}" stroke="${MCOL[i%MCOL.length]}" stroke-width="5" stroke-dasharray="${DASH[i%DASH.length]}"/><text x="${lx+46}" y="${CB+98}" font-size="22" fill="#1f2a4a">${esc(m.n).slice(0,10)}</text>`; lx+=70+Math.min(10,m.n.length)*13; });
-  const sv=el('c'); sv.innerHTML=s; }
+  const sv=el('c'); sv.innerHTML=s; if(typeof chart2==='function') try{chart2()}catch(e){} }
 hDrag(el('c'),ev=>{const r=el('c').getBoundingClientRect(),xx=(ev.clientX-r.left)/r.width*1080,d=Math.round(LO+(xx-CL)/((CR-CL)/(HI-LO+1))-.5); const nd=Math.max(LO,Math.min(HI,d)); if(nd!==sel){sel=nd;chart();dayCard();try{W.HapticFeedback.selectionChanged()}catch(e){}}});
+
+// ---- second chart: all 7 biorhythms of every member (colour = chakra, line style = person, faded = weakly active centre) ----
+const COL=['#c62828','#e67e00','#c9a000','#2e8b57','#1e88c8','#1f3c9e','#8e3fc0'], RN=[['Физический','Муладхара'],['Эмоциональный','Свадхистана'],['Интеллектуальный','Манипура'],['Сердечный','Анахата'],['Творческий','Вишуддха'],['Интуитивный','Аджна'],['Духовный','Сахасрара']];
+let RK=-1;
+el('rt').innerHTML=`<button data-k="-1" class="on">Все ритмы</button>`+RN.map((r,k)=>`<button data-k="${k}"><i style="background:${COL[k]}"></i>${r[0]}</button>`).join('');
+el('rt').querySelectorAll('button').forEach(b=>b.onclick=()=>{RK=+b.dataset.k;el('rt').querySelectorAll('button').forEach(z=>z.className=z===b?'on':'');chart2();});
+const rv=(m,k,d)=>(Math.sin(2*Math.PI*((base+d*DAY-pd(m.b))/DAY)/P[k])+1)*50;
+function chart2(){ const o=VIS[PI]; let s=`<rect width="1080" height="760" fill="#f8f4ea"/>`;
+  if(o) s+=`<rect x="${cx(o.s-.5)}" y="${CT}" width="${cx(o.e+.5)-cx(o.s-.5)}" height="${CB-CT}" fill="${o.best?'#d6ecd9':'#e4ddf0'}" opacity=".7"/>`;
+  s+=`<rect x="${CL}" y="${cy(55)}" width="${CR-CL}" height="${cy(45)-cy(55)}" fill="#f1e6c8" opacity=".8"/>`;
+  for(const v of [0,25,50,75,100]) s+=`<line x1="${CL}" y1="${cy(v)}" x2="${CR}" y2="${cy(v)}" stroke="#e2d6bb" stroke-width="1.5"/><text x="${CL-8}" y="${cy(v)+8}" font-size="22" fill="#8a7a5a" text-anchor="end">${v}</text>`;
+  for(let d=LO;d<=HI;d++) if((d-LO)%3===0) s+=`<text x="${cx(d)}" y="${CB+32}" font-size="22" fill="#5a5040" text-anchor="middle">${dt(d).getUTCDate()}</text><text x="${cx(d)}" y="${CB+58}" font-size="18" fill="#9a8a6a" text-anchor="middle">${MN[dt(d).getUTCMonth()].toLowerCase()}</text>`;
+  if(TOD>=LO&&TOD<=HI) s+=`<line x1="${cx(TOD)}" y1="${CT}" x2="${cx(TOD)}" y2="${CB}" stroke="#c0392b" stroke-width="3" stroke-dasharray="8 6"/>`;
+  const ks=RK<0?[0,1,2,3,4,5,6]:[RK];
+  members.forEach((m,i)=>ks.forEach(k=>{ const w=m.w[k], op=RK>=0?1:w<.3?.28:w<.7?.6:.95, pts=[]; for(let d=LO-.5;d<=HI+.5;d+=.25) pts.push(cx(d).toFixed(1)+','+cy(rv(m,k,d)).toFixed(1));
+    s+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${COL[k]}" stroke-width="${RK>=0?7:4.5}" stroke-dasharray="${DASH[i%DASH.length]}" opacity="${op}"/>`; }));
+  s+=`<line x1="${cx(sel)}" y1="${CT}" x2="${cx(sel)}" y2="${CB}" stroke="#1f2a4a" stroke-width="3"/>`;
+  members.forEach((m,i)=>ks.forEach(k=>{ const v=rv(m,k,sel); if(RK>=0||m.w[k]>=.3) s+=`<circle cx="${cx(sel)}" cy="${cy(v)}" r="${RK>=0?10:7}" fill="${COL[k]}" stroke="#fff" stroke-width="3"/>`; }));
+  let lx=CL; members.forEach((m,i)=>{ if(lx>980) return; s+=`<line x1="${lx}" y1="${CB+90}" x2="${lx+48}" y2="${CB+90}" stroke="#1f2a4a" stroke-width="5" stroke-dasharray="${DASH[i%DASH.length]}"/><text x="${lx+56}" y="${CB+98}" font-size="22" fill="#1f2a4a">${esc(m.n).slice(0,10)}</text>`; lx+=90+Math.min(10,m.n.length)*13; });
+  el('c2').innerHTML=s;
+  const x=dt(sel); el('leg2').innerHTML=`<b>${x.getUTCDate()} ${MON[x.getUTCMonth()]}:</b><br>`+ks.map(k=>`<span style="color:${COL[k]}">●</span> <b>${RN[k][0]}</b> <small>(${RN[k][1]})</small>: `+members.map(m=>{const v=Math.round(rv(m,k,sel)),up=rv(m,k,sel+.5)>rv(m,k,sel),tr=Math.abs(v-50)<=5;return `${esc(m.n)} ${v}%${tr?' ⚠️':up?' ↑':' ↓'}`}).join(', ')).join('<br>')
+    +`<br><i>Цвет — чакра, тип линии — человек. Бледные линии — слабо активные центры по рангу. Жёлтая полоса 45–55% — зона перехода (⚠️).</i>`; }
+hDrag(el('c2'),ev=>{const r=el('c2').getBoundingClientRect(),xx=(ev.clientX-r.left)/r.width*1080,d=Math.round(LO+(xx-CL)/((CR-CL)/(HI-LO+1))-.5); const nd=Math.max(LO,Math.min(HI,d)); if(nd!==sel){sel=nd;chart();dayCard();try{W.HapticFeedback.selectionChanged()}catch(e){}}});
 // ---- cards ----
 function perCard(){ const o=VIS[PI]; if(!o){el('per').className='card';el('per').innerHTML='В этом году таких периодов нет.';return}
   const when=o.e<TOD?'уже прошёл':o.s<=TOD?`идёт сейчас · осталось ${o.e-TOD+1} дн.`:`через ${o.s-TOD} дн.`;
