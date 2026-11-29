@@ -109,6 +109,33 @@ const G = '#3fbf7f', IC = {
     fog: y => `<line x1="0" y1="${y}" x2="70" y2="${y}" stroke="${G}" stroke-width="14"/><ellipse cx="62" cy="${y}" rx="34" ry="20" fill="${BGD}" fill-opacity=".9" filter="url(#fog)"/>`,
 };
 
+// seated lotus figure facing the viewer, spine at cx; chakras lie on the midline (same heights as CHP)
+function frontBody(cx, sex) {
+  const f = sex === 'f', m = sex === 'm', B = '#4a4d55', H = '#3a3c43', L = '#5d6069', sh = m ? 122 : f ? 100 : 110;
+  let s = '<g>';
+  if (f) s += `<path d="M${cx - 56},170 C${cx - 82},250 ${cx - 86},360 ${cx - 70},430 L${cx + 70},430 C${cx + 86},360 ${cx + 82},250 ${cx + 56},170 Z" fill="${H}"/>`;   // long hair behind
+  // crossed legs
+  s += `<path d="M${cx - 250},716 C${cx - 262},668 ${cx - 150},646 ${cx},652 C${cx + 150},646 ${cx + 262},668 ${cx + 250},716 C${cx + 244},764 ${cx + 120},776 ${cx},772 C${cx - 120},776 ${cx - 244},764 ${cx - 250},716 Z" fill="${B}"/>
+    <path d="M${cx - 200},700 C${cx - 90},690 ${cx + 40},712 ${cx + 150},744 M${cx + 200},700 C${cx + 90},690 ${cx - 40},712 ${cx - 150},744" fill="none" stroke="#ffffff14" stroke-width="3"/>`;
+  // torso: shoulders → waist → hips
+  const w = m ? 96 : f ? 70 : 84, h = m ? 104 : f ? 112 : 104;
+  s += `<path d="M${cx - sh},330 C${cx - sh - 8},380 ${cx - w - 4},440 ${cx - w},520 C${cx - w + 2},580 ${cx - h},630 ${cx - h - 8},690 L${cx + h + 8},690 C${cx + h},630 ${cx + w - 2},580 ${cx + w},520 C${cx + w + 4},440 ${cx + sh + 8},380 ${cx + sh},330 C${cx + sh - 30},308 ${cx + 40},300 ${cx},300 C${cx - 40},300 ${cx - sh + 30},308 ${cx - sh},330 Z" fill="${B}"/>`;
+  if (f) s += `<path d="M${cx - 58},420 C${cx - 46},446 ${cx - 14},446 ${cx - 6},424 M${cx + 58},420 C${cx + 46},446 ${cx + 14},446 ${cx + 6},424" fill="none" stroke="#ffffff14" stroke-width="3"/>`;
+  else if (m) s += `<path d="M${cx - 70},404 C${cx - 40},420 ${cx - 14},418 ${cx - 4},404 M${cx + 70},404 C${cx + 40},420 ${cx + 14},418 ${cx + 4},404" fill="none" stroke="#ffffff14" stroke-width="3"/>`;
+  // arms: shoulder → elbow → hand resting on the knee
+  for (const d of [-1, 1]) s += `<path d="M${cx + d * (sh - 10)},340 C${cx + d * (sh + 24)},400 ${cx + d * (sh + 34)},480 ${cx + d * (sh + 50)},540 C${cx + d * (sh + 66)},600 ${cx + d * 190},640 ${cx + d * 206},662" fill="none" stroke="${B}" stroke-width="${m ? 44 : 36}" stroke-linecap="round"/>
+      <ellipse cx="${cx + d * 210}" cy="668" rx="${m ? 26 : 22}" ry="16" fill="${L}"/>`;
+  // neck and head (eyes closed — meditation)
+  s += `<rect x="${cx - (m ? 24 : 18)}" y="246" width="${m ? 48 : 36}" height="66" rx="10" fill="${B}"/>
+    <ellipse cx="${cx}" cy="202" rx="${m ? 52 : 47}" ry="62" fill="${B}"/>
+    <path d="M${cx - 30},204 C${cx - 24},210 ${cx - 14},210 ${cx - 8},204 M${cx + 8},204 C${cx + 14},210 ${cx + 24},210 ${cx + 30},204" fill="none" stroke="${L}" stroke-width="3"/>
+    <path d="M${cx - 10},242 C${cx - 4},246 ${cx + 4},246 ${cx + 10},242" fill="none" stroke="${L}" stroke-width="3"/>`;
+  s += m ? `<path d="M${cx - 54},196 C${cx - 60},142 ${cx - 20},128 ${cx},128 C${cx + 20},128 ${cx + 60},142 ${cx + 54},196 C${cx + 44},166 ${cx + 20},156 ${cx},156 C${cx - 20},156 ${cx - 44},166 ${cx - 54},196 Z" fill="${H}"/>`
+    : f ? `<path d="M${cx - 52},230 C${cx - 64},150 ${cx - 24},130 ${cx},130 C${cx + 24},130 ${cx + 64},150 ${cx + 52},230 C${cx + 46},180 ${cx + 26},158 ${cx},162 C${cx - 26},158 ${cx - 46},180 ${cx - 52},230 Z" fill="${H}"/>`
+    : `<path d="M${cx - 50},200 C${cx - 58},146 ${cx - 20},130 ${cx},130 C${cx + 20},130 ${cx + 58},146 ${cx + 50},200 C${cx + 40},170 ${cx + 20},160 ${cx},160 C${cx - 20},160 ${cx - 40},170 ${cx - 50},200 Z" fill="${H}"/>`;
+  return s + '</g>';
+}
+
 function pairState(a, b, flows, day) {
   const ta = days(day, a.date), tb = days(day, b.date), wa = cw(a.rank), wb = cw(b.rank);
   return { ta, tb, wa, wb, rows: PER.map((p, k) => { const pa = pcOf(ta, p), pb = pcOf(tb, p);
@@ -262,16 +289,16 @@ function soloSketchSvg(p, day, { lang = 'ru', t = 0, style = 'lotus' } = {}) {
 // Sketch 'glow': dark neutral silhouette, activity = brightness + motion only (pre-attentive): hot chakra = big bright halo that breathes strongly;
 // low = small dim, almost still dot; rank openness = core size & colour saturation; transition day = irregular flicker.
 function soloGlowSvg(p, day, { lang = 'ru', t = 0 } = {}) {
-  const OY = 160, W = 1080, H = OY + 860 + 5 * 66 + 40, CX = 290, L = NM[lang] || NM.en, ru = lang === 'ru', BG = '#2e3036';
+  const OY = 160, W = 1080, H = OY + 860 + 5 * 66 + 40, CX = 540, L = NM[lang] || NM.en, ru = lang === 'ru', BG = '#2e3036';
   const td = days(day, p.date), w = cw(p.rank);
   const sil = body(CX, p.sex).replace(new RegExp(SKIN[p.sex] || SKIN.x, 'g'), '#4a4d55').replace(new RegExp(HAIR[p.sex] || HAIR.x, 'g'), '#3a3c43').replace(/#00000018/g, '#ffffff14').replace(/#2b2520|#9a5a50/g, '#5d6069').replace(/fill="#fff"/g, 'fill="#5d6069"');
   let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="DejaVu Sans, Arial, sans-serif">
   <defs><filter id="g1" x="-2" y="-2" width="5" height="5"><feGaussianBlur stdDeviation="10"/></filter><filter id="g2" x="-2" y="-2" width="5" height="5"><feGaussianBlur stdDeviation="24"/></filter></defs><rect width="${W}" height="${H}" fill="${BG}"/>`;
-  s += `<g transform="translate(0,${OY})">${sil}</g>` + nameHead(CX + 30, p, lang).replace(/#1f2a4a/g, '#f1ecdf').replace(/#7a4f1e/g, '#e8b866');
+  s += `<g transform="translate(0,${OY})">${frontBody(CX, p.sex)}</g>` + nameHead(CX, p, lang).replace(/#1f2a4a/g, '#f1ecdf').replace(/#7a4f1e/g, '#e8b866');
   PER.forEach((per, k) => {
-    const pc = pcOf(td, per), lv = pc / 100, up = pcOf(td + 1, per) > pc, cr = crit(td, per), wt = w[k], c = COL[k], x = CX + CHP[k][0], y = CHP[k][1] + OY;
+    const pc = pcOf(td, per), lv = pc / 100, up = pcOf(td + 1, per) > pc, cr = crit(td, per), wt = w[k], c = COL[k], x = CX, y = CHP[k][1] + OY;
     s += glowDot(x, y, k, pc, wt, cr, t);
-    s += `<text x="${W - 36}" y="${y - 6}" font-size="26" fill="${MUTE}" text-anchor="end">${L[k]}</text><text x="${W - 36}" y="${y + 28}" font-size="30" font-weight="bold" fill="${c}" text-anchor="end">${Math.round(pc)}% ${up ? '↑' : '↓'}</text>`;
+    s += `<text x="36" y="${y + 10}" font-size="28" fill="${MUTE}" text-anchor="start">${L[k]}</text><text x="${W - 36}" y="${y + 10}" font-size="30" font-weight="bold" fill="${c}" text-anchor="end">${Math.round(pc)}% ${up ? '↑' : '↓'}</text>`;
   });
   const tone = Math.round(PER.reduce((q, per) => q + pcOf(td, per), 0) / 7), tup = PER.reduce((q, per) => q + pcOf(td + 1, per), 0) / 7 > tone;
   s += `<text x="${W / 2}" y="${OY + 830}" font-size="30" fill="#cfc8b8" text-anchor="middle">${ru ? 'Общий тонус' : 'Overall tone'}: <tspan font-weight="bold" fill="#fff">${tone}% ${tup ? '↑' : '↓'}</tspan></text>`;
