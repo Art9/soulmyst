@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Soul Myst</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="astronomy.min.js"></script><script src="daydata.js?v=20261129c"></script><script src="help.js?v=20261129u"></script><script src="daytype.js?v=20261129u"></script><script src="dayvar.js"></script><script src="pairday.js?v=20261129j"></script><script src="pairviz.js?v=20261129n"></script>
+<script src="astronomy.min.js"></script><script src="daydata.js?v=20261129c"></script><script src="help.js?v=20261129u"></script><script src="daytype.js?v=20261129u"></script><script src="dayvar.js"></script><script src="pairday.js?v=20261129j"></script><script src="pairviz.js?v=20261129s"></script>
 <style>
 html,body{margin:0;background:#f8f4ea;color:#1f2a4a;font-family:"DejaVu Sans",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none}
 #wrap{max-width:720px;margin:0 auto;padding:8px 8px 16px}
@@ -21,7 +21,7 @@ h1{font-family:Georgia,"DejaVu Serif",serif;font-size:20px;text-align:center;mar
 #tabs button:active{transform:translateY(2px);box-shadow:0 0 0 #c9a95a}
 #tabs button.on{background:linear-gradient(#3a4785,#1f2a4a);color:#fff;border-color:#1f2a4a;box-shadow:inset 0 2px 4px rgba(0,0,0,.35)}
 svg{width:100%;height:auto;display:block;touch-action:pan-y}
-#pvz svg{touch-action:pan-y;pointer-events:none}
+#pvz svg,#svz svg{touch-action:pan-y;pointer-events:none}
 .pdbtn{width:100%;padding:13px 14px;margin:4px 0 8px;border:0;border-radius:12px;background:linear-gradient(180deg,#a052d6,#7d32b0);color:#fff;font-size:16px;font-weight:bold;box-shadow:0 3px 0 #5e2287,0 5px 12px rgba(94,34,135,.35);display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;cursor:pointer}
 .pdbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #5e2287,0 2px 6px rgba(94,34,135,.3)}
 .pdbtn .ch{flex:none;width:30px;height:30px;border-radius:15px;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-size:15px}
@@ -329,6 +329,14 @@ function pvTick(ts){ const box=document.getElementById('pvz');
       box.innerHTML=PV.pairVizSvg(ps[0],ps[1],fl.length===7?fl:null,today+sel*DAY,{lang:LG==='ru'?'ru':'en',t:(ts-PVT0)/1000}).replace(/ width="1080" height="\d+"/,' width="100%"'); }catch(e){ box.style.display='none'; } }
   setTimeout(()=>requestAnimationFrame(pvTick),66); }
 if(typeof PV!=='undefined'&&members.length===2) requestAnimationFrame(pvTick);
+// «Мой день»: one seated figure with 7 pulsing chakras (name + rank on top; sex from x=)
+let SOLO=GROUP?null:{n:PVME[LG]||PVME.en,b:q.get('b'),r:q.get('r'),x:q.get('x')||''}, SVT0=null;
+const SVH={ru:'Ваши чакры в этот день',en:'Your chakras this day',es:'Tus chakras este día',pt:'Seus chakras neste dia'}, SVO={ru:'Чакры в этот день',en:'Chakras this day',es:'Chakras este día',pt:'Chakras neste dia'};
+function svHtml(){ return typeof PV!=='undefined'&&PV.soloVizSvg&&SOLO&&pd(SOLO.b)!=null?`<h3>${(SOLO.n===(PVME[LG]||PVME.en)?SVH:SVO)[LG]||SVH.en}</h3><div style="position:relative;margin:4px -4px 10px;border-radius:10px;overflow:hidden;line-height:0"><div id="svz"></div><div style="position:absolute;inset:0;touch-action:pan-y"></div></div>`:''; }
+function svTick(ts){ const box=document.getElementById('svz');
+  if(box&&!document.hidden){ try{ if(SVT0==null)SVT0=ts; box.innerHTML=PV.soloVizSvg({name:SOLO.n,date:SOLO.b,rank:SOLO.r,sex:SOLO.x},today+sel*DAY,{lang:LG==='ru'?'ru':'en',t:(ts-SVT0)/1000}).replace(/ width="1080" height="\d+"/,' width="100%"'); }catch(e){ box.style.display='none'; } }
+  setTimeout(()=>requestAnimationFrame(svTick),66); }
+if(typeof PV!=='undefined'&&!GROUP&&!WM) requestAnimationFrame(svTick);
 function groupBioHtml(dd){ const keep=t0; let h=pvHtml()+(typeof PD!=='undefined'?`<button id="pdb" class="pdbtn" onclick="pdToggle()"><span>${(PDB[LG]||PDB.en)[PDOPEN?1:0]}${PDOPEN?'':`<small>${(PDH[LG]||PDH.en)}</small>`}</span><span class="ch">${PDOPEN?'▲':'▼'}</span></button>`+(PDOPEN?pdHtml(dd):''):'')+`<h3>${GBH[LG]||GBH.en}</h3>`;
   try{ members.forEach((m,i)=>{ t0=m.t0; const pc=Math.round(apc(t0+dd)), e=pc>=60?'🟢':pc>=40?'🟡':'🔴', cr=P.some(p=>crit(t0+dd,p))?' ⚠️':'';
     const body=bioHtml(dd).replace(/<h3>.*?<\/h3>/,''), rows=P.map((p,k)=>{const w=m.w[k]??1;return `<div class="rt" style="margin-top:6px;opacity:${w<.3?.5:w<.7?.78:1}"><span style="display:inline-block;width:10px;height:10px;border-radius:5px;background:${COL[k]};margin-right:6px"></span><b>${X.n[k][0]}</b>${X.act?` <span style="font-size:12px;color:#7a7468">(${X.act(w)})</span>`:''} — ${rText(k,dd)}</div>`}).join('');   // all rhythms; low-activity ones paler (potential, not removed)
@@ -336,7 +344,7 @@ function groupBioHtml(dd){ const keep=t0; let h=pvHtml()+(typeof PD!=='undefined
   finally{ t0=keep; }
   return h; }
 function dayCards(){ const ok=DL&&!WM; el('lun').style.display=ok&&AS?'':'none'; el('bio').style.display=ok?'':'none'; if(!ok) return;
-  try{el('lun').innerHTML=lunarHtml(sel);}catch(e){el('lun').style.display='none';} el('bio').innerHTML=GROUP?groupBioHtml(sel):bioHtml(sel); if(GROUP) armGW(); }
+  try{el('lun').innerHTML=lunarHtml(sel);}catch(e){el('lun').style.display='none';} el('bio').innerHTML=GROUP?groupBioHtml(sel):svHtml()+bioHtml(sel); if(GROUP) armGW(); }
 { const bn=q.get('bn')||'SoulMystBot', go=p=>{try{const W=Telegram.WebApp;if(W.initData&&!W.initDataUnsafe.query_id){W.sendData(p);return}if(p==='menu'){W.close();W.openTelegramLink(`https://t.me/${bn}?start=${p}`)}else W.openTelegramLink(`https://t.me/${bn}?start=${p}`)}catch(e){location.href=`https://t.me/${bn}?start=${p}`}};
   el('bb').innerHTML=`<button id="bm">${LX.menu}</button>`+(GROUP?'':`<button id="bd">${LX.bd}</button>`);
   el('bm').onclick=()=>go('menu'); if(!GROUP) el('bd').onclick=()=>go('addperson'); window._go=go; }
@@ -421,8 +429,8 @@ if(!GROUP){ const b=document.createElement('button'); b.textContent=WM?WMT.toDay
 
 // ---- person switcher: «Я» + favourites/recent chips + «Все» sheet with search and today's state (p=name~date~rank|…) ----
 if(!GROUP&&q.get('b')){
-  const ME={n:(LG==='ru'?'Я':LG==='en'?'Me':'Yo'),b:q.get('b'),r:q.get('r'),who:(q.get('n')||'').trim()};
-  const PL=[ME,...(q.get('p')||'').split('|').map(s=>s.split('~')).filter(a=>a.length>=2&&pd(a[1])!=null).map(([n,b,r])=>({n,b,r,who:n}))];
+  const ME={n:(LG==='ru'?'Я':LG==='en'?'Me':'Yo'),b:q.get('b'),r:q.get('r'),x:q.get('x')||'',who:(q.get('n')||'').trim()};
+  const PL=[ME,...(q.get('p')||'').split('|').map(s=>s.split('~')).filter(a=>a.length>=2&&pd(a[1])!=null).map(([n,b,r,x])=>({n,b,r,x,who:n}))];
   let PI=Math.max(0,Math.min(PL.length-1,+q.get('pi')||0));
   const TX={ru:{add:'➕ Добавить',all:'☰ Все',find:'Поиск по имени',az:'А–Я',hard:'Сначала трудный день',leg:'🟢 подъём · 🟡 середина · 🔴 спад · ⚠️ переходный день',none:'Никого не нашлось',close:'Закрыть',star:'☆ — закрепить вверху'},
     en:{add:'➕ Add',all:'☰ All',find:'Search by name',az:'A–Z',hard:'Hard day first',leg:'🟢 rising · 🟡 middle · 🔴 low · ⚠️ transition day',none:'Nobody found',close:'Close',star:'☆ — pin to the top'},
@@ -466,7 +474,7 @@ if(!GROUP&&q.get('b')){
     el('plist').querySelectorAll('.pr').forEach(d=>d.onclick=ev=>{ const f=ev.target.closest('[data-f]');
       if(f){ const k=key(PL[+f.dataset.f]); FAV=FAV.includes(k)?FAV.filter(x=>x!==k):[k,...FAV]; lsw('fav',FAV); try{Telegram.WebApp.HapticFeedback.selectionChanged()}catch(e){} renderList(); chips(); return; }
       closeSheet(); pickPerson(+d.dataset.i); }); }
-  function pickPerson(i){ PI=i; const p=PL[i]; t0=(today-pd(p.b))/DAY; MYW=cwOf(p.r); TH=null; ARR=null; WINS=null;
+  function pickPerson(i){ PI=i; const p=PL[i]; SOLO={n:p.n,b:p.b,r:p.r,x:p.x||''}; t0=(today-pd(p.b))/DAY; MYW=cwOf(p.r); TH=null; ARR=null; WINS=null;
     if(i>0){ const k=key(p); REC=[k,...REC.filter(x=>x!==k)].slice(0,10); lsw('rec',REC); }
     el('who').textContent=(p.who?'👤 '+p.who+' · ':'🎂 ')+p.b.split('-').reverse().join('.'); chips();
     try{Telegram.WebApp.HapticFeedback.selectionChanged()}catch(e){}
