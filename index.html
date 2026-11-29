@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Soul Myst</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="astronomy.min.js"></script><script src="daydata.js?v=20261129c"></script><script src="help.js"></script><script src="daytype.js"></script><script src="dayvar.js"></script><script src="pairday.js?v=20261129c"></script>
+<script src="astronomy.min.js"></script><script src="daydata.js?v=20261129c"></script><script src="help.js"></script><script src="daytype.js"></script><script src="dayvar.js"></script><script src="pairday.js?v=20261129c"></script><script src="pairviz.js?v=20261129d"></script>
 <style>
 html,body{margin:0;background:#f8f4ea;color:#1f2a4a;font-family:"DejaVu Sans",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none}
 #wrap{max-width:720px;margin:0 auto;padding:8px 8px 16px}
@@ -64,7 +64,7 @@ const X=T[q.get('l')]||T.ru;
 const pd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?Date.UTC(+m[1],m[2]-1,+m[3]):null};
 const now=new Date(), today=pd(q.get('d'))||Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()), DAY=864e5;
 // group mode: m=Name~YYYY-MM-DD|Name~YYYY-MM-DD ; single mode: b=YYYY-MM-DD
-const members=(q.get('m')||'').split('|').map(s=>s.split('~')).filter(a=>a.length>=2&&pd(a[1])!=null).map(([n,b,r])=>({n,b,r,t0:(today-pd(b))/DAY,w:cwOf(r)}));
+const members=(q.get('m')||'').split('|').map(s=>s.split('~')).filter(a=>a.length>=2&&pd(a[1])!=null).map(([n,b,r,x])=>({n,b,r,x,t0:(today-pd(b))/DAY,w:cwOf(r)}));
 const GROUP=members.length>=2, WM=q.get('w')==='1'&&members.length<2;
 let MYW=cwOf(q.get('r')), t0=GROUP?0:((today-(pd(q.get('b'))??today))/DAY);   // let: the person switcher changes them
 const BEFORE=10,N=21,W=1080,L=84,R=1064,TT=78,B=1095,CW=(R-L)/N,MID=(TT+B)/2,AMP=(B-TT)/2-12;
@@ -292,7 +292,17 @@ function pdHtml(dd){ try{ const esc=x=>String(x).replace(/[&<>]/g,c=>({'&':'&amp
     const t=ps.length===2?PD.pairDayText(ps[0],ps[1],fl.length===7?fl:null,ct,day):PD.groupDayText(ps,ct,day,esc(q.get('cn')||''));
     return '<div style="background:#faf5ff;border:1px solid #e3d3f0;border-radius:10px;padding:10px 12px;margin-bottom:8px;line-height:1.45">'+t.replace(/\n/g,'<br>')+'</div>'; }catch(e){ return ''; } }
 function pdToggle(){ PDOPEN=!PDOPEN; dayCards(); if(PDOPEN){ const b=document.getElementById('pdb'); b&&b.scrollIntoView({behavior:'smooth',block:'start'}); } }
-function groupBioHtml(dd){ const keep=t0; let h=(typeof PD!=='undefined'?`<button id="pdb" onclick="pdToggle()" style="width:100%;padding:12px;margin:4px 0 8px;border:0;border-radius:10px;background:#8e3fc0;color:#fff;font-size:16px;font-weight:bold">${(PDB[LG]||PDB.en)[PDOPEN?1:0]}</button>`+(PDOPEN?pdHtml(dd):''):'')+`<h3>${GBH[LG]||GBH.en}</h3>`;
+// pair: animated picture of the chakra exchange (pairviz.js), redrawn ~15 fps while visible
+const PVH={ru:'Обмен энергией чакр в этот день',en:'Chakra exchange this day',es:'Intercambio de chakras este día',pt:'Troca de chakras neste dia'};
+function pvHtml(){ return typeof PV!=='undefined'&&members.length===2?`<h3>${PVH[LG]||PVH.en}</h3><div id="pvz" style="margin:4px -4px 10px;border-radius:10px;overflow:hidden;line-height:0"></div>`:''; }
+let PVT0=null;
+function pvTick(ts){ const box=document.getElementById('pvz');
+  if(box&&!document.hidden){ try{ if(PVT0==null)PVT0=ts; const mi=q.get('mi'), mn=q.get('mn'), FL={a:'a→b',b:'b→a',p:'both+',m:'both−'}, fl=(q.get('fl')||'').split('').map(c=>FL[c]||null);
+      const ps=members.map((m,i)=>({name:mi!=null&&+mi===i&&mn?mn:m.n,date:m.b,rank:m.r,sex:m.x||''}));
+      box.innerHTML=PV.pairVizSvg(ps[0],ps[1],fl.length===7?fl:null,today+sel*DAY,{lang:LG==='ru'?'ru':'en',t:(ts-PVT0)/1000}).replace(/ width="1080" height="\d+"/,' width="100%"'); }catch(e){ box.style.display='none'; } }
+  setTimeout(()=>requestAnimationFrame(pvTick),66); }
+if(typeof PV!=='undefined'&&members.length===2) requestAnimationFrame(pvTick);
+function groupBioHtml(dd){ const keep=t0; let h=pvHtml()+(typeof PD!=='undefined'?`<button id="pdb" onclick="pdToggle()" style="width:100%;padding:12px;margin:4px 0 8px;border:0;border-radius:10px;background:#8e3fc0;color:#fff;font-size:16px;font-weight:bold">${(PDB[LG]||PDB.en)[PDOPEN?1:0]}</button>`+(PDOPEN?pdHtml(dd):''):'')+`<h3>${GBH[LG]||GBH.en}</h3>`;
   try{ members.forEach((m,i)=>{ t0=m.t0; const pc=Math.round(apc(t0+dd)), e=pc>=60?'🟢':pc>=40?'🟡':'🔴', cr=P.some(p=>crit(t0+dd,p))?' ⚠':'';
     const body=bioHtml(dd).replace(/<h3>.*?<\/h3>/,''), rows=P.map((p,k)=>{const w=m.w[k]??1;return `<div class="rt" style="margin-top:6px;opacity:${w<.3?.5:w<.7?.78:1}"><span style="display:inline-block;width:10px;height:10px;border-radius:5px;background:${COL[k]};margin-right:6px"></span><b>${X.n[k][0]}</b>${X.act?` <span style="font-size:12px;color:#7a7468">(${X.act(w)})</span>`:''} — ${rText(k,dd)}</div>`}).join('');   // all rhythms; low-activity ones paler (potential, not removed)
     h+=`<details style="margin:8px 0;border-top:1px solid #eee3cc;padding-top:6px"><summary style="font-size:17px;cursor:pointer"><b>👤 ${String(m.n).replace(/</g,'&lt;')}</b> — ${e} ${pc}%${cr}</summary><div style="margin-top:6px">${body}</div>${rows}</details>`; }); }
