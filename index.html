@@ -284,10 +284,12 @@ function bioHtml(dd){ const st=P.map(p=>rSt(t0+dd,p)), avg=P.reduce((a,p)=>a+val
   return strip(h); }
 // circle: the same day cards as «Ваш день» — lunar day once, then for every member their day text + each active rhythm (collapsible)
 const GBH={ru:'Каждый в круге в этот день',en:'Everyone in the circle this day',es:'Cada uno del círculo este día',pt:'Cada um do círculo neste dia'};
-function groupBioHtml(dd){ const keep=t0; let h=`<h3>${GBH[LG]||GBH.en}</h3>`;
+const PDB={ru:'💞 Как вы взаимодействуете в этот день',en:'💞 How you interact this day',es:'💞 Cómo interactúan este día',pt:'💞 Como vocês interagem neste dia'},PDH={ru:'Трактовка по каждой чакре придёт сообщением от бота. Ниже — день каждого участника (нажмите, чтобы развернуть).',en:'A chakra-by-chakra reading will come as a message from the bot. Below is each member\'s day (tap to expand).',es:'La lectura por chakras llegará como mensaje del bot. Abajo, el día de cada miembro (toca para abrir).',pt:'A leitura por chakras chegará como mensagem do bot. Abaixo, o dia de cada membro (toque para abrir).'};
+function pdGo(dd){const d=new Date(today+dd*DAY).toISOString().slice(0,10).replace(/-/g,'');window._go&&window._go(`pd_${q.get('ci')}_${d}`);}
+function groupBioHtml(dd){ const keep=t0; let h=(q.get('ci')?`<button onclick="pdGo(${dd})" style="width:100%;padding:12px;margin:4px 0 8px;border:0;border-radius:10px;background:#8e3fc0;color:#fff;font-size:16px;font-weight:bold">${PDB[LG]||PDB.en}</button><div style="font-size:13px;color:#7a7468;margin-bottom:6px">${PDH[LG]||PDH.en}</div>`:'')+`<h3>${GBH[LG]||GBH.en}</h3>`;
   try{ members.forEach((m,i)=>{ t0=m.t0; const pc=Math.round(apc(t0+dd)), e=pc>=60?'🟢':pc>=40?'🟡':'🔴', cr=P.some(p=>crit(t0+dd,p))?' ⚠':'';
     const body=bioHtml(dd).replace(/<h3>.*?<\/h3>/,''), rows=P.map((p,k)=>{const w=m.w[k]??1;return `<div class="rt" style="margin-top:6px;opacity:${w<.3?.5:w<.7?.78:1}"><span style="display:inline-block;width:10px;height:10px;border-radius:5px;background:${COL[k]};margin-right:6px"></span><b>${X.n[k][0]}</b>${X.act?` <span style="font-size:12px;color:#7a7468">(${X.act(w)})</span>`:''} — ${rText(k,dd)}</div>`}).join('');   // all rhythms; low-activity ones paler (potential, not removed)
-    h+=`<details style="margin:8px 0;border-top:1px solid #eee3cc;padding-top:6px"${i===0?' open':''}><summary style="font-size:17px;cursor:pointer"><b>👤 ${String(m.n).replace(/</g,'&lt;')}</b> — ${e} ${pc}%${cr}</summary><div style="margin-top:6px">${body}</div>${rows}</details>`; }); }
+    h+=`<details style="margin:8px 0;border-top:1px solid #eee3cc;padding-top:6px"><summary style="font-size:17px;cursor:pointer"><b>👤 ${String(m.n).replace(/</g,'&lt;')}</b> — ${e} ${pc}%${cr}</summary><div style="margin-top:6px">${body}</div>${rows}</details>`; }); }
   finally{ t0=keep; }
   return h; }
 function dayCards(){ const ok=DL&&!WM; el('lun').style.display=ok&&AS?'':'none'; el('bio').style.display=ok?'':'none'; if(!ok) return;
