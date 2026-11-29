@@ -282,8 +282,16 @@ function bioHtml(dd){ const st=P.map(p=>rSt(t0+dd,p)), avg=P.reduce((a,p)=>a+val
   if(strong.length) h+='<div style="margin-top:6px">'+DL.lean+strong.map(i=>DL.leanItem(X.n[i][0],vpick(DL.T[i].good,DVL&&DVL.T[i].good,n+i))).join('; ')+'.</div>';
   if(weak.length) h+='<div style="margin-top:6px">'+DL.avoid+weak.map(i=>DL.avoidItem(vpick(DL.T[i].care,DVL&&DVL.T[i].care,n+i),X.n[i][0],st[i].crit)).join('; ')+'.</div>';
   return strip(h); }
-function dayCards(){ const ok=!GROUP&&DL&&!WM; el('lun').style.display=ok&&AS?'':'none'; el('bio').style.display=ok?'':'none'; if(!ok) return;
-  try{el('lun').innerHTML=lunarHtml(sel);}catch(e){el('lun').style.display='none';} el('bio').innerHTML=bioHtml(sel); }
+// circle: the same day cards as «Ваш день» — lunar day once, then for every member their day text + each active rhythm (collapsible)
+const GBH={ru:'Каждый в круге в этот день',en:'Everyone in the circle this day',es:'Cada uno del círculo este día',pt:'Cada um do círculo neste dia'};
+function groupBioHtml(dd){ const keep=t0; let h=`<h3>${GBH[LG]||GBH.en}</h3>`;
+  try{ members.forEach((m,i)=>{ t0=m.t0; const pc=Math.round(apc(t0+dd)), e=pc>=60?'🟢':pc>=40?'🟡':'🔴', cr=P.some(p=>crit(t0+dd,p))?' ⚠':'';
+    const body=bioHtml(dd).replace(/<h3>.*?<\/h3>/,''), rows=P.map((p,k)=>(m.w[k]??1)>=.3?`<div class="rt" style="margin-top:6px"><span style="display:inline-block;width:10px;height:10px;border-radius:5px;background:${COL[k]};margin-right:6px"></span><b>${X.n[k][0]}</b> — ${rText(k,dd)}</div>`:'').join('');
+    h+=`<details style="margin:8px 0;border-top:1px solid #eee3cc;padding-top:6px"${i===0?' open':''}><summary style="font-size:17px;cursor:pointer"><b>👤 ${String(m.n).replace(/</g,'&lt;')}</b> — ${e} ${pc}%${cr}</summary><div style="margin-top:6px">${body}</div>${rows}</details>`; }); }
+  finally{ t0=keep; }
+  return h; }
+function dayCards(){ const ok=DL&&!WM; el('lun').style.display=ok&&AS?'':'none'; el('bio').style.display=ok?'':'none'; if(!ok) return;
+  try{el('lun').innerHTML=lunarHtml(sel);}catch(e){el('lun').style.display='none';} el('bio').innerHTML=GROUP?groupBioHtml(sel):bioHtml(sel); }
 { const bn=q.get('bn')||'SoulMystBot', go=p=>{try{const W=Telegram.WebApp;if(W.initData&&!W.initDataUnsafe.query_id){W.sendData(p);return}if(p==='menu'){W.close();W.openTelegramLink(`https://t.me/${bn}?start=${p}`)}else W.openTelegramLink(`https://t.me/${bn}?start=${p}`)}catch(e){location.href=`https://t.me/${bn}?start=${p}`}};
   el('bb').innerHTML=`<button id="bm">${LX.menu}</button>`+(GROUP?'':`<button id="bd">${LX.bd}</button>`);
   el('bm').onclick=()=>go('menu'); if(!GROUP) el('bd').onclick=()=>go('addperson'); window._go=go; }
