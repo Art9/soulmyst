@@ -21,7 +21,92 @@ function chakraWeights(rank) {
 const ACT = { ru: w => w >= 0.7 ? 'активный центр' : w >= 0.3 ? 'раскрывающийся центр' : 'потенциальный центр',
   en: w => w >= 0.7 ? 'active centre' : w >= 0.3 ? 'opening centre' : 'potential centre' };
 
+const ME = '§ME§';
+const YOU = { n: '\u0003', g: 'Вас', d: 'Вам', a: 'Вас', i: 'Вами', p: 'Вас' };
+const PREP_G = new Set(['у', 'для', 'от', 'без', 'до', 'после', 'около', 'кроме', 'вокруг', 'против', 'среди', 'из', 'с', 'со', 'мимо', 'вместо', 'ради', 'возле', 'насчёт', 'и', 'или', 'чем']);
+const POSS = { // noun form → possessive form of «ваш»
+  Ваши: 'идеи решения замыслы инициативы финансы порывы планы переживания манеры взгляды будни комментарии замечания ценности указания увлечения тревоги слова привычки поступки мысли интересы критерии выводы возможности горизонты амбиции эмоции чувства советы вкусы распоряжения',
+  Ваша: 'работа',
+  Вашу: 'карьеру манеру работу инициативу сторону роль энергию помощь',
+  Ваше: 'настроение творчество мировоззрение положение любопытство беспокойство',
+  Ваш: 'кругозор дом мир путь ресурс потенциал напор',
+  Ваших: 'тревог ожиданий замыслов друзей коллег достижениях',
+  Вашим: 'успехам тратам словам мечтам друзьям убеждениям самочувствием видением',
+  Вашими: 'успехами друзьями интересами достижениями ожиданиями',
+  Вашей: 'реакцией позицией манерой жизнью карьере манере жизни личности работы',
+  Вашем: 'поведении настроении доме',
+  Вашему: 'кругу вкусу',
+  Вашего: 'общения',
+};
+const POSSM = new Map(); for (const [f, ws] of Object.entries(POSS)) for (const w of ws.split(' ')) POSSM.set(w, f);
+const FEM_NOM = /(ость|ота|ина|ация|ка|да|та|ба|ра|на|ва|ма|ла|ца|жа|ша|ча|ща|я|а)$/;
+function possOf(w) {
+  const lw = w.toLowerCase(); if (POSSM.has(lw)) return POSSM.get(lw);
+  const cap = w[0] !== lw[0];
+  if (/(ость|сть|ь)$/.test(lw)) return cap ? 'Ваша' : 'Вашу';
+  if (FEM_NOM.test(lw)) return 'Ваша';
+  if (/(ие|ье|ство|о|е)$/.test(lw)) return 'Ваше';
+  if (/(ы|и)$/.test(lw)) return 'Ваши';
+  return 'Ваш';
+}
+const IRR = { хочет: 'хотите', ест: 'едите', даст: 'дадите', есть: 'есть', рад: 'рады', рада: 'рады', готов: 'готовы', готова: 'готовы', должен: 'должны', должна: 'должны', сам: 'сами', сама: 'сами', спокоен: 'спокойны', спокойна: 'спокойны', уверен: 'уверены', уверена: 'уверены', согласен: 'согласны', согласна: 'согласны', занят: 'заняты', занята: 'заняты', один: 'одни', одна: 'одни', был: 'были', была: 'были', стал: 'стали', стала: 'стали' };
+const NOT_VERB = new Set(['совет', 'бюджет', 'предмет', 'ответ', 'привет', 'свет', 'цвет', 'момент', 'быт', 'кредит', 'лимит', 'визит', 'аппетит', 'интернет', 'портрет', 'секрет', 'пакет', 'билет', 'объект', 'проект', 'эффект', 'аспект', 'зенит', 'щит', 'вид', 'сайт', 'ужин', 'обед', 'дел', 'стол', 'пол', 'мел', 'зал', 'план', 'шанс', 'тыл']);
+function conj(w) {
+  const lw = w.toLowerCase(); if (NOT_VERB.has(lw)) return null; if (IRR[lw]) return IRR[lw];
+  let m;
+  if ((m = /^(.+)(е|ё|и)тся$/.exec(lw))) return m[1] + m[2] + 'тесь';
+  if ((m = /^(.{2,})(е|ё|и)т$/.exec(lw))) return m[1] + m[2] + 'те';
+  if ((m = /^(.{2,})л(ся|ась)$/.exec(lw))) return m[1] + 'лись';
+  if ((m = /^(.{2,}[аеиоуяё])л(а)?$/.exec(lw))) return m[1] + 'ли';
+  return null;
+}
+const IMPERS = new Set(['стоит', 'кажется', 'хочется', 'нравится', 'получается', 'удаётся', 'хватает', 'придётся', 'следует', 'требуется', 'приходится', 'полагается', 'бывает', 'случается', 'звучит', 'выглядит', 'остаётся', 'становится']);
+const ADJ = { сам: 'сами', сама: 'сами', первым: 'первыми', первой: 'первыми', один: 'одни', одна: 'одни', рад: 'рады', рада: 'рады', готов: 'готовы', готова: 'готовы', уверен: 'уверены', уверена: 'уверены', должен: 'должны', должна: 'должны', согласен: 'согласны', согласна: 'согласны', спокоен: 'спокойны', спокойна: 'спокойны', занят: 'заняты', занята: 'заняты', способен: 'способны', способна: 'способны', склонен: 'склонны', склонна: 'склонны' };
+const SKIP = new Set(['не', 'уже', 'ещё', 'тоже', 'также', 'всегда', 'часто', 'сразу', 'сам', 'сама', 'охотно', 'легко', 'искренне', 'спокойно', 'честно', 'первым', 'первой', 'с', 'порога', 'обычно', 'нередко', 'иногда', 'всё', 'вдруг', 'по-прежнему', 'снова', 'прямо', 'просто', 'заранее', 'тут', 'же', 'и', 'вовсе', 'никогда', 'даже', 'именно', 'только', 'сразу', 'вслух', 'молча', 'терпеливо', 'мягко', 'твёрдо', 'внимательно', 'спокойно', 'бережно', 'горячо', 'быстро', 'медленно', 'вновь', 'потом', 'тогда', 'сначала', 'наконец', 'скорее', 'чаще', 'больше', 'меньше', 'сегодня', 'здесь', 'тепло', 'щедро', 'открыто', 'смело', 'активно', 'охотно', 'регулярно', 'вовремя', 'нежно', 'деликатно', 'ласково']);
+function youRu(t) {
+  // possessive: «<noun> Вас(gen)» → «Ваш* <noun>»
+  t = t.replace(/([а-яё]+(?:ую|ая|ое|ые|ий|ый|ой|ей|ых|ым|ыми|их|им|ими|ого|его|ему|ому)) ([а-яё]+) \u0002/g, (m, adj, w) => `${possOf(w)} ${adj} ${w}`);
+  t = t.replace(/([А-Яа-яёЁ-]+) \u0002/g, (m, w) => PREP_G.has(w.toLowerCase()) ? `${w} Вас` : `${possOf(w)} ${w[0] === w[0].toUpperCase() && w[0] !== w[0].toLowerCase() ? w.toLowerCase() : w}`).replaceAll('\u0002', 'Вас');
+  // a possessive at sentence start: capitalise «ваш» stays «Ваш» (polite form, always capitalised)
+  // nominative: conjugate the verb right before («ведёт Вы») or the first verb after («Вы <adv> поддерживает … и решает»)
+  t = t.replace(/([А-Яа-яёЁ-]+) \u0003/g, (m, w) => { const c = conj(w); return c ? `${w[0] !== w[0].toLowerCase() ? c[0].toUpperCase() + c.slice(1) : c} \u0003` : m; });
+  // nominative «Вы»: within the sentence, conjugate the first verb (≤6 words on), adjust «сам/первым/рад…», then every
+  // 3rd-person verb that opens a later clause of the same sentence (after «:», «,», «и», «и не») — subject is still «Вы»
+  t = t.replace(/\u0003([^.!?\n\u0003]*)/g, (m, rest, off, all) => {
+    const before = all.slice(Math.max(0, all.lastIndexOf('.', off) + 1), off).toLowerCase();
+    const sub = /(^|[\s,])(как|что|когда|если|чтобы|где|пока|хотя|раз|чем)\s+([а-яё]+\s+)?$/.test(before);   // «…, как Вы держитесь» — only this clause
+    const seg = rest.split(/([:;,—]|\s+(?:и|или)\s+(?:не\s+)?)/); let first = true;
+    for (let si = 0; si < seg.length; si += 2) {
+      if (si > 0 && sub && /[:;,—]/.test(seg[si - 1])) break;
+      const parts = seg[si].split(/(\s+)/), ws = parts.map((w, i) => [w, i]).filter(([w]) => w.trim());
+      if (first) {   // the clause of «Вы» itself: first verb within 6 words (past tense only within 2)
+        let n = 0, hit = false;
+        for (const [w, i] of ws) { const lw = w.toLowerCase().replace(/[«»"()]/g, ''); if (ADJ[lw]) { parts[i] = ADJ[lw]; continue; } if (++n > 6) break;
+          const c = conj(w.replace(/[«»"()]/g, '')); if (c && !(n > 2 && /л(а|ся|ась)?$/.test(lw))) { parts[i] = c; hit = true; break; } }
+        seg[si] = parts.join(''); if (hit || si > 0) first = false; continue;
+      }
+      // a later clause of the same sentence: convert its verb unless a new subject (a name / «что…», «который…») comes first
+      let stop = false;
+      const lw0 = (ws[0]?.[0] || '').toLowerCase();
+      if (/^(что|кто|где|когда|если|как|чтобы|пока|хотя|чем|всё|это|то|котор[а-яё]*)$/.test(lw0)) break;
+      for (const [w, i] of ws) { const lw = w.toLowerCase().replace(/[«»"()]/g, '');
+        if (IMPERS.has(lw)) { stop = true; break; }
+        const c = /т(ся)?$/.test(lw) ? conj(w.replace(/[«»"()]/g, '')) : null;
+        if (c) { const pre = parts.slice(0, i).join(''); if (/(^|\s)[А-ЯЁ](?!аш|ам|ас|ы\b)/.test(pre)) stop = true; else parts[i] = c; break; } }
+      seg[si] = parts.join(''); if (stop) break;
+    }
+    return '\u0003' + seg.join('');
+  });
+  return t.replaceAll('\u0003', 'Вы');
+}
+function youEn(t, ME_ = ME) {   // English: «You supports» → «You support»; «Name's» → «your»
+  t = t.replace(new RegExp(ME_ + "'s", 'g'), '\u0004').replace(/(^|[.!?]\s+|\n)\u0004/g, (m, p) => p + 'Your').replaceAll('\u0004', 'your');
+  t = t.replace(new RegExp(ME_ + '(\\s+)(\\w+)', 'g'), (m, sp, w) => { const v = { is: 'are', was: 'were', has: 'have', does: 'do', goes: 'go' }[w] || (/[^s]ies$/.test(w) ? w.slice(0, -3) + 'y' : /(ss|sh|ch|x|o)es$/.test(w) ? w.slice(0, -2) : /[^su]s$/.test(w) ? w.slice(0, -1) : w); return ME_ + sp + v; });
+  return t.replace(new RegExp('(^|[.!?]\\s+|\\n|^\\W*)' + ME_, 'g'), (m, p) => p + 'You').replaceAll(ME_, 'you');
+}
+const meOut = (t, lang = 'ru') => !t || !t.includes(ME) ? t : lang === 'ru' ? t.replaceAll(ME, 'Вы') : lang === 'en' ? youEn(t) : t.replaceAll(ME, lang === 'es' ? 'usted' : 'você');
 function decline(name, c) {
+  if (name === ME) return c ? YOU[c] : '\u0003';
   if (!c || !/[а-яё]$/i.test(name)) return name;
   const l = name.slice(-1).toLowerCase(), st = name.slice(0, -1), hush = /[жшчщц]$/i.test(st), gk = /[гкхжшчщ]$/i.test(st);
   if (l === 'а') return st + { g: gk ? 'и' : 'ы', d: 'е', a: 'у', i: hush ? 'ей' : 'ой', p: 'е' }[c];
@@ -35,11 +120,15 @@ const PREV = { 'для': 'g', 'у': 'g', 'от': 'g', 'без': 'g', 'идей':
   'советует': 'd', 'гоняет': 'a', 'помогает': 'd', 'подсказывает': 'd', 'даёт': 'd', 'казаться': 'd', 'к': 'd', 'сказать': 'd', 'поднять': 'd' };
 const NEXT = /^\s*(нужен|нужно|нужна|важна|важно|хочется|нравится|не хватает|легко)/;
 const fillNames = (t, x, y) => fill(t, x, y);
-function fill(t, x, y, d = '') {
+const fillRaw = (t, x, y, d) => fill0(t, x, y, d);
+function fill(t, x, y, d = '') { const r = fill0(t, x, y, d); return x === ME || y === ME ? youRu(r) : r; }
+function fill0(t, x, y, d = '') {
   t = t.replaceAll('{D}', d);
   return t.replace(/\{([XY])(?::([ngdaip]))?\}/g, (m, k, cs, off) => {
     const name = k === 'X' ? x : y;
-    if (cs) return cs === 'n' ? name : decline(name, cs);   // explicit case: {X:d} etc.
+    if (name === ME && (cs || '') !== 'n') { const bw = (t.slice(0, off).toLowerCase().match(/([а-яё]+)\s*$/) || [])[1] || '', c = cs || (bw === 'в' ? (/видит\s+в\s*$/.test(t.slice(0, off).toLowerCase()) ? 'p' : 'a') : PREV[bw]) || null;
+      if (c === 'g') return '\u0002'; if (c) return YOU[c]; if (NEXT.test(t.slice(off + m.length))) return 'Вам'; return '\u0003'; }
+    if (cs) return cs === 'n' ? (name === ME ? '\u0003' : name) : decline(name, cs);   // explicit case: {X:d} etc.
     const before = t.slice(0, off).toLowerCase(), w = (before.match(/([а-яё]+)\s*$/) || [])[1] || '';   // only a word right before the name
     let c = PREV[w] || null;
     if (w === 'в') c = /(видит|верит)\s+в\s*$/.test(before) && /видит\s+в\s*$/.test(before) ? 'p' : 'a';
@@ -117,9 +206,10 @@ function pairDay(a, b, flows, type, day) {
   const rows = PER.map((p, k) => {
     const sa = st(ta, p), sb = st(tb, p), c = combo(sa, sb), S = SPH[T][k];
     const V = TX[c.s][T]; let t = V[k % V.length];
-    if (c.C) t = t.replace('{C}', c.C === 'both' ? 'У обоих' : fillNames('У {X:g}', N[c.C], ''));
-    for (const r of ['H', 'L', 'M']) if (c[r]) t = t.replace(new RegExp(`\\{${r}(:[ngdaip])?\\}`, 'g'), (m, cs) => fillNames(`{X${cs || ''}}`, N[c[r]], ''));
-    const lab = LAB[c.s].replace(/\{([HM])\}/, (m, r) => N[c[r]]);
+    if (c.C) t = t.replace('{C}', c.C === 'both' ? 'У обоих' : c.C === 'a' ? 'У {X:g}' : 'У {Y:g}');
+    for (const r of ['H', 'L', 'M']) if (c[r]) t = t.replace(new RegExp(`\\{${r}(:[ngdaip])?\\}`, 'g'), (m, cs) => `{${c[r] === 'a' ? 'X' : 'Y'}${cs || ''}}`);
+    t = fillNames(t, a.name, b.name);   // one pass over the whole sentence, so «Вы» gets the right verb forms
+    const lab = c.s === 'lead' && N[c.H] === ME ? 'ведёте Вы' : LAB[c.s].replace(/\{([HM])\}/, (m, r) => N[c[r]]);
     // Отдающая / Берущая × сегодняшнее состояние
     const f = flows?.[k], S2 = { a: sa, b: sb }; let fl = '';
     if (f === 'a→b' || f === 'b→a') {
@@ -147,7 +237,7 @@ function pairDayText(a, b, flows, type, day) {
   const best = rows.filter(r => r.s === 'res').map(r => CH[r.k]), care = rows.filter(r => r.s === 'vuln' || r.s === 'quiet').map(r => CH[r.k]);
   const head = `<b>${a.name} + ${b.name}: как вы взаимодействуете в этот день</b>\n` +
     (best.length ? `Опора дня: ${best.join(', ')}. ` : '') + (care.length ? `Бережнее: ${care.join(', ')}.` : '');
-  return head + '\n\n' + rows.map(r => [r.head, r.text, r.flow && '↪ ' + r.flow, r.perc && 'ℹ️ ' + r.perc].filter(Boolean).join('\n')).join('\n\n');
+  return meOut(head + '\n\n' + rows.map(r => [r.head, r.text, r.flow && '↪ ' + r.flow, r.perc && 'ℹ️ ' + r.perc].filter(Boolean).join('\n')).join('\n\n'));
 }
 
 const andList = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' и ' + a[a.length - 1];
@@ -167,7 +257,7 @@ function groupDayText(ms, type, day, title) {
     const who = [hi.length && `на подъёме: ${hi.join(', ')}`, lo.length && `в спаде: ${lo.join(', ')}`].filter(Boolean).join(' · ');
     return `${DOT[k]} <b>${CH[k]}</b> · ${SPH[T][k].toLowerCase()} — ${ICO[s]} <b>${LAB[s]}</b>\n${who ? who[0].toUpperCase() + who.slice(1) + '\n' : ''}${GX[s][T]}` + (cr.length ? `\n⚠️ У ${andList(cr.map(x => fillNames('{X:g}', x, '')))} переходный день — в этой сфере сегодня бережнее друг к другу.` : '');
   });
-  return `<b>${title}: как вы взаимодействуете в этот день</b>\n\n` + rows.join('\n\n');
+  return meOut(`<b>${title}: как вы взаимодействуете в этот день</b>\n\n` + rows.join('\n\n'));
 }
 
 return { pairDayText, groupDayText };
