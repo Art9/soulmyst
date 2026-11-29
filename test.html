@@ -46,7 +46,7 @@ function render(){ const c=cur(), app=el('app'); el('bk').disabled=!S.a.length;
     setTimeout(()=>{S.a.push(+b.dataset.c);save();render();window.scrollTo(0,0)},220); });
   el('fs').onclick=()=>{FS=FS>=27?17:FS+3;document.documentElement.style.setProperty('--fs',FS+'px');try{localStorage.setItem('rd_fs',FS)}catch(e){}}; }
 function send(pl){ try{localStorage.removeItem('rd_test_'+LG)}catch(e){} const s=el('sn'); if(s)s.textContent=T.sending;
-  try{const W=Telegram.WebApp; if(W.initData&&!W.initDataUnsafe.query_id){W.sendData(pl);return} W.openTelegramLink(`https://t.me/${bn}?start=${pl}`); setTimeout(()=>{try{W.close()}catch(e){}},300);}catch(e){location.href=`https://t.me/${bn}?start=${pl}`} }
+  try{const W=Telegram.WebApp; if(W.initData&&!W.initDataUnsafe.query_id){W.sendData(pl);return} document.body.style.visibility='hidden'; W.openTelegramLink(`https://t.me/${bn}?start=${pl}`); try{W.close()}catch(e){} setTimeout(()=>{try{W.close()}catch(e){}},50);}catch(e){location.href=`https://t.me/${bn}?start=${pl}`} }
 el('bk').textContent=T.back; el('ex').textContent=T.exit;
 el('bk').onclick=()=>{S.a.pop();save();render()}; el('ex').onclick=()=>{try{Telegram.WebApp.close()}catch(e){history.back()}};
 try{const W=Telegram.WebApp;W.ready();W.expand();W.setHeaderColor('#f8f4ea');W.setBackgroundColor('#f8f4ea')}catch(e){}
