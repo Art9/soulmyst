@@ -40,7 +40,7 @@ svg{width:100%;height:auto;display:block;touch-action:pan-y}
 <div class="sub" id="span"></div>
 <div id="yr"></div>
 <div class="sub">Тап или ведите пальцем по ленте — откроется ближайший период</div>
-<h2 id="bioh">Биоритмы пары: все семь</h2><iframe id="bio" style="width:100%;aspect-ratio:1080/1215;border:0;display:block;border-radius:6px"></iframe>
+<h2 id="bioh">Биоритмы пары: все семь</h2><iframe id="bio" style="width:100%;height:120vw;border:0;display:block;border-radius:6px" scrolling="no"></iframe>
 <div class="sub">Цвет — чакра, сплошная и пунктир — разные люди. Жирная линия — общий фон. Ведите пальцем по графику, чтобы выбрать день</div>
 <div class="tabs" id="flt"><button data-f="a" class="on">Все</button><button data-f="1">✨ Лучшие</button><button data-f="0">🌙 Трудные</button></div>
 <div class="nav"><button id="pv">◀</button><button id="td" style="flex:1"></button><button id="nx">▶</button></div>
@@ -128,6 +128,7 @@ function postBio(){ if(!BIOREADY) return; const o=VIS[PI]; let c=o?Math.round((o
   try{ el('bio').contentWindow.postMessage({t:'wv',center:c-TOD,sel:sel-TOD,band:o?{s:o.s-TOD,e:o.e-TOD,best:o.best}:null},'*'); }catch(e){} }
 window.addEventListener('message',ev=>{ const m=ev.data||{}; if(ev.source!==el('bio').contentWindow) return;
   if(m.t==='ready'){ BIOREADY=true; postBio(); }
+  if(m.t==='h'&&m.h>100) el('bio').style.height=m.h+'px';
   if(m.t==='sel'){ const nd=m.sel+TOD; if(nd!==sel){ sel=nd; if(sel<LO||sel>HI){ LO=sel-10; HI=sel+10; } const keep=BIOREADY; BIOREADY=false; chart(); dayCard(); BIOREADY=keep; } } });
 if(members.length>=2){ const h=location.hash.slice(1).replace(/&?wz=[^&]*/,''); el('bio').src='index.html?v='+(q.get('iv')||'1')+'#'+h+'&emb=1'; }
 el('bioh').textContent=members.length===2?'Биоритмы пары: все семь':'Биоритмы круга: все семь';
