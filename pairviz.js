@@ -21,7 +21,7 @@ const SKIN = { m: '#cdbb98', f: '#e0c7b5', x: '#d6ccb8' }, HAIR = { m: '#7a6248'
 // seated (lotus) silhouette in profile facing right; spine at cx. Mirrored by the caller for the right person.
 // Chakra points (offset from the spine, height): crown — top of the head, ajna — between the brows, throat — above the jugular
 // notch, heart — between the nipples, solar plexus, pubis, perineum.
-const CHP = [[4, 712], [44, 624], [44, 502], [42, 400], [30, 284], [50, 190], [6, 146]];
+const CHP = [[4, 712], [44, 624], [44, 502], [42, 400], [30, 284], [50, 190], [8, 100]];
 function body(cx, sex) {
   const f = sex === 'f', m = sex === 'm', sk = SKIN[sex] || SKIN.x, hr = HAIR[sex] || HAIR.x, sh = '#00000018';
   let s = '<g>';
@@ -68,7 +68,7 @@ function pairState(a, b, flows, day) {
 }
 
 function pairVizSvg(a, b, flows, day, { lang = 'ru', t = 0, title = '' } = {}) {
-  const OY = 44, W = 1080, H = 1600 + OY, LX = 250, RX = W - 250, mid = W / 2, L = NM[lang] || NM.en, st = pairState(a, b, flows, day), { wa, wb } = st;
+  const OY = 100, W = 1080, H = 1600 + OY, LX = 250, RX = W - 250, mid = W / 2, L = NM[lang] || NM.en, st = pairState(a, b, flows, day), { wa, wb } = st;
   let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="DejaVu Sans, Arial, sans-serif">
   <defs><filter id="blur"><feGaussianBlur stdDeviation="7"/></filter><filter id="fog"><feGaussianBlur stdDeviation="14"/></filter></defs>
   <rect width="${W}" height="${H}" fill="#f8f4ea"/>`;
@@ -112,7 +112,7 @@ function pairVizSvg(a, b, flows, day, { lang = 'ru', t = 0, title = '' } = {}) {
   const VN = r => r == null || r === '' || isNaN(+r) ? null : +r <= 0 ? 'вне системы' : ['Шудра', 'Вайшья', 'Кшатрий', 'Брахман'][Math.ceil(+r / 3) - 1];
   const tone = tt => Math.round(PER.reduce((q, p) => q + pcOf(tt, p), 0) / 7);
   for (const [x, p, tt] of [[LX, a, st.ta], [RX, b, st.tb]]) {
-    s += `<text x="${x}" y="${OY + 98}" font-size="32" font-weight="bold" fill="#1f2a4a" text-anchor="middle">${esc(p.name)}</text>`;
+    s += `<text x="${x}" y="${OY + 20}" font-size="32" font-weight="bold" fill="#1f2a4a" text-anchor="middle">${esc(p.name)}</text>`;
     s += `<text x="${x}" y="${OY + 818}" font-size="27" fill="#5a5040" text-anchor="middle">${VN(p.rank) ? `Ранг ${p.rank} · ${VN(p.rank)}` : 'Ранг неизвестен (≈ 5)'}</text>`;
     s += `<text x="${x}" y="${OY + 854}" font-size="27" fill="#5a5040" text-anchor="middle">Общий тонус: <tspan font-weight="bold" fill="#1f2a4a">${tone(tt)}%</tspan></text>`;
   }
