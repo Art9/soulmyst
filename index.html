@@ -519,10 +519,11 @@ if(!GROUP&&q.get('b')){
 
 // «📲 Значок на рабочий стол» (Telegram Bot API 8.0+): button at the bottom while the icon is not added; &home=1 asks right away
 { const W=window.Telegram&&Telegram.WebApp, HT={ru:['📲 Значок на рабочий стол','✅ Значок добавлен на рабочий стол','Значок уже есть на рабочем столе 👍'],en:['📲 Add to home screen','✅ Icon added to your home screen','The icon is already on your home screen 👍'],es:['📲 Icono en la pantalla de inicio','✅ Icono añadido','El icono ya está en tu pantalla de inicio 👍'],pt:['📲 Ícone na tela inicial','✅ Ícone adicionado','O ícone já está na sua tela inicial 👍']}, ht=HT[LG]||HT.en;
-  if(W&&W.isVersionAtLeast&&W.isVersionAtLeast('8.0')&&W.initData){ const b=document.createElement('button'); b.textContent=ht[0]; b.style.display='none';
+  const HAD=q.get('ha')==='1'||(()=>{try{return localStorage.getItem('rd_home')==='1'}catch(e){return false}})();   // bot knows the icon exists / added on this phone
+  if(W&&W.isVersionAtLeast&&W.isVersionAtLeast('8.0')&&W.initData&&!(HAD&&q.get('home')!=='1')){ const b=document.createElement('button'); b.textContent=ht[0]; b.style.display='none';
     b.onclick=()=>{try{W.addToHomeScreen()}catch(e){}}; el('bb').append(b);
-    try{W.onEvent('homeScreenAdded',()=>{b.style.display='none';try{W.HapticFeedback.notificationOccurred('success');W.showAlert(ht[1],()=>{try{window._go('home_ok')}catch(e){}})}catch(e){}})}catch(e){}
-    try{W.checkHomeScreenStatus(st=>{ if(st==='added'){ if(q.get('home')==='1')try{W.showAlert(ht[2],()=>{try{window._go('home_ok')}catch(e){}})}catch(e){} return; } if(st==='unsupported') return;
+    try{W.onEvent('homeScreenAdded',()=>{b.style.display='none';try{localStorage.setItem('rd_home','1')}catch(e){}try{W.HapticFeedback.notificationOccurred('success');W.showAlert(ht[1],()=>{try{window._go('home_ok')}catch(e){}})}catch(e){}})}catch(e){}
+    try{W.checkHomeScreenStatus(st=>{ if(st==='added'){ try{localStorage.setItem('rd_home','1')}catch(e){} if(q.get('home')==='1')try{W.showAlert(ht[2],()=>{try{window._go('home_ok')}catch(e){}})}catch(e){} return; } if(st!=='missed'&&q.get('home')!=='1') return;   // show the button only when Telegram says the icon is missing
       b.style.display=''; if(q.get('home')==='1') setTimeout(()=>{try{W.addToHomeScreen()}catch(e){}},400); });}catch(e){} } }
 try{Telegram.WebApp.ready();Telegram.WebApp.expand();Telegram.WebApp.setHeaderColor('#f8f4ea');Telegram.WebApp.setBackgroundColor('#f8f4ea')}catch(e){}
 if(!GROUP) tab=-1;   // personal chart: never the circle table view
