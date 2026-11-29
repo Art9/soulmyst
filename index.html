@@ -321,7 +321,19 @@ function pdHtml(dd){ try{ const esc=x=>String(x).replace(/[&<>]/g,c=>({'&':'&amp
 function pdToggle(){ PDOPEN=!PDOPEN; dayCards(); if(PDOPEN){ const b=document.getElementById('pdb'); b&&b.scrollIntoView({behavior:'smooth',block:'start'}); } }
 // pair: animated picture of the chakra exchange (pairviz.js), redrawn ~15 fps while visible
 const PVH={ru:'Обмен энергией чакр в этот день',en:'Chakra exchange this day',es:'Intercambio de chakras este día',pt:'Troca de chakras neste dia'};
-function pvHtml(){ return typeof PV!=='undefined'&&members.length===2?`<h3>${PVH[LG]||PVH.en}</h3><div style="position:relative;margin:4px -4px 10px;border-radius:10px;overflow:hidden;line-height:0"><div id="pvz"></div><div style="position:absolute;inset:0;touch-action:pan-y"></div></div>`:''; }
+
+// picture headings name the exact day and use past / present / future (a swipe on the chart may have moved the day)
+function pvDate(){ const d=new Date(today+sel*DAY); const de=LG==='es'||LG==='pt'?' de ':' '; return d.getUTCDate()+de+X.mon[d.getUTCMonth()]+de+d.getUTCFullYear(); }
+const PVTT={ru:[d=>`Таким был обмен энергией чакр в паре ${d}`,d=>`Обмен энергией чакр в паре сегодня, ${d}`,d=>`Таким будет обмен энергией чакр в паре ${d}`],
+  en:[d=>`Chakra exchange in the pair on ${d}`,d=>`Chakra exchange in the pair today, ${d}`,d=>`Chakra exchange in the pair on ${d} (ahead)`],
+  es:[d=>`Así fue el intercambio de chakras de la pareja el ${d}`,d=>`Intercambio de chakras de la pareja hoy, ${d}`,d=>`Así será el intercambio de chakras de la pareja el ${d}`],
+  pt:[d=>`Assim foi a troca de chakras do casal em ${d}`,d=>`Troca de chakras do casal hoje, ${d}`,d=>`Assim será a troca de chakras do casal em ${d}`]};
+const SVTT={ru:[[d=>`Такими были ваши чакры ${d}`,d=>`Ваши чакры сегодня, ${d}`,d=>`Такими будут ваши чакры ${d}`],[d=>`Такими были чакры ${d}`,d=>`Чакры сегодня, ${d}`,d=>`Такими будут чакры ${d}`]],
+  en:[[d=>`Your chakras on ${d}`,d=>`Your chakras today, ${d}`,d=>`Your chakras on ${d} (ahead)`],[d=>`Chakras on ${d}`,d=>`Chakras today, ${d}`,d=>`Chakras on ${d} (ahead)`]],
+  es:[[d=>`Así estaban tus chakras el ${d}`,d=>`Tus chakras hoy, ${d}`,d=>`Así estarán tus chakras el ${d}`],[d=>`Así estaban los chakras el ${d}`,d=>`Chakras hoy, ${d}`,d=>`Así estarán los chakras el ${d}`]],
+  pt:[[d=>`Assim estavam seus chakras em ${d}`,d=>`Seus chakras hoje, ${d}`,d=>`Assim estarão seus chakras em ${d}`],[d=>`Assim estavam os chakras em ${d}`,d=>`Chakras hoje, ${d}`,d=>`Assim estarão os chakras em ${d}`]]};
+const tIdx=()=>sel<0?0:sel>0?2:1;
+function pvHtml(){ return typeof PV!=='undefined'&&members.length===2?`<h3>${(PVTT[LG]||PVTT.en)[tIdx()](pvDate())}</h3><div style="position:relative;margin:4px -4px 10px;border-radius:10px;overflow:hidden;line-height:0"><div id="pvz"></div><div style="position:absolute;inset:0;touch-action:pan-y"></div></div>`:''; }
 let PVT0=null; const PVME={ru:'Я',en:'Me',es:'Yo',pt:'Eu'};   // the user is always «Я» on the picture
 function pvTick(ts){ const box=document.getElementById('pvz');
   if(box&&!document.hidden){ try{ if(PVT0==null)PVT0=ts; const mi=q.get('mi'), mn=q.get('mn'), FL={a:'a→b',b:'b→a',p:'both+',m:'both−'}, fl=(q.get('fl')||'').split('').map(c=>FL[c]||null);
@@ -332,7 +344,7 @@ if(typeof PV!=='undefined'&&members.length===2) requestAnimationFrame(pvTick);
 // «Мой день»: one seated figure with 7 pulsing chakras (name + rank on top; sex from x=)
 let SOLO=GROUP?null:{n:PVME[LG]||PVME.en,b:q.get('b'),r:q.get('r'),x:q.get('x')||''}, SVT0=null;
 const SVH={ru:'Ваши чакры в этот день',en:'Your chakras this day',es:'Tus chakras este día',pt:'Seus chakras neste dia'}, SVO={ru:'Чакры в этот день',en:'Chakras this day',es:'Chakras este día',pt:'Chakras neste dia'};
-function svHtml(){ return typeof PV!=='undefined'&&PV.soloGlowSvg&&SOLO&&pd(SOLO.b)!=null?`<h3>${(SOLO.n===(PVME[LG]||PVME.en)?SVH:SVO)[LG]||SVH.en}</h3><div style="position:relative;margin:4px -4px 10px;border-radius:10px;overflow:hidden;line-height:0"><div id="svz"></div><div style="position:absolute;inset:0;touch-action:pan-y"></div></div>`:''; }
+function svHtml(){ return typeof PV!=='undefined'&&PV.soloGlowSvg&&SOLO&&pd(SOLO.b)!=null?`<h3>${(SVTT[LG]||SVTT.en)[SOLO.n===(PVME[LG]||PVME.en)?0:1][tIdx()](pvDate())}</h3><div style="position:relative;margin:4px -4px 10px;border-radius:10px;overflow:hidden;line-height:0"><div id="svz"></div><div style="position:absolute;inset:0;touch-action:pan-y"></div></div>`:''; }
 function svTick(ts){ const box=document.getElementById('svz');
   if(box&&!document.hidden){ try{ if(SVT0==null)SVT0=ts; box.innerHTML=PV.soloGlowSvg({name:SOLO.n,date:SOLO.b,rank:SOLO.r,sex:SOLO.x},today+sel*DAY,{lang:LG==='ru'?'ru':'en',t:(ts-SVT0)/1000}).replace(/ width="1080" height="\d+"/,' width="100%"'); }catch(e){ box.style.display='none'; } }
   setTimeout(()=>requestAnimationFrame(svTick),66); }
