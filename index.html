@@ -145,8 +145,8 @@ function labels(S){ // names drawn along curves where they are farthest from oth
 function draw(){
   const S=series(); let s='<rect width="1080" height="1215" fill="#f8f4ea"/>';
   const sx=L+(sel-center+BEFORE)*CW, GW=CW*0.7;
-  s+=`<defs><linearGradient id="gl"><stop offset="0" stop-color="#c9b98f" stop-opacity="0"/><stop offset="1" stop-color="#c9b98f" stop-opacity=".55"/></linearGradient><linearGradient id="gr"><stop offset="0" stop-color="#c9b98f" stop-opacity=".55"/><stop offset="1" stop-color="#c9b98f" stop-opacity="0"/></linearGradient></defs>`;
-  s+=`<rect x="${sx-GW}" y="${TT}" width="${GW}" height="${B-TT+80}" fill="url(#gl)"/><rect x="${sx+CW}" y="${TT}" width="${GW}" height="${B-TT+80}" fill="url(#gr)"/><rect x="${sx}" y="${TT}" width="${CW}" height="${B-TT+80}" fill="#cdbd94" opacity=".85"/>`;
+  s+=`<defs><linearGradient id="gl"><stop offset="0" stop-color="#8fbde8" stop-opacity="0"/><stop offset="1" stop-color="#8fbde8" stop-opacity=".45"/></linearGradient><linearGradient id="gr"><stop offset="0" stop-color="#8fbde8" stop-opacity=".45"/><stop offset="1" stop-color="#8fbde8" stop-opacity="0"/></linearGradient></defs>`;
+  s+=`<rect x="${sx-GW}" y="${TT}" width="${GW}" height="${B-TT+80}" fill="url(#gl)"/><rect x="${sx+CW}" y="${TT}" width="${GW}" height="${B-TT+80}" fill="url(#gr)"/><rect x="${sx}" y="${TT}" width="${CW}" height="${B-TT+80}" fill="#a9cdf2" opacity=".75"/>`;
   for(const pc of [0,25,50,75,100]){const yy=y(pc/50-1); if(pc!==50) s+=`<line x1="${L}" y1="${yy}" x2="${R}" y2="${yy}" stroke="#b9ad8f" stroke-dasharray="6 8" opacity=".7"/>`; s+=`<text x="${L-8}" y="${yy+9}" font-size="25" fill="#7a7468" text-anchor="end">${pc}%</text>`;}
   { // haze bands = potential crisis zones
     s+=`<defs><filter id="bl" x="-5%" y="-60%" width="110%" height="220%"><feGaussianBlur stdDeviation="9"/></filter></defs>`;
@@ -185,6 +185,11 @@ function draw(){
   if(tab!==-2) s+=labels(WM?[{name:WMT.avg,col:'#1f2a4a',dy:-27,f:d=>avg7(t0+d)},...S]:S);   // wave mode: «общий фон» is labelled along its own line first   // in wave mode labels also keep clear of the bold average line
   S.forEach(sr=>{s+=`<circle cx="${x(sel)}" cy="${y(sr.f(sel))}" r="10" fill="${sr.col}" stroke="#fff" stroke-width="3"/>`;});
   s+=`<rect x="${L}" y="${TT}" width="${R-L}" height="${B-TT+80}" fill="none" stroke="#a8863a" stroke-width="1.5" rx="4"/>`;
+  // markers under the dates: coloured ▲ = selected day (green/yellow/red by the day's tone), grey ▵ = today
+  { const tri=(d,f,st)=>`<path d="M${x(d)} ${B+86}L${x(d)+17} ${B+114}L${x(d)-17} ${B+114}Z" fill="${f}" stroke="${st}" stroke-width="3" stroke-linejoin="round"/>`;
+    const pcD=GROUP?members.reduce((a,m)=>a+apc(m.t0+sel),0)/members.length:apc(t0+sel);
+    if(sel!==0&&0>=center-BEFORE&&0<center-BEFORE+N) s+=tri(0,'none','#9a9385');
+    s+=tri(sel,pcD>=60?'#2e8b57':pcD>=40?'#e0a800':'#c62828','#fff'); }
   el('c').innerHTML=s;
   const dt=new Date(today+sel*DAY); el('date').textContent=(PIN?'📌 ':'')+X.fd(dt.getUTCDate(),X.mon[dt.getUTCMonth()],dt.getUTCFullYear())+' · '+X.wd[dt.getUTCDay()];
   const pcs=[];
