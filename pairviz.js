@@ -61,6 +61,32 @@ function body(cx, sex) {
   return s + '</g>';
 }
 
+// name + rank above a figure (rank only when the person has passed the test)
+const RKN = { ru: ['Профан', 'Дилетант', 'Профессионал', 'Оригинал', 'Манипулятор-комбинатор', 'Организатор', 'Концентратор', 'Стимулятор', 'Реформатор', 'Стратег-Координатор', 'Мессия', 'Идеолог', 'Оракул'],
+  en: ['Uninitiated', 'Dilettante', 'Professional', 'Original', 'Combinator', 'Organizer', 'Concentrator', 'Stimulator', 'Reformer', 'Strategist-Coordinator', 'Messiah', 'Ideologist', 'Oracle'] };
+const VRN = { ru: ['вне варн', 'Шудра', 'Вайшья', 'Кшатрий', 'Брахман'], en: ['outside the varnas', 'Shudra', 'Vaishya', 'Kshatriya', 'Brahmin'] };
+const hasRank = r => r != null && r !== '' && !isNaN(+r) && +r >= 0 && +r <= 12;
+function nameHead(x, p, lang) {
+  const L = lang === 'ru' ? 'ru' : 'en', r = +p.rank;
+  let s = `<text x="${x}" y="52" font-size="36" font-weight="bold" fill="#1f2a4a" text-anchor="middle">${esc(p.name)}</text>`;
+  if (hasRank(p.rank)) s += `<text x="${x}" y="94" font-size="28" font-weight="bold" fill="#7a4f1e" text-anchor="middle">${L === 'ru' ? 'Ранг' : 'Rank'} ${r} · ${VRN[L][Math.ceil(r / 3)]}</text>`
+    + `<text x="${x}" y="128" font-size="25" fill="#7a4f1e" text-anchor="middle">${RKN[L][r]}</text>`;
+  return s;
+}
+
+const G = '#2e8b57', IC = {
+    thick: y => `<line x1="0" y1="${y}" x2="70" y2="${y}" stroke="${G}" stroke-width="26" stroke-linecap="round" stroke-opacity=".9"/>`,
+    thin: y => `<line x1="0" y1="${y}" x2="70" y2="${y}" stroke="${G}" stroke-width="7" stroke-linecap="round" stroke-opacity=".9"/>`,
+    dash: y => `<line x1="0" y1="${y}" x2="70" y2="${y}" stroke="${G}" stroke-width="14" stroke-dasharray="16 12" stroke-opacity=".5"/>`,
+    zig: y => `<path d="M0,${y} L14,${y + 10} L28,${y - 10} L42,${y + 10} L56,${y - 10} L70,${y}" fill="none" stroke="${G}" stroke-width="7"/><text x="80" y="${y + 8}" font-size="24" fill="#b23">⚡</text>`,
+    ring: y => `<line x1="0" y1="${y}" x2="70" y2="${y}" stroke="${G}" stroke-width="12" stroke-opacity=".7"/><circle cx="35" cy="${y}" r="15" fill="#f8f4ea" stroke="${G}" stroke-width="5"/>`,
+    broken: y => `<line x1="0" y1="${y}" x2="22" y2="${y}" stroke="${G}" stroke-width="14"/><line x1="48" y1="${y}" x2="70" y2="${y}" stroke="${G}" stroke-width="14" stroke-opacity=".35"/><text x="35" y="${y + 10}" font-size="28" font-weight="bold" fill="#b23" text-anchor="middle">≠</text>`,
+    big: y => `<circle cx="35" cy="${y}" r="24" fill="${G}" stroke="#fff" stroke-width="3"/>`,
+    small: y => `<circle cx="35" cy="${y}" r="9" fill="${G}" stroke="#fff" stroke-width="3"/>`,
+    pale: y => `<circle cx="35" cy="${y}" r="12" fill="${G}" fill-opacity=".3" stroke="#fff" stroke-width="3"/>`,
+    fog: y => `<line x1="0" y1="${y}" x2="70" y2="${y}" stroke="${G}" stroke-width="14"/><ellipse cx="62" cy="${y}" rx="34" ry="20" fill="#f8f4ea" fill-opacity=".9" filter="url(#fog)"/>`,
+};
+
 function pairState(a, b, flows, day) {
   const ta = days(day, a.date), tb = days(day, b.date), wa = cw(a.rank), wb = cw(b.rank);
   return { ta, tb, wa, wb, rows: PER.map((p, k) => { const pa = pcOf(ta, p), pb = pcOf(tb, p);
@@ -68,11 +94,11 @@ function pairState(a, b, flows, day) {
 }
 
 function pairVizSvg(a, b, flows, day, { lang = 'ru', t = 0, title = '' } = {}) {
-  const OY = 100, W = 1080, H = 1600 + OY, LX = 250, RX = W - 250, mid = W / 2, L = NM[lang] || NM.en, st = pairState(a, b, flows, day), { wa, wb } = st;
+  const OY = 160, W = 1080, H = 1600 + OY, LX = 250, RX = W - 250, mid = W / 2, L = NM[lang] || NM.en, st = pairState(a, b, flows, day), { wa, wb } = st;
   let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="DejaVu Sans, Arial, sans-serif">
   <defs><filter id="blur"><feGaussianBlur stdDeviation="7"/></filter><filter id="fog"><feGaussianBlur stdDeviation="14"/></filter></defs>
   <rect width="${W}" height="${H}" fill="#f8f4ea"/>`;
-  if (title) s += `<text x="${mid}" y="52" font-size="34" font-weight="bold" fill="#1f2a4a" text-anchor="middle">${esc(title)}</text>`;
+  if (title) s += `<text x="${mid}" y="-60" font-size="34" font-weight="bold" fill="#1f2a4a" text-anchor="middle">${esc(title)}</text>`;
   s += `<g transform="translate(0,${OY})">${body(LX, a.sex)}</g><g transform="translate(${W},${OY}) scale(-1,1)">${body(W - RX, b.sex)}</g>`;
   for (const r of st.rows) {
     const { k, pa, pb, ca, cb, f, mis } = r, y = CHP[k][1] + OY, xa0 = LX + CHP[k][0], xb0 = RX - CHP[k][0], x0 = xa0 + 30, x1 = xb0 - 30, c = COL[k];
@@ -109,35 +135,55 @@ function pairVizSvg(a, b, flows, day, { lang = 'ru', t = 0, title = '' } = {}) {
     const big = gap || f === 'both−' || !f, side = big && k === 4;   // throat: right of the big symbol (above would hit «Интуиция»)
     s += `<text x="${side ? mid + 60 : mid}" y="${side ? y - 14 : k === 5 ? y + 40 : y - (big ? 46 : 24)}" font-size="25" font-weight="bold" fill="${c}" text-anchor="${side ? 'start' : 'middle'}" stroke="#f8f4ea" stroke-width="6" paint-order="stroke">${L[k]}</text>`;
   }
-  const VN = r => r == null || r === '' || isNaN(+r) ? null : +r <= 0 ? 'вне системы' : ['Шудра', 'Вайшья', 'Кшатрий', 'Брахман'][Math.ceil(+r / 3) - 1];
   const tone = tt => Math.round(PER.reduce((q, p) => q + pcOf(tt, p), 0) / 7);
   for (const [x, p, tt] of [[LX, a, st.ta], [RX, b, st.tb]]) {
-    s += `<text x="${x}" y="${OY + 20}" font-size="32" font-weight="bold" fill="#1f2a4a" text-anchor="middle">${esc(p.name)}</text>`;
-    s += `<text x="${x}" y="${OY + 818}" font-size="27" fill="#5a5040" text-anchor="middle">${VN(p.rank) ? `Ранг ${p.rank} · ${VN(p.rank)}` : 'Ранг неизвестен (≈ 5)'}</text>`;
-    s += `<text x="${x}" y="${OY + 854}" font-size="27" fill="#5a5040" text-anchor="middle">Общий тонус: <tspan font-weight="bold" fill="#1f2a4a">${tone(tt)}%</tspan></text>`;
+    s += nameHead(x, p, lang);
+    s += `<text x="${x}" y="${OY + 830}" font-size="27" fill="#5a5040" text-anchor="middle">${lang === 'ru' ? 'Общий тонус' : 'Overall tone'}: <tspan font-weight="bold" fill="#1f2a4a">${tone(tt)}%</tspan></text>`;
   }
   // legend: real icons from the picture, two columns over the full width
-  const G = '#2e8b57', ic = {
-    thick: y => `<line x1="0" y1="${y}" x2="70" y2="${y}" stroke="${G}" stroke-width="26" stroke-linecap="round" stroke-opacity=".9"/>`,
-    thin: y => `<line x1="0" y1="${y}" x2="70" y2="${y}" stroke="${G}" stroke-width="7" stroke-linecap="round" stroke-opacity=".9"/>`,
-    dash: y => `<line x1="0" y1="${y}" x2="70" y2="${y}" stroke="${G}" stroke-width="14" stroke-dasharray="16 12" stroke-opacity=".5"/>`,
-    zig: y => `<path d="M0,${y} L14,${y + 10} L28,${y - 10} L42,${y + 10} L56,${y - 10} L70,${y}" fill="none" stroke="${G}" stroke-width="7"/><text x="80" y="${y + 8}" font-size="24" fill="#b23">⚡</text>`,
-    ring: y => `<line x1="0" y1="${y}" x2="70" y2="${y}" stroke="${G}" stroke-width="12" stroke-opacity=".7"/><circle cx="35" cy="${y}" r="15" fill="#f8f4ea" stroke="${G}" stroke-width="5"/>`,
-    broken: y => `<line x1="0" y1="${y}" x2="22" y2="${y}" stroke="${G}" stroke-width="14"/><line x1="48" y1="${y}" x2="70" y2="${y}" stroke="${G}" stroke-width="14" stroke-opacity=".35"/><text x="35" y="${y + 10}" font-size="28" font-weight="bold" fill="#b23" text-anchor="middle">≠</text>`,
-    big: y => `<circle cx="35" cy="${y}" r="24" fill="${G}" stroke="#fff" stroke-width="3"/>`,
-    small: y => `<circle cx="35" cy="${y}" r="9" fill="${G}" stroke="#fff" stroke-width="3"/>`,
-    pale: y => `<circle cx="35" cy="${y}" r="12" fill="${G}" fill-opacity=".3" stroke="#fff" stroke-width="3"/>`,
-    fog: y => `<line x1="0" y1="${y}" x2="70" y2="${y}" stroke="${G}" stroke-width="14"/><ellipse cx="62" cy="${y}" rx="34" ry="20" fill="#f8f4ea" fill-opacity=".9" filter="url(#fog)"/>`,
-  };
+  const ic = IC;
   const items = lang === 'ru' ? [['thick', 'толстый поток — чакра раскрыта'], ['thin', 'тонкий поток — раскрыта слабо'], ['dash', 'пунктир — спад сегодня'], ['zig', 'зигзаг — переходный день'],
     ['ring', 'кольцо — оба берут'], ['broken', 'разрыв ≠ — нестыковка ритмов'], ['big', 'крупная — подъём и раскрытость'], ['small', 'мелкая — спад'],
     ['pale', 'бледная — центр раскрыт слабо'], ['fog', 'туман — поток не доходит']]
     : [['thick', 'thick flow — chakra open'], ['thin', 'thin flow — barely open'], ['dash', 'dashed — low today'], ['zig', 'zigzag — transition day'], ['ring', 'ring — both take (sync)'], ['broken', 'break ≠ — mismatch, pulses out of step'],
       ['big', 'big chakra — rise and openness'], ['small', 'small chakra — low'], ['pale', 'pale chakra — barely open'], ['fog', 'fog — flow does not reach a closed centre']];
-  items.forEach(([key, txt], i) => { const y = OY + 920 + i * 66;   // one column, large font (readable on a phone)
+  items.forEach(([key, txt], i) => { const y = OY + 900 + i * 66;   // one column, large font (readable on a phone)
     s += `<g transform="translate(40,0)">${ic[key](y)}<text x="${key === 'zig' ? 130 : 104}" y="${y + 12}" font-size="34" fill="#3d3a33">${txt}</text></g>`; });
   return s + '</svg>';
 }
 
-return { pairVizSvg, PULSE };
+// One person «Мой день»: the same seated figure facing right, 7 pulsing chakras, a ray from each chakra:
+// ray thickness = how open the chakra is (rank), length/brightness = today's level, dashes = low, zigzag = transition day.
+function soloVizSvg(p, day, { lang = 'ru', t = 0 } = {}) {
+  const OY = 160, W = 1080, H = OY + 860 + 9 * 66 + 40, CX = 290, L = NM[lang] || NM.en, ru = lang === 'ru';
+  const td = days(day, p.date), w = cw(p.rank);
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="DejaVu Sans, Arial, sans-serif">
+  <defs><filter id="blur"><feGaussianBlur stdDeviation="7"/></filter></defs><rect width="${W}" height="${H}" fill="#f8f4ea"/>`;
+  s += `<g transform="translate(0,${OY})">${body(CX, p.sex)}</g>` + nameHead(CX + 30, p, lang);
+  PER.forEach((per, k) => {
+    const pc = pcOf(td, per), up = pcOf(td + 1, per) > pc, cr = crit(td, per), wt = w[k], c = COL[k], y = CHP[k][1] + OY, x = CX + CHP[k][0];
+    const x0 = x + 34, x1 = x0 + 120 + 300 * pc / 100, lw = 5 + 25 * wt, op = .3 + .65 * pc / 100, wk = pc < 40;
+    s += cr ? `<path d="M${x0},${y}${(() => { let d = ''; for (let xx = x0 + 16, i = 0; xx < x1; xx += 16, i++) d += ` L${xx},${y + (i % 2 ? -10 : 10)}`; return d; })()} L${x1},${y}" fill="none" stroke="${c}" stroke-width="${Math.max(4, lw * .55)}" stroke-opacity="${op}" stroke-linejoin="round"/>`
+      : `<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="${c}" stroke-width="${lw}" stroke-opacity="${op}" stroke-linecap="${wk ? 'butt' : 'round'}"${wk ? ` stroke-dasharray="${Math.round(8 + lw * .6)} ${Math.round(8 + lw * .5)}"` : ''}/>`;
+    const dur = 3.2 - 2.2 * pc / 100, ph = ((t / dur) % 1 + 1) % 1;   // light running outward along the ray, faster when the rhythm is high
+    s += [0, .33, .66].map(o => { const q = (ph + o) % 1; return `<circle cx="${x0 + (x1 - x0) * q}" cy="${y}" r="${Math.max(3, lw * .28)}" fill="#fff" fill-opacity="${(.9 * Math.sin(Math.PI * q)).toFixed(2)}"/>`; }).join('');
+    const base = 2 * (5 + 17 * wt * (.35 + .65 * pc / 100)), beat = Math.pow(Math.max(0, Math.sin(2 * Math.PI * t / PULSE[k])), 3), amp = .10 + .25 * wt * pc / 100, rr = base * (1 + amp * beat);
+    s += `<circle cx="${x}" cy="${y}" r="${(rr + 18).toFixed(1)}" fill="${c}" fill-opacity="${((.12 + .3 * beat) * wt).toFixed(2)}" filter="url(#blur)"/><circle cx="${x}" cy="${y}" r="${rr.toFixed(1)}" fill="${c}" fill-opacity="${(.25 + .75 * wt).toFixed(2)}" stroke="#fff" stroke-width="3"/>`;
+    if (cr) s += `<text x="${x}" y="${y - rr - 6}" font-size="24" text-anchor="middle" fill="#b23">⚡</text>`;
+    s += `<text x="${W - 36}" y="${y - 8}" font-size="27" font-weight="bold" fill="${c}" fill-opacity="${.55 + .45 * wt}" text-anchor="end">${L[k]}</text>`
+      + `<text x="${W - 36}" y="${y + 26}" font-size="27" font-weight="bold" fill="${c}" fill-opacity="${.55 + .45 * wt}" text-anchor="end">${cr ? '⚡ ' : ''}${Math.round(pc)}% ${up ? '↑' : '↓'}</text>`;
+  });
+  const tone = Math.round(PER.reduce((q, per) => q + pcOf(td, per), 0) / 7), tup = PER.reduce((q, per) => q + pcOf(td + 1, per), 0) / 7 > tone;
+  s += `<text x="${W / 2}" y="${OY + 830}" font-size="30" fill="#5a5040" text-anchor="middle">${ru ? 'Общий тонус' : 'Overall tone'}: <tspan font-weight="bold" fill="#1f2a4a">${tone}% ${tup ? '↑' : '↓'}</tspan></text>`;
+  const items = ru ? [['thick', 'толстый луч — чакра раскрыта'], ['thin', 'тонкий луч — раскрыта слабо'], ['long', 'длинный луч — подъём ритма сегодня'], ['dash', 'пунктир — спад сегодня'], ['zig', 'зигзаг — переходный день'],
+    ['big', 'крупная — подъём и раскрытость'], ['small', 'мелкая — спад'], ['pale', 'бледная — центр раскрыт слабо'], ['arrow', '↑ ↓ — ритм растёт / снижается']]
+    : [['thick', 'thick ray — chakra open'], ['thin', 'thin ray — barely open'], ['long', 'long ray — rhythm high today'], ['dash', 'dashed — low today'], ['zig', 'zigzag — transition day'],
+      ['big', 'big chakra — rise and openness'], ['small', 'small chakra — low'], ['pale', 'pale chakra — barely open'], ['arrow', '↑ ↓ — rhythm rising / falling']];
+  const ic = { ...IC, long: y => `<line x1="0" y1="${y}" x2="90" y2="${y}" stroke="${G}" stroke-width="14" stroke-linecap="round" stroke-opacity=".9"/>`, arrow: y => `<text x="35" y="${y + 11}" font-size="34" font-weight="bold" fill="${G}" text-anchor="middle">↑↓</text>` };
+  items.forEach(([key, txt], i) => { const y = OY + 900 + i * 66;
+    s += `<g transform="translate(40,0)">${ic[key](y)}<text x="${key === 'zig' || key === 'long' ? 130 : 104}" y="${y + 12}" font-size="34" fill="#3d3a33">${txt}</text></g>`; });
+  return s + '</svg>';
+}
+
+return { pairVizSvg, soloVizSvg, PULSE };
 })();
