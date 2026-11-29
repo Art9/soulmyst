@@ -363,7 +363,7 @@ function groupBioHtml(dd){ const keep=t0; let h=pvHtml()+(typeof PD!=='undefined
   return h; }
 function dayCards(){ const ok=DL&&!WM; el('lun').style.display=ok&&AS?'':'none'; el('bio').style.display=ok?'':'none'; if(!ok) return;
   try{el('lun').innerHTML=lunarHtml(sel);}catch(e){el('lun').style.display='none';} el('bio').innerHTML=GROUP?groupBioHtml(sel):svHtml()+bioHtml(sel); if(GROUP) armGW(); }
-{ const bn=q.get('bn')||'SoulMystBot', go=p=>{try{const W=Telegram.WebApp;if(W.initData&&!W.initDataUnsafe.query_id){W.sendData(p);return}if(p==='menu'){W.close();W.openTelegramLink(`https://t.me/${bn}?start=${p}`)}else W.openTelegramLink(`https://t.me/${bn}?start=${p}`)}catch(e){location.href=`https://t.me/${bn}?start=${p}`}};
+{ const bn=q.get('bn')||'SoulMystBot', go=p=>{try{const W=Telegram.WebApp;if(W.initData&&!W.initDataUnsafe.query_id){W.sendData(p);return}if(p==='menu'||p==='home_ok'){W.close();W.openTelegramLink(`https://t.me/${bn}?start=${p}`)}else W.openTelegramLink(`https://t.me/${bn}?start=${p}`)}catch(e){location.href=`https://t.me/${bn}?start=${p}`}};
   el('bb').innerHTML=`<button id="bm">${LX.menu}</button>`+(GROUP?'':`<button id="bd">${LX.bd}</button>`);
   el('bm').onclick=()=>go('menu'); if(!GROUP) el('bd').onclick=()=>go('addperson'); window._go=go; }
 const svg=el('c');
@@ -515,8 +515,8 @@ if(!GROUP&&q.get('b')){
 { const W=window.Telegram&&Telegram.WebApp, HT={ru:['📲 Значок на рабочий стол','✅ Значок добавлен на рабочий стол','Значок уже есть на рабочем столе 👍'],en:['📲 Add to home screen','✅ Icon added to your home screen','The icon is already on your home screen 👍'],es:['📲 Icono en la pantalla de inicio','✅ Icono añadido','El icono ya está en tu pantalla de inicio 👍'],pt:['📲 Ícone na tela inicial','✅ Ícone adicionado','O ícone já está na sua tela inicial 👍']}, ht=HT[LG]||HT.en;
   if(W&&W.isVersionAtLeast&&W.isVersionAtLeast('8.0')&&W.initData){ const b=document.createElement('button'); b.textContent=ht[0]; b.style.display='none';
     b.onclick=()=>{try{W.addToHomeScreen()}catch(e){}}; el('bb').append(b);
-    try{W.onEvent('homeScreenAdded',()=>{b.style.display='none';try{W.HapticFeedback.notificationOccurred('success');W.showAlert(ht[1])}catch(e){}})}catch(e){}
-    try{W.checkHomeScreenStatus(st=>{ if(st==='added'){ if(q.get('home')==='1')try{W.showAlert(ht[2])}catch(e){} return; } if(st==='unsupported') return;
+    try{W.onEvent('homeScreenAdded',()=>{b.style.display='none';try{W.HapticFeedback.notificationOccurred('success');W.showAlert(ht[1],()=>{try{window._go('home_ok')}catch(e){}})}catch(e){}})}catch(e){}
+    try{W.checkHomeScreenStatus(st=>{ if(st==='added'){ if(q.get('home')==='1')try{W.showAlert(ht[2],()=>{try{window._go('home_ok')}catch(e){}})}catch(e){} return; } if(st==='unsupported') return;
       b.style.display=''; if(q.get('home')==='1') setTimeout(()=>{try{W.addToHomeScreen()}catch(e){}},400); });}catch(e){} } }
 try{Telegram.WebApp.ready();Telegram.WebApp.expand();Telegram.WebApp.setHeaderColor('#f8f4ea');Telegram.WebApp.setBackgroundColor('#f8f4ea')}catch(e){}
 if(!GROUP) tab=-1;   // personal chart: never the circle table view
