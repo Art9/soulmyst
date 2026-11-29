@@ -68,7 +68,7 @@ function pairState(a, b, flows, day) {
 }
 
 function pairVizSvg(a, b, flows, day, { lang = 'ru', t = 0, title = '' } = {}) {
-  const OY = 44, W = 1080, H = 1330 + OY, LX = 250, RX = W - 250, mid = W / 2, L = NM[lang] || NM.en, st = pairState(a, b, flows, day), { wa, wb } = st;
+  const OY = 44, W = 1080, H = 1600 + OY, LX = 250, RX = W - 250, mid = W / 2, L = NM[lang] || NM.en, st = pairState(a, b, flows, day), { wa, wb } = st;
   let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="DejaVu Sans, Arial, sans-serif">
   <defs><filter id="blur"><feGaussianBlur stdDeviation="7"/></filter><filter id="fog"><feGaussianBlur stdDeviation="14"/></filter></defs>
   <rect width="${W}" height="${H}" fill="#f8f4ea"/>`;
@@ -83,7 +83,7 @@ function pairVizSvg(a, b, flows, day, { lang = 'ru', t = 0, title = '' } = {}) {
     const head = (x, dir, w, op) => `<path d="M${x},${y} l${-dir * (22 + w)},${-(10 + w * .7)} l0,${20 + w * 1.4} z" fill="${c}" fill-opacity="${Math.min(1, op + .2)}"/>`;
     const W_ = d => 5 + 25 * d, OP = p => .3 + .65 * p / 100;
     const runner = (xa, xb, p, w) => { const dur = 3.2 - 2.2 * p / 100, ph = ((t / dur) % 1 + 1) % 1; return [0, .33, .66].map(o => { const q = (ph + o) % 1; return `<circle cx="${xa + (xb - xa) * q}" cy="${y}" r="${Math.max(3, w * .28)}" fill="#fff" fill-opacity="${(.9 * Math.sin(Math.PI * q)).toFixed(2)}"/>`; }).join(''); };
-    const gap = mis ? 26 : 0;   // a mismatch breaks the flow in the middle
+    const gap = mis ? 46 : 0;   // a mismatch breaks the flow in the middle
     if (f === 'a→b' || f === 'b→a') {
       const fromA = f === 'a→b', w = W_(dev), op = OP(lvl), wk = lvl < 40, cr = fromA ? ca : cb;
       const xs = fromA ? x0 : x1, xe = fromA ? x1 : x0, dir = fromA ? 1 : -1;
@@ -94,9 +94,9 @@ function pairVizSvg(a, b, flows, day, { lang = 'ru', t = 0, title = '' } = {}) {
       s += seg(x0, mid - 24 - gap, ca, W_(wa[k]), OP(pa), pa < 40) + seg(mid + 24 + gap, x1, cb, W_(wb[k]), OP(pb), pb < 40)
         + head(mid - 4 - gap, 1, W_(wa[k]), OP(pa)) + head(mid + 4 + gap, -1, W_(wb[k]), OP(pb)) + runner(x0, mid - 28 - gap, pa, W_(wa[k])) + runner(x1, mid + 28 + gap, pb, W_(wb[k]));
     } else {
-      s += seg(x0, mid - 20 - gap, ca, W_(wa[k]), OP(pa), pa < 40) + seg(mid + 20 + gap, x1, cb, W_(wb[k]), OP(pb), pb < 40) + `<circle cx="${mid}" cy="${y}" r="17" fill="#f8f4ea" stroke="${c}" stroke-width="5"/>`;
+      s += seg(x0, mid - 44 - gap, ca, W_(wa[k]), OP(pa), pa < 40) + seg(mid + 44 + gap, x1, cb, W_(wb[k]), OP(pb), pb < 40) + `<circle cx="${mid}" cy="${y}" r="40" fill="#f8f4ea" stroke="${c}" stroke-width="11"/>`;
     }
-    if (gap) s += `<text x="${mid}" y="${y + 10}" font-size="30" font-weight="bold" fill="#b23" text-anchor="middle" stroke="#f8f4ea" stroke-width="6" paint-order="stroke">≠</text>`;
+    if (gap) s += `<text x="${mid}" y="${y + 26}" font-size="76" font-weight="bold" fill="#b23" text-anchor="middle" stroke="#f8f4ea" stroke-width="10" paint-order="stroke">≠</text>`;
     // fog: the receiving side's centre is barely open — the flow dissolves before reaching them
     for (const [wr, wg, xf] of [[wb[k], wa[k], x1 - 40], [wa[k], wb[k], x0 + 40]]) if (wr < .3 && wg >= .45) s += `<ellipse cx="${xf}" cy="${y}" rx="70" ry="30" fill="#f8f4ea" fill-opacity=".85" filter="url(#fog)"/>`;
     // pulsing chakra points: size = openness × today's level; a mismatch makes the two beat in antiphase
@@ -106,14 +106,15 @@ function pairVizSvg(a, b, flows, day, { lang = 'ru', t = 0, title = '' } = {}) {
       if (cr) s += `<text x="${x}" y="${y - rr - 6}" font-size="24" text-anchor="middle" fill="#b23">⚡</text>`;
       s += `<text x="${side < 0 ? 34 : W - 34}" y="${y + 9}" font-size="26" font-weight="bold" fill="${COL[k]}" fill-opacity="${.45 + .55 * wt}" text-anchor="${side < 0 ? 'start' : 'end'}">${Math.round(pc)}%</text>`;
     }
-    s += `<text x="${mid}" y="${k === 5 ? y + 40 : y - 24}" font-size="23" font-weight="bold" fill="${c}" text-anchor="middle" stroke="#f8f4ea" stroke-width="6" paint-order="stroke">${L[k]}</text>`;
+    const big = gap || f === 'both−' || !f, side = big && k === 4;   // throat: right of the big symbol (above would hit «Интуиция»)
+    s += `<text x="${side ? mid + 60 : mid}" y="${side ? y - 14 : k === 5 ? y + 40 : y - (big ? 46 : 24)}" font-size="25" font-weight="bold" fill="${c}" text-anchor="${side ? 'start' : 'middle'}" stroke="#f8f4ea" stroke-width="6" paint-order="stroke">${L[k]}</text>`;
   }
   const VN = r => r == null || r === '' || isNaN(+r) ? null : +r <= 0 ? 'вне системы' : ['Шудра', 'Вайшья', 'Кшатрий', 'Брахман'][Math.ceil(+r / 3) - 1];
   const tone = tt => Math.round(PER.reduce((q, p) => q + pcOf(tt, p), 0) / 7);
   for (const [x, p, tt] of [[LX, a, st.ta], [RX, b, st.tb]]) {
     s += `<text x="${x}" y="${OY + 98}" font-size="32" font-weight="bold" fill="#1f2a4a" text-anchor="middle">${esc(p.name)}</text>`;
-    s += `<text x="${x}" y="${OY + 818}" font-size="23" fill="#5a5040" text-anchor="middle">${VN(p.rank) ? `Ранг ${p.rank} · ${VN(p.rank)}` : 'Ранг неизвестен (≈ 5)'}</text>`;
-    s += `<text x="${x}" y="${OY + 854}" font-size="23" fill="#5a5040" text-anchor="middle">Общий тонус: <tspan font-weight="bold" fill="#1f2a4a">${tone(tt)}%</tspan></text>`;
+    s += `<text x="${x}" y="${OY + 818}" font-size="27" fill="#5a5040" text-anchor="middle">${VN(p.rank) ? `Ранг ${p.rank} · ${VN(p.rank)}` : 'Ранг неизвестен (≈ 5)'}</text>`;
+    s += `<text x="${x}" y="${OY + 854}" font-size="27" fill="#5a5040" text-anchor="middle">Общий тонус: <tspan font-weight="bold" fill="#1f2a4a">${tone(tt)}%</tspan></text>`;
   }
   // legend: real icons from the picture, two columns over the full width
   const G = '#2e8b57', ic = {
@@ -133,8 +134,8 @@ function pairVizSvg(a, b, flows, day, { lang = 'ru', t = 0, title = '' } = {}) {
     ['pale', 'бледная — центр раскрыт слабо'], ['fog', 'туман — поток не доходит']]
     : [['thick', 'thick flow — chakra open'], ['thin', 'thin flow — barely open'], ['dash', 'dashed — low today'], ['zig', 'zigzag — transition day'], ['ring', 'ring — both take (sync)'], ['broken', 'break ≠ — mismatch, pulses out of step'],
       ['big', 'big chakra — rise and openness'], ['small', 'small chakra — low'], ['pale', 'pale chakra — barely open'], ['fog', 'fog — flow does not reach a closed centre']];
-  items.forEach(([key, txt], i) => { const col = i % 2, row = Math.floor(i / 2), x = col ? 560 : 30, y = OY + 920 + row * 70;
-    s += `<g transform="translate(${x},0)">${ic[key](y)}<text x="${key === 'zig' ? 112 : 92}" y="${y + 8}" font-size="21" fill="#3d3a33">${txt}</text></g>`; });
+  items.forEach(([key, txt], i) => { const y = OY + 920 + i * 66;   // one column, large font (readable on a phone)
+    s += `<g transform="translate(40,0)">${ic[key](y)}<text x="${key === 'zig' ? 130 : 104}" y="${y + 12}" font-size="34" fill="#3d3a33">${txt}</text></g>`; });
   return s + '</svg>';
 }
 
