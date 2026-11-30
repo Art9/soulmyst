@@ -57,7 +57,7 @@ svg{width:100%;height:auto;display:block;touch-action:pan-y}
 </style></head><body><div id="wrap">
 <div id="old"></div><h1 id="h"></h1><div id="who"></div><div id="ppl"></div><div id="tzb" class="card" style="display:none;text-align:center"></div><div id="date"></div><div id="goto"><input type="text" id="gin" inputmode="decimal" maxlength="14" autocomplete="off"><button id="gok"></button><button id="gcal" class="l">📅</button><input type="date" id="gdt" style="position:absolute;opacity:0;width:1px;height:1px;pointer-events:none"><div id="gerr"></div></div><div id="tabs"></div><div id="hint"></div>
 <div id="yr" style="display:none;margin:2px 0 8px"></div><svg id="c" viewBox="0 0 1080 1215"></svg><div class="note" id="bars" style="margin-top:0"></div>
-<div class="nav"><button id="pv">◀ 7</button><button id="td"></button><button id="nx">7 ▶</button></div><div class="card" id="wv" style="display:none"></div>
+<div class="nav"><button id="pv">◀ 7</button><button id="td"></button><button id="nx">7 ▶</button></div><div class="nav" id="vsw" style="display:none"></div><div class="card" id="wv" style="display:none"></div>
 <div class="card" id="lun"></div><div class="card" id="bio"></div><div id="leg"></div><div class="note" id="note" style="margin:4px 0 6px"></div><div class="sum" id="sum"></div><div class="nav" id="bb"></div>
 </div>
 <script>
@@ -409,7 +409,7 @@ function dayCards(){ const ok=DL&&!WM; el('lun').style.display=ok&&AS?'':'none';
   el('bb').innerHTML=`<button id="bm">${LX.menu}</button>`+(GROUP||SH?'':`<button id="bd">${LX.bd}</button>`);
   el('bm').onclick=()=>go('menu'); if(SH&&!(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData)) el('bm').style.display='none';   // shared chart in a plain browser: no bot menu
   if(!GROUP&&!SH) el('bd').onclick=()=>go('addperson'); window._go=go;
-  if(GROUP&&!EMB&&q.get('wz')){ const b=document.createElement('button'); b.textContent='🌊 Волны на год'; b.onclick=()=>{ location.href='waves.html?v='+(q.get('wv')||'1')+'#'+location.hash.slice(1); }; el('bb').prepend(b); } }
+  if(GROUP&&!EMB&&q.get('wz')){ const b=document.createElement('button'); b.textContent='🌊 Волны на год'; b.onclick=()=>{ location.href='waves.html?v='+(q.get('wv')||'1')+'#'+location.hash.slice(1); }; const v=el('vsw'); v.appendChild(b); v.style.display=''; } }
 const svg=el('c');
 function pick(ev){const r=svg.getBoundingClientRect(),px=(ev.clientX-r.left)/r.width*W,i=Math.max(0,Math.min(N-1,Math.floor((px-L)/CW))),ns=center-BEFORE+i;
   if(ns!==sel){sel=ns;draw();if(EMB)try{parent.postMessage({t:'sel',sel},'*')}catch(e){}try{Telegram.WebApp.HapticFeedback.selectionChanged()}catch(e){}}}
@@ -474,7 +474,7 @@ if(EMB){ const st=document.createElement('style'); st.textContent='html,body{bac
 // ---- «Волны на год» mode (#w=1): year ribbon + one wave per screen + prev/next ----
 const WMT={h:'Волны на год',hint:'Тап по волне на ленте — переход к ней. Ведите пальцем по графику, чтобы выбрать день',prev:'◀ Предыдущая',next:'Следующая ▶',of:(i,n)=>`Волна ${i} из ${n}`,none:'В ближайший год волн нет',
   now:n=>`идёт сейчас · осталось ${n} дн.`,in:n=>`через ${n} дн.`,past:'уже прошла',len:n=>`${n} дн.`,prep:'подготовка',avg:'общий фон',
-  ext:(hi,v)=>hi?`Максимум общего фона: ${v}%`:`Минимум общего фона: ${v}%`,porog:(hi,d)=>`${hi?'↗ Порог силы':'↘ Порог тишины'}: ${d}`,toDay:'◂ Мой день',toWaves:'📅 Волны на год'};
+  ext:(hi,v)=>hi?`Максимум общего фона: ${v}%`:`Минимум общего фона: ${v}%`,porog:(hi,d)=>`${hi?'↗ Порог силы':'↘ Порог тишины'}: ${d}`,toDay:'◂ Мой день',toWaves:'🌊 Волны на год'};
 let YW=[],WI=0;
 function wmOverlay(S){ let s=''; const o=YW[WI];
   if(o){ for(let d=o.start-7;d<o.start;d++){ if(d<center-BEFORE||d>center-BEFORE+N-1) continue; const i=d-(center-BEFORE);
@@ -518,7 +518,7 @@ if(WM){ YW=windows(t0,-7,365).filter(o=>o.end>=-7&&o.start<=365); WI=Math.max(0,
   el('pv').onclick=()=>goWave(WI-1); el('nx').onclick=()=>goWave(WI+1); el('td').onclick=()=>goWave(Math.max(0,YW.findIndex(o=>o.end>=0)));
   const _hint=()=>{el('hint').textContent=WMT.hint}; _hint(); }
 // switch between «Мой день» and «Волны на год» inside the same window
-if(!GROUP){ const b=document.createElement('button'); b.textContent=WM?WMT.toDay:WMT.toWaves; b.onclick=()=>{window.scrollTo(0,0);const h=location.hash.slice(1).replace(/&?w=1/,'');try{history.replaceState(null,'',location.pathname+location.search+'#'+h+(WM?'':'&w=1'))}catch(_){location.hash=h+(WM?'':'&w=1')} location.reload()}; el('bb').prepend(b); }
+if(!GROUP){ const b=document.createElement('button'); b.textContent=WM?WMT.toDay:WMT.toWaves; b.onclick=()=>{window.scrollTo(0,0);const h=location.hash.slice(1).replace(/&?w=1/,'');try{history.replaceState(null,'',location.pathname+location.search+'#'+h+(WM?'':'&w=1'))}catch(_){location.hash=h+(WM?'':'&w=1')} location.reload()}; if(!EMB){ const v=el('vsw'); v.appendChild(b); v.style.display=''; } }
 
 // ---- person switcher: «Я» + favourites/recent chips + «Все» sheet with search and today's state (p=name~date~rank|…) ----
 if(!GROUP&&!SH&&q.get('b')){
