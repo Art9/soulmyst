@@ -52,4 +52,6 @@ el('bk').onclick=()=>{S.a.pop();save();render()}; el('ex').onclick=()=>{try{Tele
 try{const W=Telegram.WebApp;W.ready();W.expand();W.setHeaderColor('#f8f4ea');W.setBackgroundColor('#f8f4ea')}catch(e){}
 render();
 }
-</script></body></html>
+</script><script>/* self-update: Telegram may reopen a cached old page → compare script versions with the live file, reload once if newer */
+(function(){const v=h=>(h.match(/(theme|testdata)\.js\?v=\w+/g)||[]).join();const cur=v(document.documentElement.innerHTML);
+fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(h=>{const n=v(h);try{if(n&&cur&&n!==cur&&sessionStorage.rdUp!==n){sessionStorage.rdUp=n;location.replace(location.pathname+'?v='+Date.now().toString(36)+location.hash)}}catch(e){}}).catch(()=>{})})();</script></body></html>
