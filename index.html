@@ -163,7 +163,8 @@ function series(){
     crit:tab<0?d=>P.filter(p=>crit(m.t0+d,p)).length:d=>crit(m.t0+d,P[tab])}));
 }
 const x=d=>L+(d-center+BEFORE+0.5)*CW, y=v=>MID-v*AMP, el=id=>document.getElementById(id);
-el('h').textContent=GROUP?X.hg:X.h;
+const BIO={ru:{pair:'Биоритмы пары',family:'Биоритмы семьи',work:'Биоритмы команды',other:'Биоритмы круга'},en:{pair:'Couple biorhythms',family:'Family biorhythms',work:'Team biorhythms',other:'Circle biorhythms'},es:{pair:'Biorritmos de la pareja',family:'Biorritmos de la familia',work:'Biorritmos del equipo',other:'Biorritmos del círculo'},pt:{pair:'Biorritmos do casal',family:'Biorritmos da família',work:'Biorritmos da equipe',other:'Biorritmos do círculo'}};
+el('h').textContent=GROUP?((BIO[q.get('l')||'ru']||BIO.en)[q.get('ct')]||X.hg):X.h;
 // whose chart: name + birth date under the title (the minimized-window title is the bot name and can't be changed)
 // circle chart: «💞 Пара «Мы»: Артём, Катя» — first 5 names, then «и ещё N»
 if(GROUP){const CT={ru:{pair:'💞 Пара',family:'👨‍👩‍👧 Семья',work:'💼 Работа',other:'👥 Круг',more:n=>' и ещё '+n},en:{pair:'💞 Couple',family:'👨‍👩‍👧 Family',work:'💼 Work',other:'👥 Circle',more:n=>' and '+n+' more'},es:{pair:'💞 Pareja',family:'👨‍👩‍👧 Familia',work:'💼 Trabajo',other:'👥 Círculo',more:n=>' y '+n+' más'},pt:{pair:'💞 Casal',family:'👨‍👩‍👧 Família',work:'💼 Trabalho',other:'👥 Círculo',more:n=>' e mais '+n}};
