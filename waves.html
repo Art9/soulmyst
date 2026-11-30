@@ -43,7 +43,7 @@ svg{width:100%;height:auto;display:block;touch-action:pan-y}
 <h2 id="bioh" style="display:none"></h2><iframe id="bio" style="width:100%;height:120vw;border:0;display:block;border-radius:6px" scrolling="no"></iframe>
 <div class="sub">Цвет — чакра, сплошная и пунктир — разные люди. Жирная линия — общий фон. Ведите пальцем по графику, чтобы выбрать день</div>
 <div class="tabs" id="flt"><button data-f="a" class="on">Все</button><button data-f="1">✨ Лучшие</button><button data-f="0">🌙 Трудные</button></div>
-<div class="nav"><button id="pv">◀</button><button id="td" style="flex:1"></button><button id="nx">▶</button></div><div class="nav" id="vsw" style="justify-content:center"><button id="gc">📈 Взаимные биоритмы</button></div>
+<div class="nav"><button id="pv">◀</button><button id="td" style="flex:1"></button><button id="nx">▶</button></div><div class="nav" id="vsw" style="justify-content:center"><button id="gc">📈 Биоритмы круга</button></div>
 <div class="card" id="per"></div>
 <div id="pich"></div><div id="pic"></div>
 <svg id="c" viewBox="0 0 1080 760"></svg>
@@ -179,6 +179,7 @@ function hDrag(node,act){ let g=null;
 const bn=q.get('bn')||'SoulMystBot', go=p=>{try{if(W.initData&&!W.initDataUnsafe.query_id){W.sendData(p);return} if(p==='menu'){W.openTelegramLink(`https://t.me/${bn}?start=${p}`);setTimeout(()=>W.close(),400)} else W.openTelegramLink(`https://t.me/${bn}?start=${p}`)}catch(e){location.href=`https://t.me/${bn}?start=${p}`}};
 el('bb').innerHTML=`<button class="btn" id="bm">◂ Главное меню</button>`;
 el('bm').onclick=()=>go('menu');
+{ const ct=new URLSearchParams(location.hash.slice(1)).get('ct'), BN={pair:'Биоритмы пары',family:'Биоритмы семьи',work:'Биоритмы команды'}; if(BN[ct]) el('gc').textContent='📈 '+BN[ct]; }
 el('gc').onclick=()=>{ location.href='index.html?v='+(q.get('iv')||'1')+'#'+location.hash.slice(1); };
 months(); setF(); goP(Math.max(0,VIS.findIndex(o=>o.e>=TOD))); if(hasPV) requestAnimationFrame(tick);
 })();
