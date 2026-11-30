@@ -1,5 +1,9 @@
 <!doctype html>
 <html><head><meta charset="utf-8">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Ранг Души">
+<meta property="og:title" content="📈 Ваш график биоритмов — Ранг Души"><meta property="og:description" content="7 ритмов, переходные дни и окна силы: посмотрите, что происходит с вами в выбранный день.">
+<meta property="og:image" content="https://art9.github.io/soulmyst/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="description" content="7 ритмов, переходные дни и окна силы: посмотрите, что происходит с вами в выбранный день.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Soul Myst</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -389,7 +393,7 @@ function dayCards(){ const ok=DL&&!WM; el('lun').style.display=ok&&AS?'':'none';
   try{el('lun').innerHTML=lunarHtml(sel);}catch(e){el('lun').style.display='none';} el('bio').innerHTML=GROUP?groupBioHtml(sel):svHtml()+bioHtml(sel); if(GROUP) armGW(); }
 { const bn=q.get('bn')||'SoulMystBot', go=p=>{try{const W=Telegram.WebApp;if(W.initData&&!W.initDataUnsafe.query_id){W.sendData(p);return}const vl=()=>{W.openTelegramLink(`https://t.me/${bn}?start=${p}`);setTimeout(()=>W.close(),400)};if(p==='menu'||p==='home_ok'){vl()}else W.openTelegramLink(`https://t.me/${bn}?start=${p}`)}catch(e){location.href=`https://t.me/${bn}?start=${p}`}};
   el('bb').innerHTML=`<button id="bm">${LX.menu}</button>`+(GROUP||SH?'':`<button id="bd">${LX.bd}</button>`);
-  el('bm').onclick=()=>go('menu'); if(!GROUP&&!SH) el('bd').onclick=()=>go('addperson'); window._go=go;
+  el('bm').onclick=()=>go('menu'); if(SH&&!(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData)) el('bm').style.display='none';   // shared chart in a plain browser: no bot menu if(!GROUP&&!SH) el('bd').onclick=()=>go('addperson'); window._go=go;
   if(GROUP&&!EMB&&q.get('wz')){ const b=document.createElement('button'); b.textContent='🌊 Волны на год'; b.onclick=()=>{ location.href='waves.html?v='+(q.get('wv')||'1')+'#'+location.hash.slice(1); }; el('bb').prepend(b); } }
 const svg=el('c');
 function pick(ev){const r=svg.getBoundingClientRect(),px=(ev.clientX-r.left)/r.width*W,i=Math.max(0,Math.min(N-1,Math.floor((px-L)/CW))),ns=center-BEFORE+i;
