@@ -77,13 +77,25 @@ es:{h:'Actividad diaria de los chakras',hg:'Biorritmos del círculo',hint:'Desli
 pt:{h:'Atividade diária dos chakras',hg:'Biorritmos do círculo',hint:'Deslize o dedo pelo gráfico para escolher um dia',today:'Hoje',bars:'Barras — tônus do dia',note:'⚠️ — dia de transição',all:'Geral',every:'Todos',act:w=>w>=.7?'centro ativo':w>=.3?'centro em abertura':'centro potencial',zP:'zona de pico',zT:'zona de transição',zR:'zona de recuperação',okz:'zona ideal',sup:'⚡ Dia de alta tensão — coincidências incomumente numerosas em zonas sensíveis',cnt1:n=>`Tensão do dia: ${n}`,cntG:n=>`Tensão no círculo: ${n}`,zn:{hi:'aproximando-se do pico',lo:'descendo à recuperação',mid:'transição'},cross:(n,m)=>`Cruzamentos entre linhas de pessoas diferentes neste dia: ${n}`+(m?` · mesmo chakra: ${m}`:''),spread:'Diferença entre os membros',ncrit:n=>'ritmos críticos: '+n,
  n:[['Físico','Muladhara'],['Emocional','Svadhisthana'],['Intelectual','Manipura'],['Do coração','Anahata'],['Criativo','Vishuddha'],['Intuitivo','Ajna'],['Espiritual','Sahasrara']],
  wd:['dom','seg','ter','qua','qui','sex','sáb'],mon:['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'],fd:(d,m,y)=>d+' de '+m+' de '+y}};
+// shared web link (?z=base64 of the chart hash + &se=expiry date): decode once, then the normal shared view
+{ const z=/[?&]z=([A-Za-z0-9_-]+)/.exec(location.search);
+  if(z&&!/(^|&)b=/.test(location.hash.slice(1))){ let h=''; try{ h=decodeURIComponent(escape(atob(z[1].replace(/-/g,'+').replace(/_/g,'/')))); }catch(e){}
+    const se=/(?:^|&)se=(\d{4}-\d{2}-\d{2})/.exec(h), ru=/^(ru|uk|be|kk)/.test(navigator.language||'ru');
+    if(!/(^|&)b=\d{4}-\d{2}-\d{2}/.test(h)||(se&&new Date().toISOString().slice(0,10)>se[1])){ document.body.innerHTML='<p style="text-align:center;margin:35vh 20px 0;font:19px sans-serif;color:#1f2a4a">'+(ru?'⌛ Эта ссылка устарела.':'⌛ This link has expired.')+'</p>'; throw 'shared-link-expired'; }
+    history.replaceState(null,'',location.pathname+location.search+'#'+h); } }
+// shared web link (?s=CODE): ask the bot's server for the chart, then show it (name and birth date never travel in the link)
+{ const h0=location.hash.slice(1), m=/(?:^|[?&#])s=([A-Za-z0-9]{6,12})(?:&|$)/.exec(location.search)||/(?:^|&)s=([A-Za-z0-9]{6,12})(?:&|$)/.exec(h0);
+  if(m&&!/(^|&)b=/.test(h0)){ const ru=/^(ru|uk|be|kk)/.test(navigator.language||'ru'); document.body.innerHTML='<p style="text-align:center;margin-top:40vh;font:18px sans-serif">⏳</p>';
+    fetch('https://rank.51-20-86-87.sslip.io/sh?c='+m[1]).then(r=>r.ok?r.json():Promise.reject()).then(j=>{ history.replaceState(null,'',location.pathname+location.search+'#'+j.h); location.reload(); })
+      .catch(()=>{ document.body.innerHTML='<p style="text-align:center;margin:35vh 20px 0;font:19px sans-serif;color:#1f2a4a">'+(ru?'⌛ Эта ссылка устарела или отправитель её отключил.':'⌛ This link has expired or the sender turned it off.')+'</p>'; });
+    throw 'shared-link-loading'; } }
 // opened from the home-screen icon (no #hash): restore the last personal chart saved on this phone / in Telegram CloudStorage
 (()=>{ try{ const h=location.hash.slice(1);
-  if(/(^|&)b=/.test(h)&&!/(^|&)m=/.test(h)){ const k=h.replace(/&home=1/,''); localStorage.setItem('rd_hash',k); try{Telegram.WebApp.CloudStorage.setItem('h',k.slice(0,4000))}catch(e){} }
+  if(/(^|&)b=/.test(h)&&!/(^|&)m=/.test(h)&&!/(^|&)sh=1/.test(h)){ const k=h.replace(/&home=1/,''); localStorage.setItem('rd_hash',k); try{Telegram.WebApp.CloudStorage.setItem('h',k.slice(0,4000))}catch(e){} }
   else if(!h){ const v=localStorage.getItem('rd_hash'); if(v) history.replaceState(null,'',location.pathname+location.search+'#'+v);
     else try{ Telegram.WebApp.CloudStorage.getItem('h',(e,x)=>{ if(!e&&x){ location.hash=x; location.reload(); } }); }catch(e){} }
 }catch(e){} })();
-const q=new URLSearchParams(location.hash.slice(1));
+const q=new URLSearchParams(location.hash.slice(1)), SH=q.get('sh')==='1';   // SH: a chart someone shared — no name, no birth date, no person switcher
 const X=T[q.get('l')]||T.ru;
 const pd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?Date.UTC(+m[1],m[2]-1,+m[3]):null};
 const now=new Date(), today=pd(q.get('d'))||Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()), DAY=864e5;
@@ -143,6 +155,8 @@ if(GROUP){const CT={ru:{pair:'💞 Пара',family:'👨‍👩‍👧 Семь
   const T=CT[q.get('l')||'ru']||CT.en, cn=(q.get('cn')||'').trim(), ns=members.map(m=>m.n);
   const tl=T[q.get('ct')]||T.other; el('who').textContent=tl+(cn&&cn.toLowerCase()!==tl.replace(/^\S+\s/,'').toLowerCase()?' «'+cn+'»':'')+': '+ns.slice(0,5).join(', ')+(ns.length>5?T.more(ns.length-5):'');}
 if(!GROUP&&q.get('b')){const b=q.get('b').split('-').reverse().join('.'),n=(q.get('n')||'').trim();el('who').textContent=(n?'👤 '+n+' · ':'🎂 ')+b;}
+if(SH){ const f=(q.get('sf')||'').trim(), x=q.get('sfs'), ru=(q.get('l')||'ru')==='ru';
+  el('who').textContent='📈 '+(ru?'Ваш график':'Your chart')+(f?' · '+(ru?(x==='f'?'прислала':x==='m'?'прислал':'прислал(а)'):'sent by')+' '+f:''); }
 // stale-window check: the newest window (largest v) records itself in Telegram CloudStorage; older windows show a banner
 if(!GROUP){const OLD={ru:['⚠️ Дата изменена — это старый график','Открыть актуальный'],en:['⚠️ The date was changed — this chart is outdated','Open the current one'],es:['⚠️ La fecha cambió: este gráfico es antiguo','Abrir el actual'],pt:['⚠️ A data foi alterada — este gráfico é antigo','Abrir o atual']}[q.get('l')]||0;
   const myV=+q.get('v')||0, CS=(()=>{try{const c=Telegram.WebApp.CloudStorage;return Telegram.WebApp.initData&&c?c:null}catch(e){return null}})();
@@ -374,8 +388,8 @@ function groupBioHtml(dd){ const keep=t0; let h=pvHtml()+(typeof PD!=='undefined
 function dayCards(){ const ok=DL&&!WM; el('lun').style.display=ok&&AS?'':'none'; el('bio').style.display=ok?'':'none'; if(!ok) return;
   try{el('lun').innerHTML=lunarHtml(sel);}catch(e){el('lun').style.display='none';} el('bio').innerHTML=GROUP?groupBioHtml(sel):svHtml()+bioHtml(sel); if(GROUP) armGW(); }
 { const bn=q.get('bn')||'SoulMystBot', go=p=>{try{const W=Telegram.WebApp;if(W.initData&&!W.initDataUnsafe.query_id){W.sendData(p);return}const vl=()=>{W.openTelegramLink(`https://t.me/${bn}?start=${p}`);setTimeout(()=>W.close(),400)};if(p==='menu'||p==='home_ok'){vl()}else W.openTelegramLink(`https://t.me/${bn}?start=${p}`)}catch(e){location.href=`https://t.me/${bn}?start=${p}`}};
-  el('bb').innerHTML=`<button id="bm">${LX.menu}</button>`+(GROUP?'':`<button id="bd">${LX.bd}</button>`);
-  el('bm').onclick=()=>go('menu'); if(!GROUP) el('bd').onclick=()=>go('addperson'); window._go=go;
+  el('bb').innerHTML=`<button id="bm">${LX.menu}</button>`+(GROUP||SH?'':`<button id="bd">${LX.bd}</button>`);
+  el('bm').onclick=()=>go('menu'); if(!GROUP&&!SH) el('bd').onclick=()=>go('addperson'); window._go=go;
   if(GROUP&&!EMB&&q.get('wz')){ const b=document.createElement('button'); b.textContent='🌊 Волны на год'; b.onclick=()=>{ location.href='waves.html?v='+(q.get('wv')||'1')+'#'+location.hash.slice(1); }; el('bb').prepend(b); } }
 const svg=el('c');
 function pick(ev){const r=svg.getBoundingClientRect(),px=(ev.clientX-r.left)/r.width*W,i=Math.max(0,Math.min(N-1,Math.floor((px-L)/CW))),ns=center-BEFORE+i;
@@ -409,7 +423,7 @@ el('pv').onclick=()=>{center-=7;sel-=7;draw()};el('nx').onclick=()=>{center+=7;s
   inp.addEventListener('input',prev);
   const go=t=>{const off=Math.round((t-today)/DAY);center=off;sel=off;PIN=off!==0;box.style.display='none';err.textContent='';try{inp.blur()}catch(e){}draw();window.scrollTo(0,0)};
   const submit=()=>{const r=parse(inp.value);err.style.color='';if(!r){err.textContent=G[1];return} if(r.bad){err.textContent=G[2];return} const t=r.t;
-    if(t<LOf()){err.textContent=BT()!=null&&BT()>=Date.UTC(1582,9,15)?G[3]+'('+dmy(BT())+(GROUP?', '+yg.n:'')+')':G[3];return} if(t>HI){err.textContent=G[4];return} go(t)};
+    if(t<LOf()){err.textContent=!SH&&BT()!=null&&BT()>=Date.UTC(1582,9,15)?G[3]+'('+dmy(BT())+(GROUP?', '+yg.n:'')+')':G[3];return} if(t>HI){err.textContent=G[4];return} go(t)};
   el('gok').onclick=submit; inp.addEventListener('keydown',e=>{if(e.key==='Enter')submit()});
   el('gcal').onclick=()=>{cal.min=iso(LOf());cal.value=iso(Math.min(Math.max(cur(),LOf()),HI));try{cal.showPicker()}catch(e){cal.style.pointerEvents='auto';cal.focus();cal.click()}};
   cal.addEventListener('change',()=>{if(!cal.value)return;const t=pd(cal.value);if(t==null)return;if(t<LOf()||t>HI){inp.value=dmy(t);submit();return}inp.value=dmy(t);go(t)});
@@ -488,7 +502,7 @@ if(WM){ YW=windows(t0,-7,365).filter(o=>o.end>=-7&&o.start<=365); WI=Math.max(0,
 if(!GROUP){ const b=document.createElement('button'); b.textContent=WM?WMT.toDay:WMT.toWaves; b.onclick=()=>{window.scrollTo(0,0);const h=location.hash.slice(1).replace(/&?w=1/,'');try{history.replaceState(null,'',location.pathname+location.search+'#'+h+(WM?'':'&w=1'))}catch(_){location.hash=h+(WM?'':'&w=1')} location.reload()}; el('bb').prepend(b); }
 
 // ---- person switcher: «Я» + favourites/recent chips + «Все» sheet with search and today's state (p=name~date~rank|…) ----
-if(!GROUP&&q.get('b')){
+if(!GROUP&&!SH&&q.get('b')){
   const ME={n:(LG==='ru'?'Я':LG==='en'?'Me':'Yo'),b:q.get('b'),r:q.get('r'),x:q.get('x')||'',who:(q.get('n')||'').trim()};
   const PL=[ME,...(q.get('p')||'').split('|').map(s=>s.split('~')).filter(a=>a.length>=2&&pd(a[1])!=null).map(([n,b,r,x])=>({n,b,r,x,who:n}))];
   let PI=Math.max(0,Math.min(PL.length-1,+q.get('pi')||0));
@@ -534,7 +548,7 @@ if(!GROUP&&q.get('b')){
     el('plist').querySelectorAll('.pr').forEach(d=>d.onclick=ev=>{ const f=ev.target.closest('[data-f]');
       if(f){ const k=key(PL[+f.dataset.f]); FAV=FAV.includes(k)?FAV.filter(x=>x!==k):[k,...FAV]; lsw('fav',FAV); try{Telegram.WebApp.HapticFeedback.selectionChanged()}catch(e){} renderList(); chips(); return; }
       closeSheet(); pickPerson(+d.dataset.i); }); }
-  function pickPerson(i){ { const bx=el('goto'),gi=el('gin'),ge=el('gerr');   // an unfinished/invalid date in the input never travels to another person
+  function pickPerson(i){ window.PI_NOW=i; { const bx=el('goto'),gi=el('gin'),ge=el('gerr');   // an unfinished/invalid date in the input never travels to another person
       if(bx) bx.style.display='none'; if(gi){ gi.value=''; try{gi.blur()}catch(e){} } if(ge){ ge.textContent=''; ge.style.color=''; } }
     PI=i; const p=PL[i]; SOLO={n:p.n,b:p.b,r:p.r,x:p.x||''}; t0=(today-pd(p.b))/DAY; MYW=cwOf(p.r); TH=null; ARR=null; WINS=null;
     if(i>0){ const k=key(p); REC=[k,...REC.filter(x=>x!==k)].slice(0,10); lsw('rec',REC); }
@@ -567,12 +581,23 @@ if(!GROUP&&q.get('b')){
 // «📲 Значок на рабочий стол» (Telegram Bot API 8.0+): button at the bottom while the icon is not added; &home=1 asks right away
 { const W=window.Telegram&&Telegram.WebApp, HT={ru:['📲 Значок на рабочий стол','✅ Значок добавлен на рабочий стол','Значок уже есть на рабочем столе 👍'],en:['📲 Add to home screen','✅ Icon added to your home screen','The icon is already on your home screen 👍'],es:['📲 Icono en la pantalla de inicio','✅ Icono añadido','El icono ya está en tu pantalla de inicio 👍'],pt:['📲 Ícone na tela inicial','✅ Ícone adicionado','O ícone já está na sua tela inicial 👍']}, ht=HT[LG]||HT.en;
   const HAD=q.get('ha')==='1'||(()=>{try{return localStorage.getItem('rd_home')==='1'}catch(e){return false}})();   // bot knows the icon exists / added on this phone
-  if(W&&W.isVersionAtLeast&&W.isVersionAtLeast('8.0')&&W.initData&&!(HAD&&q.get('home')!=='1')){ const b=document.createElement('button'); b.textContent=ht[0]; b.style.display='none';
+  if(!SH&&W&&W.isVersionAtLeast&&W.isVersionAtLeast('8.0')&&W.initData&&!(HAD&&q.get('home')!=='1')){ const b=document.createElement('button'); b.textContent=ht[0]; b.style.display='none';
     b.onclick=()=>{try{W.addToHomeScreen()}catch(e){}}; el('bb').append(b);
     try{W.onEvent('homeScreenAdded',()=>{b.style.display='none';try{localStorage.setItem('rd_home','1')}catch(e){}try{W.HapticFeedback.notificationOccurred('success');W.showAlert(ht[1],()=>{try{window._go('home_ok')}catch(e){}})}catch(e){}})}catch(e){}
     try{W.checkHomeScreenStatus(st=>{ if(st==='added'){ try{localStorage.setItem('rd_home','1')}catch(e){} if(q.get('home')==='1')try{W.showAlert(ht[2],()=>{try{window._go('home_ok')}catch(e){}})}catch(e){} return; } if(st!=='missed'&&q.get('home')!=='1') return;   // show the button only when Telegram says the icon is missing
       b.style.display=''; if(q.get('home')==='1') setTimeout(()=>{try{W.addToHomeScreen()}catch(e){}},400); });}catch(e){} } }
 try{Telegram.WebApp.ready();Telegram.WebApp.expand();Telegram.WebApp.setHeaderColor('#f8f4ea');Telegram.WebApp.setBackgroundColor('#f8f4ea')}catch(e){}
 if(!GROUP) tab=-1;   // personal chart: never the circle table view
+// shared chart: open on the day the sender chose; outside Telegram offer the bot
+if(SH){ const t=pd(q.get('sd')); if(t!=null&&!WM){ sel=center=Math.round((t-today)/DAY); }
+  if(!(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData)){ const b=document.createElement('button'), ru=(q.get('l')||'ru')==='ru';
+    b.textContent=ru?'🧭 Узнать свой ранг души в Telegram':'🧭 Find your soul rank in Telegram'; b.onclick=()=>{location.href='https://t.me/'+(q.get('bn')||'SoulMystBot')+'?start=from_share'}; el('bb').append(b); } }
+// «📤 Поделиться графиком»: the person and the day now on screen go to the bot (sh_<index>_<birth>_<day>), the bot makes the link and the ways to send it
+if(!GROUP&&!SH&&window._go){ const wrap=document.createElement('div'); wrap.style.cssText='text-align:center;margin:2px 0 6px';
+  wrap.innerHTML=`<button id="shb" style="font-size:15px;padding:6px 14px;border:1px solid #a8863a;border-radius:16px;background:#fffaf0;color:#1f2a4a">${{ru:'📤 Поделиться графиком',en:'📤 Share the chart',es:'📤 Compartir el gráfico',pt:'📤 Compartilhar o gráfico'}[LG]||'📤 Share the chart'}</button>`;
+  el('ppl').after(wrap);
+  el('shb').onclick=()=>{ const d8=t=>new Date(t).toISOString().slice(0,10).replace(/-/g,''), pi=(typeof PI_NOW==='number'?PI_NOW:0);
+    window._go('sh_'+pi+'_'+String(SOLO.b).replace(/-/g,'')+'_'+(sel!==0?d8(today+sel*DAY):'0')); };
+}
 tabs(); if(WM) goWave(WI); else draw(); window.scrollTo(0,0); window.addEventListener('load',()=>window.scrollTo(0,0));
 </script></body></html>
