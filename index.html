@@ -406,7 +406,7 @@ function groupBioHtml(dd){ const keep=t0; let h=pvHtml()+(typeof PD!=='undefined
   return h; }
 function dayCards(){ const ok=DL&&!WM; el('lun').style.display=ok&&AS?'':'none'; el('bio').style.display=ok?'':'none'; if(!ok) return;
   try{el('lun').innerHTML=lunarHtml(sel);}catch(e){el('lun').style.display='none';} el('bio').innerHTML=GROUP?groupBioHtml(sel):svHtml()+bioHtml(sel); if(GROUP) armGW(); }
-{ const bn=q.get('bn')||'SoulMystBot', go=p=>{try{const W=Telegram.WebApp;if(W.initData&&!W.initDataUnsafe.query_id){W.sendData(p);return}const vl=()=>{W.openTelegramLink(`https://t.me/${bn}?start=${p}`);setTimeout(()=>W.close(),400)};if((p==='menu'||p==='addperson')&&W.initData){fetch('https://rank.51-20-86-87.sslip.io/ta',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:W.initData,pl:p})}).then(r=>{if(!r.ok)throw 0;W.close()}).catch(vl);return}if(p==='menu'||p==='home_ok'){vl()}else W.openTelegramLink(`https://t.me/${bn}?start=${p}`)}catch(e){location.href=`https://t.me/${bn}?start=${p}`}};
+{ const bn=q.get('bn')||'SoulMystBot', go=p=>{try{const W=Telegram.WebApp;if(W.initData&&!W.initDataUnsafe.query_id){W.sendData(p);return}const vl=()=>{W.openTelegramLink(`https://t.me/${bn}?start=${p}`);setTimeout(()=>W.close(),400)};if((p==='menu'||p==='addperson')&&W.initData){fetch('https://rank.51-20-86-87.sslip.io/ta',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:W.initData,pl:p})}).then(r=>{if(!r.ok)throw 0;W.close()}).catch(vl);return}vl()}catch(e){location.href=`https://t.me/${bn}?start=${p}`}};
   el('bb').innerHTML=`<button id="bm">${LX.menu}</button>`+(GROUP||SH?'':`<button id="bd">${LX.bd}</button>`);
   el('bm').onclick=()=>go('menu'); if(SH&&!(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData)) el('bm').style.display='none';   // shared chart in a plain browser: no bot menu
   if(!GROUP&&!SH) el('bd').onclick=()=>go('addperson'); window._go=go;
@@ -612,6 +612,8 @@ if(!GROUP) tab=-1;   // personal chart: never the circle table view
 if(SH){ const t=pd(q.get('sd')); if(t!=null&&!WM){ sel=center=Math.round((t-today)/DAY); }
   if(!(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData)){ const b=document.createElement('button'), ru=(q.get('l')||'ru')==='ru';
     b.textContent=ru?'🧭 Узнать свой ранг души в Telegram':'🧭 Find your soul rank in Telegram'; b.onclick=()=>{location.href='https://t.me/'+(q.get('bn')||'SoulMystBot')+'?start=from_share'}; el('bb').append(b); } }
+// own chart reopened from the bot («◂ Назад к графику» after sharing): same day as before
+else { const t=pd(q.get('sd')); if(t!=null&&!WM){ sel=center=Math.round((t-today)/DAY); PIN=sel!==0; } }
 // «📤 Поделиться графиком»: the person and the day now on screen go to the bot (sh_<index>_<birth>_<day>), the bot makes the link and the ways to send it
 if(!SH&&!EMB&&window._go&&(!GROUP||/^[0-9a-z]{1,12}$/.test(q.get('ci')||''))){ const wrap=document.createElement('div'); wrap.style.cssText='text-align:center;margin:2px 0 6px';
   wrap.innerHTML=`<button id="shb" style="font-size:15px;padding:6px 14px;border:1px solid #a8863a;border-radius:16px;background:#fffaf0;color:#1f2a4a">${{ru:'📤 Поделиться графиком',en:'📤 Share the chart',es:'📤 Compartir el gráfico',pt:'📤 Compartilhar o gráfico'}[LG]||'📤 Share the chart'}</button>`;
