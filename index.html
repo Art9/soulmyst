@@ -534,7 +534,9 @@ if(!GROUP&&q.get('b')){
     el('plist').querySelectorAll('.pr').forEach(d=>d.onclick=ev=>{ const f=ev.target.closest('[data-f]');
       if(f){ const k=key(PL[+f.dataset.f]); FAV=FAV.includes(k)?FAV.filter(x=>x!==k):[k,...FAV]; lsw('fav',FAV); try{Telegram.WebApp.HapticFeedback.selectionChanged()}catch(e){} renderList(); chips(); return; }
       closeSheet(); pickPerson(+d.dataset.i); }); }
-  function pickPerson(i){ PI=i; const p=PL[i]; SOLO={n:p.n,b:p.b,r:p.r,x:p.x||''}; t0=(today-pd(p.b))/DAY; MYW=cwOf(p.r); TH=null; ARR=null; WINS=null;
+  function pickPerson(i){ { const bx=el('goto'),gi=el('gin'),ge=el('gerr');   // an unfinished/invalid date in the input never travels to another person
+      if(bx) bx.style.display='none'; if(gi){ gi.value=''; try{gi.blur()}catch(e){} } if(ge){ ge.textContent=''; ge.style.color=''; } }
+    PI=i; const p=PL[i]; SOLO={n:p.n,b:p.b,r:p.r,x:p.x||''}; t0=(today-pd(p.b))/DAY; MYW=cwOf(p.r); TH=null; ARR=null; WINS=null;
     if(i>0){ const k=key(p); REC=[k,...REC.filter(x=>x!==k)].slice(0,10); lsw('rec',REC); }
     el('who').textContent=(p.who?'👤 '+p.who+' · ':'🎂 ')+p.b.split('-').reverse().join('.'); chips();
     try{Telegram.WebApp.HapticFeedback.selectionChanged()}catch(e){}
