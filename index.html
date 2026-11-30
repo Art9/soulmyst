@@ -392,9 +392,9 @@ el('pv').onclick=()=>{center-=7;sel-=7;draw()};el('nx').onclick=()=>{center+=7;s
 // ---- jump to any date: from the birth date (circle: the youngest member's) but not before 15.10.1582, up to 31.12.2100 ----
 { const GT={ru:['Показать','Не понял дату. Например: 3.3 или 3.3.2027','Такой даты нет','Это раньше даты рождения ','Дата не может быть позже 31.12.2100','📌 выбранная дата'],en:['Show','Could not read the date. E.g. 3.3 or 3.3.2027','No such date','This is before the date of birth ','The date cannot be later than 31.12.2100','📌 chosen date'],es:['Mostrar','Escribe una fecha: DD.MM.AAAA','Esa fecha no existe','Es anterior a la fecha de nacimiento ','La fecha no puede ser posterior al 31.12.2100','📌 fecha elegida'],pt:['Mostrar','Digite uma data: DD.MM.AAAA','Essa data não existe','É anterior à data de nascimento ','A data não pode ser posterior a 31.12.2100','📌 data escolhida']}[q.get('l')]||0;
   const G=GT||['Показать','Не понял дату. Например: 3.3 или 3.3.2027','Такой даты нет','Это раньше даты рождения ','Дата не может быть позже 31.12.2100','📌 выбранная дата'];
-  const yg=GROUP?members.reduce((a,m)=>m.t0<a.t0?m:a):null, bt=GROUP?today-yg.t0*DAY:pd(q.get('b')), LO=Math.max(bt??-Infinity,Date.UTC(1582,9,15)), HI=Date.UTC(2100,11,31), iso=t=>new Date(t).toISOString().slice(0,10), dmy=t=>iso(t).split('-').reverse().join('.');
+  const yg=GROUP?members.reduce((a,m)=>m.t0<a.t0?m:a):null, BT=()=>GROUP?today-yg.t0*DAY:pd((SOLO&&SOLO.b)||q.get('b')), LOf=()=>Math.max(BT()??-Infinity,Date.UTC(1582,9,15))   /* birth of the person shown NOW */, HI=Date.UTC(2100,11,31), iso=t=>new Date(t).toISOString().slice(0,10), dmy=t=>iso(t).split('-').reverse().join('.');
   const dE=el('date'), box=el('goto'), inp=el('gin'), err=el('gerr'), cal=el('gdt');
-  dE.classList.add('go'); el('gok').textContent=G[0]; inp.placeholder=({ru:'напр. 3.3 или 3.3.2027',en:'e.g. 3.3 or 3.3.2027',es:'p. ej. 3.3 o 3.3.2027',pt:'ex. 3.3 ou 3.3.2027'})[q.get('l')]||'напр. 3.3 или 3.3.2027'; cal.min=iso(LO); cal.max=iso(HI);
+  dE.classList.add('go'); el('gok').textContent=G[0]; inp.placeholder=({ru:'напр. 3.3 или 3.3.2027',en:'e.g. 3.3 or 3.3.2027',es:'p. ej. 3.3 o 3.3.2027',pt:'ex. 3.3 ou 3.3.2027'})[q.get('l')]||'напр. 3.3 или 3.3.2027'; cal.min=iso(LOf()); cal.max=iso(HI);
   const cur=()=>today+sel*DAY;
   dE.onclick=()=>{const open=box.style.display!=='block';box.style.display=open?'block':'none';err.textContent='';if(open){inp.value=dmy(cur());inp.focus();inp.select()}};
   // free input: 3.3 / 3,3 / 3-3 / 3 3 / 3и3 / 0303 / 3.3.27 / 03032027 — any non-digit is a separator, no year = this year
@@ -409,10 +409,10 @@ el('pv').onclick=()=>{center-=7;sel-=7;draw()};el('nx').onclick=()=>{center+=7;s
   inp.addEventListener('input',prev);
   const go=t=>{const off=Math.round((t-today)/DAY);center=off;sel=off;PIN=off!==0;box.style.display='none';err.textContent='';try{inp.blur()}catch(e){}draw();window.scrollTo(0,0)};
   const submit=()=>{const r=parse(inp.value);err.style.color='';if(!r){err.textContent=G[1];return} if(r.bad){err.textContent=G[2];return} const t=r.t;
-    if(t<LO){err.textContent=bt!=null&&bt>=Date.UTC(1582,9,15)?G[3]+'('+dmy(bt)+(GROUP?', '+yg.n:'')+')':G[3];return} if(t>HI){err.textContent=G[4];return} go(t)};
+    if(t<LOf()){err.textContent=BT()!=null&&BT()>=Date.UTC(1582,9,15)?G[3]+'('+dmy(BT())+(GROUP?', '+yg.n:'')+')':G[3];return} if(t>HI){err.textContent=G[4];return} go(t)};
   el('gok').onclick=submit; inp.addEventListener('keydown',e=>{if(e.key==='Enter')submit()});
-  el('gcal').onclick=()=>{cal.value=iso(Math.min(Math.max(cur(),LO),HI));try{cal.showPicker()}catch(e){cal.style.pointerEvents='auto';cal.focus();cal.click()}};
-  cal.addEventListener('change',()=>{if(!cal.value)return;const t=pd(cal.value);if(t==null)return;if(t<LO||t>HI){inp.value=dmy(t);submit();return}inp.value=dmy(t);go(t)});
+  el('gcal').onclick=()=>{cal.min=iso(LOf());cal.value=iso(Math.min(Math.max(cur(),LOf()),HI));try{cal.showPicker()}catch(e){cal.style.pointerEvents='auto';cal.focus();cal.click()}};
+  cal.addEventListener('change',()=>{if(!cal.value)return;const t=pd(cal.value);if(t==null)return;if(t<LOf()||t>HI){inp.value=dmy(t);submit();return}inp.value=dmy(t);go(t)});
 }
 
 
