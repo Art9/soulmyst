@@ -51,7 +51,7 @@ svg{width:100%;height:auto;display:block;touch-action:pan-y}
 .card{background:#fffaf0;border:1px solid #e0d3b0;border-radius:10px;padding:10px 12px;margin:10px 0;font-size:15px;line-height:1.45}.card h3{margin:0 0 6px;font-size:17px;font-family:Georgia,"DejaVu Serif",serif}.rt{font-size:14px;color:#4a4030;margin-top:4px;line-height:1.4}
 .note{text-align:center;color:#7a7468;font-size:13px;margin-top:8px}
 </style></head><body><div id="wrap">
-<div id="old"></div><h1 id="h"></h1><div id="who"></div><div id="ppl"></div><div id="tzb" class="card" style="display:none;text-align:center"></div><div id="date"></div><div id="goto"><input type="text" id="gin" inputmode="numeric" maxlength="10" autocomplete="off"><button id="gok"></button><button id="gcal" class="l">📅</button><input type="date" id="gdt" style="position:absolute;opacity:0;width:1px;height:1px;pointer-events:none"><div id="gerr"></div></div><div id="tabs"></div><div id="hint"></div>
+<div id="old"></div><h1 id="h"></h1><div id="who"></div><div id="ppl"></div><div id="tzb" class="card" style="display:none;text-align:center"></div><div id="date"></div><div id="goto"><input type="text" id="gin" inputmode="decimal" maxlength="14" autocomplete="off"><button id="gok"></button><button id="gcal" class="l">📅</button><input type="date" id="gdt" style="position:absolute;opacity:0;width:1px;height:1px;pointer-events:none"><div id="gerr"></div></div><div id="tabs"></div><div id="hint"></div>
 <div id="yr" style="display:none;margin:2px 0 8px"></div><svg id="c" viewBox="0 0 1080 1215"></svg><div class="note" id="bars" style="margin-top:0"></div>
 <div class="nav"><button id="pv">◀ 7</button><button id="td"></button><button id="nx">7 ▶</button></div><div class="card" id="wv" style="display:none"></div>
 <div class="card" id="lun"></div><div class="card" id="bio"></div><div id="leg"></div><div class="note" id="note" style="margin:4px 0 6px"></div><div class="sum" id="sum"></div><div class="nav" id="bb"></div>
@@ -390,17 +390,24 @@ function hDrag(node,act){ let g=null;
 hDrag(svg,pick);
 el('pv').onclick=()=>{center-=7;sel-=7;draw()};el('nx').onclick=()=>{center+=7;sel+=7;draw()};el('td').onclick=()=>{center=0;sel=0;PIN=false;draw()};
 // ---- jump to any date: from the birth date (circle: the youngest member's) but not before 15.10.1582, up to 31.12.2100 ----
-{ const GT={ru:['Показать','Введите дату: ДД.ММ.ГГГГ','Такой даты нет','Это раньше даты рождения ','Дата не может быть позже 31.12.2100','📌 выбранная дата'],en:['Show','Enter a date: DD.MM.YYYY','No such date','This is before the date of birth ','The date cannot be later than 31.12.2100','📌 chosen date'],es:['Mostrar','Escribe una fecha: DD.MM.AAAA','Esa fecha no existe','Es anterior a la fecha de nacimiento ','La fecha no puede ser posterior al 31.12.2100','📌 fecha elegida'],pt:['Mostrar','Digite uma data: DD.MM.AAAA','Essa data não existe','É anterior à data de nascimento ','A data não pode ser posterior a 31.12.2100','📌 data escolhida']}[q.get('l')]||0;
-  const G=GT||['Показать','Введите дату: ДД.ММ.ГГГГ','Такой даты нет','Это раньше даты рождения ','Дата не может быть позже 31.12.2100','📌 выбранная дата'];
+{ const GT={ru:['Показать','Не понял дату. Например: 3.3 или 3.3.2027','Такой даты нет','Это раньше даты рождения ','Дата не может быть позже 31.12.2100','📌 выбранная дата'],en:['Show','Could not read the date. E.g. 3.3 or 3.3.2027','No such date','This is before the date of birth ','The date cannot be later than 31.12.2100','📌 chosen date'],es:['Mostrar','Escribe una fecha: DD.MM.AAAA','Esa fecha no existe','Es anterior a la fecha de nacimiento ','La fecha no puede ser posterior al 31.12.2100','📌 fecha elegida'],pt:['Mostrar','Digite uma data: DD.MM.AAAA','Essa data não existe','É anterior à data de nascimento ','A data não pode ser posterior a 31.12.2100','📌 data escolhida']}[q.get('l')]||0;
+  const G=GT||['Показать','Не понял дату. Например: 3.3 или 3.3.2027','Такой даты нет','Это раньше даты рождения ','Дата не может быть позже 31.12.2100','📌 выбранная дата'];
   const yg=GROUP?members.reduce((a,m)=>m.t0<a.t0?m:a):null, bt=GROUP?today-yg.t0*DAY:pd(q.get('b')), LO=Math.max(bt??-Infinity,Date.UTC(1582,9,15)), HI=Date.UTC(2100,11,31), iso=t=>new Date(t).toISOString().slice(0,10), dmy=t=>iso(t).split('-').reverse().join('.');
   const dE=el('date'), box=el('goto'), inp=el('gin'), err=el('gerr'), cal=el('gdt');
-  dE.classList.add('go'); el('gok').textContent=G[0]; inp.placeholder=G[1].split(': ')[1]||'ДД.ММ.ГГГГ'; cal.min=iso(LO); cal.max=iso(HI);
+  dE.classList.add('go'); el('gok').textContent=G[0]; inp.placeholder=({ru:'напр. 3.3 или 3.3.2027',en:'e.g. 3.3 or 3.3.2027',es:'p. ej. 3.3 o 3.3.2027',pt:'ex. 3.3 ou 3.3.2027'})[q.get('l')]||'напр. 3.3 или 3.3.2027'; cal.min=iso(LO); cal.max=iso(HI);
   const cur=()=>today+sel*DAY;
   dE.onclick=()=>{const open=box.style.display!=='block';box.style.display=open?'block':'none';err.textContent='';if(open){inp.value=dmy(cur());inp.focus();inp.select()}};
-  inp.addEventListener('input',()=>{const d=inp.value.replace(/\D/g,'').slice(0,8);inp.value=d.length>4?d.slice(0,2)+'.'+d.slice(2,4)+'.'+d.slice(4):d.length>2?d.slice(0,2)+'.'+d.slice(2):d;err.textContent=''});
+  // free input: 3.3 / 3,3 / 3-3 / 3 3 / 3и3 / 0303 / 3.3.27 / 03032027 — any non-digit is a separator, no year = this year
+  const parse=v=>{ let p=String(v).trim().split(/\D+/).filter(Boolean),d,m,y;
+    if(p.length===1){const x=p[0]; if(x.length===4)p=[x.slice(0,2),x.slice(2)]; else if(x.length===6||x.length===8)p=[x.slice(0,2),x.slice(2,4),x.slice(4)]; else return null;}
+    if(p.length<2||p.length>3) return null; d=+p[0]; m=+p[1]; const ty=new Date(today).getUTCFullYear();
+    if(p.length===2) y=ty; else { y=+p[2]; if(p[2].length<=2) y=2000+y>ty+50?1900+y:2000+y; else if(p[2].length!==4) return null; }
+    const t=Date.UTC(y,m-1,d),dt=new Date(t); if(m<1||m>12||dt.getUTCDate()!==d||dt.getUTCMonth()!==m-1) return {bad:1}; return {t}; };
+  const prev=()=>{ const r=parse(inp.value); err.style.color=''; err.textContent='';
+    if(r&&r.t!=null){const dt=new Date(r.t); err.style.color='#2e6b3f'; err.textContent='→ '+X.fd(dt.getUTCDate(),X.mon[dt.getUTCMonth()],dt.getUTCFullYear())+' · '+X.wd[dt.getUTCDay()];} };
+  inp.addEventListener('input',prev);
   const go=t=>{const off=Math.round((t-today)/DAY);center=off;sel=off;PIN=off!==0;box.style.display='none';err.textContent='';try{inp.blur()}catch(e){}draw();window.scrollTo(0,0)};
-  const submit=()=>{const m=/^(\d{2})\.(\d{2})\.(\d{4})$/.exec(inp.value);if(!m){err.textContent=G[1];return}
-    const t=Date.UTC(+m[3],m[2]-1,+m[1]),d=new Date(t);if(d.getUTCDate()!==+m[1]||d.getUTCMonth()!==m[2]-1){err.textContent=G[2];return}
+  const submit=()=>{const r=parse(inp.value);err.style.color='';if(!r){err.textContent=G[1];return} if(r.bad){err.textContent=G[2];return} const t=r.t;
     if(t<LO){err.textContent=bt!=null&&bt>=Date.UTC(1582,9,15)?G[3]+'('+dmy(bt)+(GROUP?', '+yg.n:'')+')':G[3];return} if(t>HI){err.textContent=G[4];return} go(t)};
   el('gok').onclick=submit; inp.addEventListener('keydown',e=>{if(e.key==='Enter')submit()});
   el('gcal').onclick=()=>{cal.value=iso(Math.min(Math.max(cur(),LO),HI));try{cal.showPicker()}catch(e){cal.style.pointerEvents='auto';cal.focus();cal.click()}};
