@@ -93,6 +93,17 @@ pt:{h:'Atividade diária dos chakras',hg:'Biorritmos do círculo',hint:'Deslize 
     fetch('https://rank.51-20-86-87.sslip.io/sh?c='+m[1]).then(r=>r.ok?r.json():Promise.reject()).then(j=>{ history.replaceState(null,'',location.pathname+location.search+'#'+j.h); location.reload(); })
       .catch(()=>{ document.body.innerHTML='<p style="text-align:center;margin:35vh 20px 0;font:19px sans-serif;color:#1f2a4a">'+(ru?'⌛ Эта ссылка устарела или отправитель её отключил.':'⌛ This link has expired or the sender turned it off.')+'</p>'; });
     throw 'shared-link-loading'; } }
+// the tabbed app (?app=1, opened from the bot): the person's data comes fresh from the bot's server by Telegram initData, not from the link
+const APP=/[?&]app=1(&|$)/.test(location.search);
+if(APP){ const h0=location.hash.slice(1), W=window.Telegram&&Telegram.WebApp, l0=(W&&W.initDataUnsafe&&W.initDataUnsafe.user&&W.initDataUnsafe.user.language_code)||'ru', ru=/^(ru|uk|be|kk)/.test(l0);
+  if(!/(^|&)[bm]=/.test(h0)&&W&&W.initData){ const msg=(t,b)=>{ document.body.innerHTML='<p style="text-align:center;margin:33vh 22px 14px;font:19px/1.4 sans-serif;color:#1f2a4a">'+t+'</p>'+(b?'<p style="text-align:center"><button id="ab" style="font-size:17px;padding:10px 18px;border:0;border-radius:10px;background:#1f2a4a;color:#fff">'+b+'</button></p>':''); };
+    msg('⏳'); fetch('https://rank.51-20-86-87.sslip.io/app',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:W.initData})})
+      .then(r=>r.ok?r.json():Promise.reject()).then(j=>{ if(j.h){ history.replaceState(null,'',location.pathname+location.search+'#'+j.h); location.reload(); return; }
+        const r2=(j.l||'ru')==='ru'; msg(r2?'📈 Чтобы открыть ваш график, сначала укажите дату рождения в боте.':'📈 To open your chart, first enter your birth date in the bot.',r2?'◂ В бот':'◂ To the bot');
+        document.getElementById('ab').onclick=()=>{ try{W.openTelegramLink('https://t.me/SoulMystBot?start=menu');setTimeout(()=>W.close(),400)}catch(e){} }; })
+      .catch(()=>{ const v=localStorage.getItem('rd_hash'); if(v){ history.replaceState(null,'',location.pathname+location.search+'#'+v); location.reload(); return; }
+        msg(ru?'⚠️ Не удалось загрузить данные. Закройте окно и откройте его снова.':'⚠️ Could not load your data. Close the window and open it again.'); });
+    throw 'app-loading'; } }
 // opened from the home-screen icon (no #hash): restore the last personal chart saved on this phone / in Telegram CloudStorage
 (()=>{ try{ const h=location.hash.slice(1);
   if(/(^|&)b=/.test(h)&&!/(^|&)m=/.test(h)&&!/(^|&)sh=1/.test(h)){ const k=h.replace(/&home=1/,''); localStorage.setItem('rd_hash',k); try{Telegram.WebApp.CloudStorage.setItem('h',k.slice(0,4000))}catch(e){} }
@@ -609,9 +620,22 @@ if(!SH&&!EMB&&window._go&&(!GROUP||/^[0-9a-z]{1,12}$/.test(q.get('ci')||''))){ c
     window._go('sh_'+pi+'_'+String(SOLO.b).replace(/-/g,'')+'_'+(sel!==0?d8(today+sel*DAY):'0')); };
 }
 tabs(); if(WM) goWave(WI); else draw(); window.scrollTo(0,0); window.addEventListener('load',()=>window.scrollTo(0,0));
+// the tabbed app: bottom tab bar (stage 1 — only «Мой день» works, the other tabs show what is coming)
+if(APP){ const TD={ru:[['📈','Мой день'],['💞','Пары'],['🌊','Волны'],['👤','Я'],'Скоро здесь',['Ваши пары и круги из бота — с их графиками.','Волны на год для выбранной пары.','Ваш ранг, ссылки, настройки, справка и язык.'],'Пока это можно открыть в боте:','◂ Открыть бот'],
+   en:[['📈','My day'],['💞','Pairs'],['🌊','Waves'],['👤','Me'],'Coming soon',['Your pairs and circles from the bot, with their charts.','Year waves for the chosen pair.','Your rank, links, settings, help and language.'],'For now you can open this in the bot:','◂ Open the bot'],
+   es:[['📈','Mi día'],['💞','Parejas'],['🌊','Ondas'],['👤','Yo'],'Muy pronto',['Tus parejas y círculos del bot, con sus gráficos.','Ondas del año para la pareja elegida.','Tu rango, enlaces, ajustes, ayuda e idioma.'],'Por ahora puedes abrirlo en el bot:','◂ Abrir el bot'],
+   pt:[['📈','Meu dia'],['💞','Pares'],['🌊','Ondas'],['👤','Eu'],'Em breve',['Seus pares e círculos do bot, com seus gráficos.','Ondas do ano para o par escolhido.','Seu rank, links, ajustes, ajuda e idioma.'],'Por enquanto você pode abrir isso no bot:','◂ Abrir o bot']}, TB=TD[q.get('l')]||TD.ru, st=document.createElement('style');
+  st.textContent='body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}#swb{bottom:calc(80px + env(safe-area-inset-bottom))!important}#apptabs{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;background:#1f2a4a;padding:4px 2px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -2px 10px #0003}#apptabs button{flex:1;background:none;border:0;color:#b9c0d6;font-size:12.5px;line-height:1.2;padding:4px 0 3px;border-radius:10px}#apptabs button b{display:block;font-size:22px;font-weight:normal;filter:grayscale(.6);opacity:.8}#apptabs button.on{color:#fff;background:#ffffff1a}#apptabs button.on b{filter:none;opacity:1}#appsoon{position:fixed;inset:0;bottom:calc(60px + env(safe-area-inset-bottom));z-index:55;background:#f8f4ea;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;color:#1f2a4a;font:17px/1.45 sans-serif}#appsoon .i{font-size:54px}#appsoon h3{margin:8px 0 6px;font-size:22px}#appsoon p{margin:4px 0;max-width:22em}#appsoon button{margin-top:14px;font-size:17px;padding:10px 18px;border:0;border-radius:10px;background:#1f2a4a;color:#fff}';
+  document.head.appendChild(st);
+  const nav=document.createElement('nav'); nav.id='apptabs'; const soon=document.createElement('div'); soon.id='appsoon'; document.body.append(soon,nav);
+  const T4=TB;
+  const show=i=>{ [...nav.children].forEach((b,k)=>b.classList.toggle('on',k===i)); if(!i){ soon.style.display='none'; return; }
+    soon.innerHTML=`<div class="i">${T4[i][0]}</div><h3>${T4[i][1]}</h3><p><b>${TB[4]}</b></p><p>${TB[5][i-1]}</p><p style="color:#7a7468;font-size:15px;margin-top:10px">${TB[6]}</p><button>${TB[7]}</button>`;
+    soon.querySelector('button').onclick=()=>{ try{window._go('menu')}catch(e){} }; soon.style.display='flex'; try{Telegram.WebApp.HapticFeedback.selectionChanged()}catch(e){} };
+  [0,1,2,3].forEach(i=>{ const b=document.createElement('button'); b.innerHTML=`<b>${T4[i][0]}</b>${T4[i][1]}`; b.onclick=()=>show(i); nav.append(b); }); show(0); }
 // back after a long pause (window minimized ≥30 min) or on a new day: start fresh on today — stale «today», open lists and the picked day are dropped
 (()=>{ let hid=0; const d0=new Date().toDateString(), off=()=>{ if(!hid) hid=Date.now(); },
-  on=()=>{ const away=hid?Date.now()-hid:0; hid=0; if(away>=30*60e3||new Date().toDateString()!==d0){ try{window.scrollTo(0,0)}catch(e){} location.reload(); } };
+  on=()=>{ const away=hid?Date.now()-hid:0; hid=0; if(away>=30*60e3||new Date().toDateString()!==d0){ try{window.scrollTo(0,0)}catch(e){} if(APP) try{history.replaceState(null,'',location.pathname+location.search)}catch(e){} location.reload(); } };
   document.addEventListener('visibilitychange',()=>{ document.hidden?off():on(); });
   try{ Telegram.WebApp.onEvent('deactivated',off); Telegram.WebApp.onEvent('activated',on); }catch(e){} })();
 </script></body></html>
