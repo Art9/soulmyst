@@ -177,7 +177,7 @@ if(SH){ const f=(q.get('sf')||'').trim(), x=q.get('sfs'), ru=(q.get('l')||'ru')=
   if(sn||cap) document.title=(sn?sn+' — ':'')+(cap||'')+(sn&&!cap?(ru?'биоритмы':'biorhythms'):'');
   el('who').textContent=(sn?'👤 '+sn:'📈 '+(GROUP?(ru?'График':'Chart'):(ru?'Ваш график':'Your chart')))+(f?' · '+(ru?(x==='f'?'прислала':x==='m'?'прислал':'прислал(а)'):'sent by')+' '+f:''); }
 // stale-window check: the newest window (largest v) records itself in Telegram CloudStorage; older windows show a banner
-if(!GROUP){const OLD={ru:['⚠️ Дата изменена — это старый график','Открыть актуальный'],en:['⚠️ The date was changed — this chart is outdated','Open the current one'],es:['⚠️ La fecha cambió: este gráfico es antiguo','Abrir el actual'],pt:['⚠️ A data foi alterada — este gráfico é antigo','Abrir o atual']}[q.get('l')]||0;
+if(!GROUP&&!SH){const OLD={ru:['⚠️ Дата изменена — это старый график','Открыть актуальный'],en:['⚠️ The date was changed — this chart is outdated','Open the current one'],es:['⚠️ La fecha cambió: este gráfico es antiguo','Abrir el actual'],pt:['⚠️ A data foi alterada — este gráfico é antigo','Abrir o atual']}[q.get('l')]||0;
   const myV=+q.get('v')||0, CS=(()=>{try{const c=Telegram.WebApp.CloudStorage;return Telegram.WebApp.initData&&c?c:null}catch(e){return null}})();
   const check=()=>{if(!CS)return;try{CS.getItem('soulcur',(e,v)=>{if(e)return;let c=null;try{c=JSON.parse(v||'null')}catch(_){}
     if(!c||myV>(+c.v||0)){if(myV)CS.setItem('soulcur',JSON.stringify({v:myV,h:location.hash.slice(1)}),()=>{});return}
