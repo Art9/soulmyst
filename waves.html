@@ -182,4 +182,9 @@ el('bm').onclick=()=>go('menu');
 el('gc').onclick=()=>{ location.href='index.html?v='+(q.get('iv')||'1')+'#'+location.hash.slice(1); };
 months(); setF(); goP(Math.max(0,VIS.findIndex(o=>o.e>=TOD))); if(hasPV) requestAnimationFrame(tick);
 })();
+// back after a long pause (window minimized ≥30 min) or on a new day: start fresh on today — stale «today», open lists and the picked day are dropped
+(()=>{ let hid=0; const d0=new Date().toDateString(), off=()=>{ if(!hid) hid=Date.now(); },
+  on=()=>{ const away=hid?Date.now()-hid:0; hid=0; if(away>=30*60e3||new Date().toDateString()!==d0){ try{window.scrollTo(0,0)}catch(e){} location.reload(); } };
+  document.addEventListener('visibilitychange',()=>{ document.hidden?off():on(); });
+  try{ Telegram.WebApp.onEvent('deactivated',off); Telegram.WebApp.onEvent('activated',on); }catch(e){} })();
 </script></body></html>
