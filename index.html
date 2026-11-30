@@ -12,7 +12,7 @@ h1{font-family:Georgia,"DejaVu Serif",serif;font-size:20px;text-align:center;mar
 #who{text-align:center;font-size:16px;font-weight:bold;color:#1f2a4a;margin:0 0 4px}
 #old{display:none;position:sticky;top:0;z-index:9;background:#fff1d6;border:1px solid #c9822b;border-radius:10px;padding:10px 12px;margin:0 0 8px;font-size:15px;text-align:center;line-height:1.4}#old button{margin-top:6px;font-size:15px;padding:7px 14px;border:0;border-radius:8px;background:#1f2a4a;color:#fff}
 #date.go{cursor:pointer}#date.go:before{content:"✎ ";font-size:20px;font-weight:bold;color:#8a6a1c}
-#goto{display:none;text-align:center;margin:2px 0 8px}#goto input[type=text]{font-size:18px;width:9.5em;padding:6px 8px;border:1px solid #a8863a;border-radius:8px;background:#fffaf0;color:#1f2a4a;text-align:center}#goto button{font-size:16px;padding:7px 10px;margin-left:4px;border:1px solid #a8863a;border-radius:8px;background:#1f2a4a;color:#fff}#goto button.l{background:#fffaf0;color:#1f2a4a}#gerr{color:#b3261e;font-size:14px;margin-top:4px;min-height:1px}
+#date.nt{display:table;margin:2px auto 6px;padding:4px 12px;border-radius:14px;background:#fde7b0;border:1.5px solid #e0a800;color:#5a3a00;font-weight:bold}#swb{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:50;background:#1f2a4a;color:#fff;border:0;border-radius:22px;padding:11px 18px;font-size:16px;box-shadow:0 3px 12px #0005;display:none}#goto{display:none;text-align:center;margin:2px 0 8px}#goto input[type=text]{font-size:18px;width:9.5em;padding:6px 8px;border:1px solid #a8863a;border-radius:8px;background:#fffaf0;color:#1f2a4a;text-align:center}#goto button{font-size:16px;padding:7px 10px;margin-left:4px;border:1px solid #a8863a;border-radius:8px;background:#1f2a4a;color:#fff}#goto button.l{background:#fffaf0;color:#1f2a4a}#gerr{color:#b3261e;font-size:14px;margin-top:4px;min-height:1px}
 #hint{text-align:center;font-size:13px;color:#7a7468;margin:2px 0 6px}
 #ppl{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;margin:0 0 4px;-webkit-overflow-scrolling:touch}#ppl button{flex:none;font-size:15px;padding:6px 12px;border:1px solid #a8863a;background:#fffaf0;color:#1f2a4a;border-radius:16px;white-space:nowrap}#ppl button.on{background:#1f2a4a;color:#fff}#ppl button.add{border-style:dashed;color:#7a6a40}
 #psheet{position:fixed;inset:0;z-index:50;background:#f8f4ea;display:none;flex-direction:column;padding:10px 10px 0}#psheet .ph{display:flex;gap:8px}#psheet #pq{flex:1;font-size:18px;padding:9px 10px;border:1px solid #a8863a;border-radius:10px;background:#fffaf0;color:#1f2a4a}#psheet #px{font-size:18px;padding:0 14px;border:1px solid #a8863a;border-radius:10px;background:#fffaf0;color:#1f2a4a}#psheet .ps{display:flex;gap:6px;margin:8px 0}#psheet .ps button{font-size:14px;padding:6px 10px;border:1px solid #a8863a;background:#fffaf0;color:#1f2a4a;border-radius:14px}#psheet .ps button.on{background:#1f2a4a;color:#fff}#psheet .pl{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}#psheet .pr{display:flex;align-items:center;gap:8px;padding:11px 6px;border-bottom:1px solid #e6dcc3;font-size:17px;color:#1f2a4a}#psheet .pr.on{background:#efe5cc;border-radius:8px}#psheet .pf{width:30px;text-align:center;font-size:21px;color:#a8863a;flex:none}#psheet .pn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#psheet .pn small{display:block;font-size:13px;color:#7a7468}#psheet .pt{flex:none;font-weight:bold;font-size:16px}#psheet .pg{text-align:center;font-size:13px;color:#7a7468;padding:10px 4px 14px}
@@ -223,6 +223,9 @@ function draw(){
     s+=tri(sel,pcD>=60?'#2e8b57':pcD>=40?'#e0a800':'#c62828','#fff'); }
   el('c').innerHTML=s;
   const dt=new Date(today+sel*DAY); el('date').textContent=(PIN?'📌 ':'')+X.fd(dt.getUTCDate(),X.mon[dt.getUTCMonth()],dt.getUTCFullYear())+' · '+X.wd[dt.getUTCDay()];
+  { const RL={ru:[n=>'через '+n+' дн.',n=>n+' дн. назад'],en:[n=>'in '+n+(n>1?' days':' day'),n=>n+(n>1?' days':' day')+' ago'],es:[n=>'en '+n+(n>1?' días':' día'),n=>'hace '+n+(n>1?' días':' día')],pt:[n=>'em '+n+(n>1?' dias':' dia'),n=>'há '+n+(n>1?' dias':' dia')]}[q.get('l')]||null;
+    const rl=RL||[n=>'через '+n+' дн.',n=>n+' дн. назад'], dE=el('date');   // not today → a coloured pill «📅 date · in N days», so nobody mistakes it for today
+    if(sel!==0){ dE.textContent='📅 '+dE.textContent.replace(/^📌 /,'')+' · '+(sel>0?rl[0](sel):rl[1](-sel)); dE.classList.add('nt'); } else dE.classList.remove('nt'); }
   const pcs=[];
   el('leg').innerHTML='<table style="width:100%;border-collapse:collapse">'+S.map((sr,ix)=>{const v=sr.f(sel),pc=Math.round((v+1)*50),up=sr.f(sel+1)>v,cr=sr.crit(sel);pcs.push(pc);
     const cm=typeof cr==='number'?(cr?'⚠️'+cr:''):(cr?'⚠️':'');
@@ -527,7 +530,16 @@ if(!GROUP&&q.get('b')){
     if(i>0){ const k=key(p); REC=[k,...REC.filter(x=>x!==k)].slice(0,10); lsw('rec',REC); }
     el('who').textContent=(p.who?'👤 '+p.who+' · ':'🎂 ')+p.b.split('-').reverse().join('.'); chips();
     try{Telegram.WebApp.HapticFeedback.selectionChanged()}catch(e){}
-    if(WM){ YW=windows(t0,-7,365).filter(o=>o.end>=-7&&o.start<=365); goWave(Math.max(0,YW.findIndex(o=>o.end>=0))); } else draw(); }
+    if(WM){ YW=windows(t0,-7,365).filter(o=>o.end>=-7&&o.start<=365); goWave(Math.max(0,YW.findIndex(o=>o.end>=0))); return; }
+    // another person always opens on TODAY; if a different day was chosen, offer a one-tap return to it for a few seconds
+    if(sel!==0){ const ps=sel,pc=center,pp=PIN,dt=new Date(today+ps*DAY); center=0; sel=0; PIN=false;
+      let b=el('swb'); if(!b){ b=document.createElement('button'); b.id='swb'; document.body.appendChild(b); }
+      const lb={ru:'↩ Смотреть на ',en:'↩ View on ',es:'↩ Ver el ',pt:'↩ Ver em '}[q.get('l')]||'↩ Смотреть на ';
+      b.textContent=lb+String(dt.getUTCDate()).padStart(2,'0')+'.'+String(dt.getUTCMonth()+1).padStart(2,'0')+'.'+dt.getUTCFullYear();
+      b.onclick=()=>{ center=pc; sel=ps; PIN=pp; b.style.display='none'; draw(); }; b.style.display='block';
+      clearTimeout(window._swt); window._swt=setTimeout(()=>{b.style.display='none'},5000); }
+    else { const b=el('swb'); if(b) b.style.display='none'; }
+    draw(); }
   chips(); if(PI) setTimeout(()=>pickPerson(PI),0);
 }
 
