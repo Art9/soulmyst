@@ -401,7 +401,8 @@ el('pv').onclick=()=>{center-=7;sel-=7;draw()};el('nx').onclick=()=>{center+=7;s
   const parse=v=>{ let p=String(v).trim().split(/\D+/).filter(Boolean),d,m,y;
     if(p.length===1){const x=p[0]; if(x.length===4)p=[x.slice(0,2),x.slice(2)]; else if(x.length===6||x.length===8)p=[x.slice(0,2),x.slice(2,4),x.slice(4)]; else return null;}
     if(p.length<2||p.length>3) return null; d=+p[0]; m=+p[1]; const ty=new Date(today).getUTCFullYear();
-    if(p.length===2) y=ty; else { y=+p[2]; if(p[2].length<=2) y=2000+y>ty+50?1900+y:2000+y; else if(p[2].length!==4) return null; }
+    if(p.length===2){ y=ty; if(Date.UTC(y,+p[1]-1,+p[0])<today) y++; while(y<ty+8&&new Date(Date.UTC(y,+p[1]-1,+p[0])).getUTCDate()!==+p[0]) y++; } else {   // no year → the nearest upcoming such date (29.02 → next leap year)
+     y=+p[2]; if(p[2].length<=2) y=2000+y>ty+50?1900+y:2000+y; else if(p[2].length!==4) return null; }
     const t=Date.UTC(y,m-1,d),dt=new Date(t); if(m<1||m>12||dt.getUTCDate()!==d||dt.getUTCMonth()!==m-1) return {bad:1}; return {t}; };
   const prev=()=>{ const r=parse(inp.value); err.style.color=''; err.textContent='';
     if(r&&r.t!=null){const dt=new Date(r.t); err.style.color='#2e6b3f'; err.textContent='→ '+X.fd(dt.getUTCDate(),X.mon[dt.getUTCMonth()],dt.getUTCFullYear())+' · '+X.wd[dt.getUTCDay()];} };
