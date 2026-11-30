@@ -83,13 +83,13 @@ pt:{h:'Atividade diária dos chakras',hg:'Biorritmos do círculo',hint:'Deslize 
  wd:['dom','seg','ter','qua','qui','sex','sáb'],mon:['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'],fd:(d,m,y)=>d+' de '+m+' de '+y}};
 // shared web link (?z=base64 of the chart hash + &se=expiry date): decode once, then the normal shared view
 { const z=/[?&]z=([A-Za-z0-9_-]+)/.exec(location.search);
-  if(z&&!/(^|&)b=/.test(location.hash.slice(1))){ let h=''; try{ h=decodeURIComponent(escape(atob(z[1].replace(/-/g,'+').replace(/_/g,'/')))); }catch(e){}
+  if(z&&!/(^|&)[bm]=/.test(location.hash.slice(1))){ let h=''; try{ h=decodeURIComponent(escape(atob(z[1].replace(/-/g,'+').replace(/_/g,'/')))); }catch(e){}
     const se=/(?:^|&)se=(\d{4}-\d{2}-\d{2})/.exec(h), ru=/^(ru|uk|be|kk)/.test(navigator.language||'ru');
-    if(!/(^|&)b=\d{4}-\d{2}-\d{2}/.test(h)||(se&&new Date().toISOString().slice(0,10)>se[1])){ document.body.innerHTML='<p style="text-align:center;margin:35vh 20px 0;font:19px sans-serif;color:#1f2a4a">'+(ru?'⌛ Эта ссылка устарела.':'⌛ This link has expired.')+'</p>'; throw 'shared-link-expired'; }
+    if(!/(^|&)(b=\d{4}-\d{2}-\d{2}|m=)/.test(h)||(se&&new Date().toISOString().slice(0,10)>se[1])){ document.body.innerHTML='<p style="text-align:center;margin:35vh 20px 0;font:19px sans-serif;color:#1f2a4a">'+(ru?'⌛ Эта ссылка устарела.':'⌛ This link has expired.')+'</p>'; throw 'shared-link-expired'; }
     history.replaceState(null,'',location.pathname+location.search+'#'+h); } }
 // shared web link (?s=CODE): ask the bot's server for the chart, then show it (name and birth date never travel in the link)
 { const h0=location.hash.slice(1), m=/(?:^|[?&#])s=([A-Za-z0-9]{6,12})(?:&|$)/.exec(location.search)||/(?:^|&)s=([A-Za-z0-9]{6,12})(?:&|$)/.exec(h0);
-  if(m&&!/(^|&)b=/.test(h0)){ const ru=/^(ru|uk|be|kk)/.test(navigator.language||'ru'); document.body.innerHTML='<p style="text-align:center;margin-top:40vh;font:18px sans-serif">⏳</p>';
+  if(m&&!/(^|&)[bm]=/.test(h0)){ const ru=/^(ru|uk|be|kk)/.test(navigator.language||'ru'); document.body.innerHTML='<p style="text-align:center;margin-top:40vh;font:18px sans-serif">⏳</p>';
     fetch('https://rank.51-20-86-87.sslip.io/sh?c='+m[1]).then(r=>r.ok?r.json():Promise.reject()).then(j=>{ history.replaceState(null,'',location.pathname+location.search+'#'+j.h); location.reload(); })
       .catch(()=>{ document.body.innerHTML='<p style="text-align:center;margin:35vh 20px 0;font:19px sans-serif;color:#1f2a4a">'+(ru?'⌛ Эта ссылка устарела или отправитель её отключил.':'⌛ This link has expired or the sender turned it off.')+'</p>'; });
     throw 'shared-link-loading'; } }
@@ -598,10 +598,11 @@ if(SH){ const t=pd(q.get('sd')); if(t!=null&&!WM){ sel=center=Math.round((t-toda
   if(!(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData)){ const b=document.createElement('button'), ru=(q.get('l')||'ru')==='ru';
     b.textContent=ru?'🧭 Узнать свой ранг души в Telegram':'🧭 Find your soul rank in Telegram'; b.onclick=()=>{location.href='https://t.me/'+(q.get('bn')||'SoulMystBot')+'?start=from_share'}; el('bb').append(b); } }
 // «📤 Поделиться графиком»: the person and the day now on screen go to the bot (sh_<index>_<birth>_<day>), the bot makes the link and the ways to send it
-if(!GROUP&&!SH&&window._go){ const wrap=document.createElement('div'); wrap.style.cssText='text-align:center;margin:2px 0 6px';
+if(!SH&&!EMB&&window._go&&(!GROUP||/^[0-9a-z]{1,12}$/.test(q.get('ci')||''))){ const wrap=document.createElement('div'); wrap.style.cssText='text-align:center;margin:2px 0 6px';
   wrap.innerHTML=`<button id="shb" style="font-size:15px;padding:6px 14px;border:1px solid #a8863a;border-radius:16px;background:#fffaf0;color:#1f2a4a">${{ru:'📤 Поделиться графиком',en:'📤 Share the chart',es:'📤 Compartir el gráfico',pt:'📤 Compartilhar o gráfico'}[LG]||'📤 Share the chart'}</button>`;
   el('ppl').after(wrap);
   el('shb').onclick=()=>{ const d8=t=>new Date(t).toISOString().slice(0,10).replace(/-/g,''), pi=(typeof PI_NOW==='number'?PI_NOW:0);
+    if(GROUP) return window._go('shc_'+q.get('ci')+'_'+(sel!==0?d8(today+sel*DAY):'0'));
     window._go('sh_'+pi+'_'+String(SOLO.b).replace(/-/g,'')+'_'+(sel!==0?d8(today+sel*DAY):'0')); };
 }
 tabs(); if(WM) goWave(WI); else draw(); window.scrollTo(0,0); window.addEventListener('load',()=>window.scrollTo(0,0));
