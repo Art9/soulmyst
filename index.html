@@ -609,4 +609,9 @@ if(!SH&&!EMB&&window._go&&(!GROUP||/^[0-9a-z]{1,12}$/.test(q.get('ci')||''))){ c
     window._go('sh_'+pi+'_'+String(SOLO.b).replace(/-/g,'')+'_'+(sel!==0?d8(today+sel*DAY):'0')); };
 }
 tabs(); if(WM) goWave(WI); else draw(); window.scrollTo(0,0); window.addEventListener('load',()=>window.scrollTo(0,0));
+// back after a long pause (window minimized ≥30 min) or on a new day: start fresh on today — stale «today», open lists and the picked day are dropped
+(()=>{ let hid=0; const d0=new Date().toDateString(), off=()=>{ if(!hid) hid=Date.now(); },
+  on=()=>{ const away=hid?Date.now()-hid:0; hid=0; if(away>=30*60e3||new Date().toDateString()!==d0){ try{window.scrollTo(0,0)}catch(e){} location.reload(); } };
+  document.addEventListener('visibilitychange',()=>{ document.hidden?off():on(); });
+  try{ Telegram.WebApp.onEvent('deactivated',off); Telegram.WebApp.onEvent('activated',on); }catch(e){} })();
 </script></body></html>
