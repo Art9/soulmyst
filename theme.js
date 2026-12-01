@@ -12,7 +12,7 @@
   window.RD_UI={...ui,theme:th};
   const L=(o)=>o;   // light palettes: one map for surfaces and text
   const P={
-    base:L({'#f9f5eb':'#f3e6c6','#f8f4ea':'#f1e2bd','#fffaf0':'#fdf3dc','#fffdf6':'#fff6e2','#f1e2bd':'#ebd197','#e6dcc3':'#dcc591','#e3d3ad':'#d8bf86','#e0d3b0':'#d6bd85','#eee3cc':'#e8d4a6','#a8863a':'#97701f','#c9a95a':'#c4972f','#fde7b0':'#fcd98a'}),
+    base:L({'#f9f5eb':'#f6edd7','#f8f4ea':'#f4ead1','#fffaf0':'#fef6e5','#fffdf6':'#fff9eb','#f1e2bd':'#eed9a8','#e6dcc3':'#e0cfa8','#e3d3ad':'#ddc898','#e0d3b0':'#dac798','#eee3cc':'#ebdbb7','#a8863a':'#9f7a2b','#c9a95a':'#c69f42','#fde7b0':'#fcdf9b'}),
     light:L({'#f9f5eb':'#e7ebf3','#f8f4ea':'#e4e9f2','#fffaf0':'#ffffff','#fffdf6':'#ffffff','#f1e2bd':'#d3dbea','#e6dcc3':'#cdd5e3','#e3d3ad':'#c3ccdc','#e0d3b0':'#c3ccdc','#eee3cc':'#dae0eb','#a8863a':'#8a6a1e','#c9a95a':'#c49a3a','#fde7b0':'#fbe3a0'}),
     rose:L({'#f9f5eb':'#f8dde6','#f8f4ea':'#f6d6e1','#fffaf0':'#fdeef3','#fffdf6':'#fff3f7','#f1e2bd':'#f0bccc','#e6dcc3':'#eab3c4','#e3d3ad':'#e5a3b8','#e0d3b0':'#e5a3b8','#eee3cc':'#f2c9d6','#a8863a':'#a83d64','#c9a95a':'#d9728f','#fde7b0':'#fde0b0'}),
     lav:L({'#f9f5eb':'#e8e1f8','#f8f4ea':'#e3dbf6','#fffaf0':'#f4f0fe','#fffdf6':'#f8f5ff','#f1e2bd':'#cbbff0','#e6dcc3':'#c3b5ec','#e3d3ad':'#b3a1e5','#e0d3b0':'#b3a1e5','#eee3cc':'#d6ccf3','#a8863a':'#5e43b5','#c9a95a':'#9580dd','#fde7b0':'#fde7b0'}),
