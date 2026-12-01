@@ -12,10 +12,10 @@
   window.RD_UI={...ui,theme:th};
   const L=(o)=>o;   // light palettes: one map for surfaces and text
   const P={
-    light:L({'#f8f4ea':'#f3f4f7','#fffaf0':'#ffffff','#fffdf6':'#ffffff','#f1e2bd':'#e6e9f0','#e6dcc3':'#dde1e8','#e3d3ad':'#d8dce5','#e0d3b0':'#d8dce5','#eee3cc':'#e4e7ee','#fde7b0':'#fbe9b8'}),
-    rose:L({'#f8f4ea':'#fbeef2','#fffaf0':'#fff7f9','#fffdf6':'#fffafb','#f1e2bd':'#f5d2dc','#e6dcc3':'#f0d3dc','#e3d3ad':'#ecc6d2','#e0d3b0':'#ecc6d2','#eee3cc':'#f3dde4','#a8863a':'#b0607a','#c9a95a':'#d897ab'}),
-    lav:L({'#f8f4ea':'#f1eefa','#fffaf0':'#faf8ff','#fffdf6':'#fcfbff','#f1e2bd':'#ddd4f3','#e6dcc3':'#ded7f0','#e3d3ad':'#d4caee','#e0d3b0':'#d4caee','#eee3cc':'#e7e2f5','#a8863a':'#7a62b8','#c9a95a':'#a594d6'}),
-    night:{S:{'#f8f4ea':'#151a28','#fff3d6':'#3d3420','#e6dfcf':'#2b3350','#cfc6b2':'#3a4260','#e2d9c6':'#353d57','#e9eefc':'#2f3a5e','#fffaf0':'#1e2436','#fffdf6':'#262d43','#fff':'#1e2436','#ffffff':'#1e2436','#f1e2bd':'#2b3350','#e6dcc3':'#353d57','#e3d3ad':'#3a4260','#e0d3b0':'#3a4260','#eee3cc':'#30384f','#fde7b0':'#4a3d1a','#1f2a4a':'#3a4a7a','#c9a95a':'#8a7440','#a8863a':'#b89650'},
+    light:L({'#f9f5eb':'#f3f4f7','#f8f4ea':'#f3f4f7','#fffaf0':'#ffffff','#fffdf6':'#ffffff','#f1e2bd':'#e6e9f0','#e6dcc3':'#dde1e8','#e3d3ad':'#d8dce5','#e0d3b0':'#d8dce5','#eee3cc':'#e4e7ee','#fde7b0':'#fbe9b8'}),
+    rose:L({'#f9f5eb':'#fbeef2','#f8f4ea':'#fbeef2','#fffaf0':'#fff7f9','#fffdf6':'#fffafb','#f1e2bd':'#f5d2dc','#e6dcc3':'#f0d3dc','#e3d3ad':'#ecc6d2','#e0d3b0':'#ecc6d2','#eee3cc':'#f3dde4','#a8863a':'#b0607a','#c9a95a':'#d897ab'}),
+    lav:L({'#f9f5eb':'#f1eefa','#f8f4ea':'#f1eefa','#fffaf0':'#faf8ff','#fffdf6':'#fcfbff','#f1e2bd':'#ddd4f3','#e6dcc3':'#ded7f0','#e3d3ad':'#d4caee','#e0d3b0':'#d4caee','#eee3cc':'#e7e2f5','#a8863a':'#7a62b8','#c9a95a':'#a594d6'}),
+    night:{S:{'#f9f5eb':'#232a3f','#f8f4ea':'#151a28','#fff3d6':'#3d3420','#e6dfcf':'#2b3350','#cfc6b2':'#3a4260','#e2d9c6':'#353d57','#e9eefc':'#2f3a5e','#fffaf0':'#1e2436','#fffdf6':'#262d43','#fff':'#1e2436','#ffffff':'#1e2436','#f1e2bd':'#2b3350','#e6dcc3':'#353d57','#e3d3ad':'#3a4260','#e0d3b0':'#3a4260','#eee3cc':'#30384f','#fde7b0':'#4a3d1a','#1f2a4a':'#3a4a7a','#c9a95a':'#8a7440','#a8863a':'#b89650'},
       T:{'#1f2a4a':'#e6e9f2','#2b2a26':'#e6e9f2','#9a9384':'#9d9bab','#7a7468':'#a9a7b3','#5b3f99':'#b9a4ef','#6a50a8':'#b6a0f0','#4a3880':'#b9a4ef','#2e8b57':'#5cc08a','#2e7d5b':'#5cc08a','#2d6e41':'#6fd08f','#c0392b':'#ff7a6b','#c62828':'#ff6b6b','#a23b22':'#ff8a6b','#9a7400':'#e0b84a','#7a5c00':'#e0b84a','#5a3a00':'#f0c870','#7a6a40':'#d8c48a','#a8863a':'#d9b76a','#5e2287':'#c59af0','#8e3fc0':'#c68af0','#4a4030':'#d6cfbf','#5a4a2a':'#d8ccb0','#8a7a5a':'#b8ab8e','#8a6a1c':'#e0b84a','#b3261e':'#ff7a6b','#000':'#eee','#000000':'#eee','#222':'#e2e2e2','#333':'#dcdcdc','#444':'#cfcfcf','#555':'#bdbdbd','#666':'#adadad'}}};
   const pal=P[th]; if(!pal) return hap();
   const S=pal.S||pal, T=pal.T||pal;
