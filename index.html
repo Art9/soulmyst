@@ -59,7 +59,7 @@ svg{width:100%;height:auto;display:block;touch-action:pan-y}
 <div id="old"></div><h1 id="h"></h1><div id="who"></div><div id="ppl"></div><div id="tzb" class="card" style="display:none;text-align:center"></div><div id="date"></div><div id="goto"><input type="text" id="gin" inputmode="decimal" maxlength="14" autocomplete="off"><button id="gok"></button><button id="gcal" class="l">📅</button><input type="date" id="gdt" style="position:absolute;opacity:0;width:1px;height:1px;pointer-events:none"><div id="gerr"></div></div><div id="tabs"></div><div id="hint"></div>
 <div id="yr" style="display:none;margin:2px 0 8px"></div><svg id="c" viewBox="0 0 1080 1215"></svg><div class="note" id="cyn" style="display:none;margin-top:0"></div><div class="note" id="bars" style="margin-top:0"></div>
 <div class="nav"><button id="pv">◀ 7</button><button id="td"></button><button id="nx">7 ▶</button></div><div class="nav" id="vsw" style="display:none"></div><div class="card" id="wv" style="display:none"></div>
-<div class="card" id="lun"></div><div class="card" id="bio"></div><div id="leg"></div><div class="note" id="note" style="margin:4px 0 6px"></div><div class="sum" id="sum"></div><div class="nav" id="bb"></div>
+<div class="card" id="cyd" style="display:none"></div><div class="card" id="lun"></div><div class="card" id="bio"></div><div id="leg"></div><div class="note" id="note" style="margin:4px 0 6px"></div><div class="sum" id="sum"></div><div class="nav" id="bb"></div>
 </div>
 <script>
 try{history.scrollRestoration='manual'}catch(e){} window.scrollTo(0,0);
@@ -130,10 +130,11 @@ const avg7=t=>P.reduce((a,p)=>a+val(t,p),0)/P.length;
 // 🌸 cycle layer (cycphase.mjs, keep in sync): Физ' = Физ + w·A·Ph(d), Эмоц' = Эмоц + w·A·Ph(d); her own chart only, never shared links
 const CY=(()=>{const v=q.get('cy');if(!v||q.get('sh')==='1')return null;const a=v.split('.');const s=a[0].split('_').map(x=>Date.UTC(+x.slice(0,4),+x.slice(4,6)-1,+x.slice(6,8))).filter(x=>!isNaN(x));
   if(!s.length)return null;return {s,L:+a[1]||28,LP:+a[2]||14,P:+a[3]||5,w:(+a[4]||0)/100,ov:+a[5]||0};})();
-const CYN={ru:['🌸 Полоса внизу — фазы цикла: 🩸 месячные · розовый — после них · зелёный — овуляция (рамка — окно зачатия) · жёлтый — вторая половина · сиреневый — перед месячными; бледнее — прогноз.',w=>`Физический и Эмоциональный показаны с учётом цикла (сила влияния у вас ${w}%), пунктир — без него.`],
-  en:['🌸 The strip below shows cycle phases: 🩸 period · pink — after it · green — ovulation (frame — fertile window) · yellow — second half · lilac — before the period; paler — forecast.',w=>`Physical and Emotional include the cycle (its influence for you: ${w}%), dotted — without it.`],
-  es:['🌸 La franja de abajo son las fases del ciclo: 🩸 regla · rosa — después · verde — ovulación (marco — ventana fértil) · amarillo — segunda mitad · lila — antes de la regla; más pálido — previsión.',w=>`Físico y Emocional incluyen el ciclo (su influencia en usted: ${w}%), punteado — sin él.`],
-  pt:['🌸 A faixa abaixo mostra as fases do ciclo: 🩸 menstruação · rosa — depois · verde — ovulação (moldura — janela fértil) · amarelo — segunda metade · lilás — antes da menstruação; mais claro — previsão.',w=>`Físico e Emocional incluem o ciclo (influência em você: ${w}%), pontilhado — sem ele.`]};
+const CYN={ru:['🌸 Цикл на графике: красные столбцы — месячные, зелёные — окно зачатия (ярче — день овуляции), сиреневые — дни перед месячными: в эти дни выше чувствительность и эмоциональность. Полоса внизу — все фазы; бледнее — прогноз.',w=>`Физический и Эмоциональный показаны с учётом цикла (сила влияния у вас ${w}%), пунктир — без него.`],
+  en:['🌸 Cycle on the chart: red columns — period, green — fertile window (brighter — ovulation day), lilac — days before the period: sensitivity and emotions run higher then. The strip below shows all phases; paler — forecast.',w=>`Physical and Emotional include the cycle (its influence for you: ${w}%), dotted — without it.`],
+  es:['🌸 El ciclo en el gráfico: columnas rojas — regla, verdes — ventana fértil (más intenso — ovulación), lilas — días antes de la regla: más sensibilidad y emociones. La franja de abajo muestra todas las fases; más pálido — previsión.',w=>`Físico y Emocional incluyen el ciclo (su influencia en usted: ${w}%), punteado — sin él.`],
+  pt:['🌸 O ciclo no gráfico: colunas vermelhas — menstruação, verdes — janela fértil (mais forte — ovulação), lilás — dias antes da menstruação: mais sensibilidade e emoção. A faixa abaixo mostra todas as fases; mais claro — previsão.',w=>`Físico e Emocional incluem o ciclo (influência em você: ${w}%), pontilhado — sem ele.`]};
+const CYZ={ru:['🩸 месячные','🥚 окно зачатия','🌙 до месячных'],en:['🩸 period','🥚 fertile window','🌙 pre-period'],es:['🩸 regla','🥚 ventana fértil','🌙 pre-regla'],pt:['🩸 menstruação','🥚 janela fértil','🌙 pré-menstrual']};
 const CYA=10, CYC=['#d9534f','#f2a7c3','#5cb85c','#e8c46a','#9b7fd1'];
 function cyPh(n,L,P,ov){const k=[[1,-.7],[Math.max(2,P),-.3],[Math.max(P+2,ov-5),.5],[ov,1],[Math.min(ov+3,L-6),.3],[Math.max(ov+4,L-5),0],[Math.max(ov+5,L-2),-.8],[L+1,-.7]];
   for(let i=0;i<k.length-1;i++){const[a,va]=k[i],[b,vb]=k[i+1];if(n>=a&&n<=b){if(b===a)return vb;const f=(1-Math.cos(Math.PI*(n-a)/(b-a)))/2;return va+(vb-va)*f;}}return -.7;}
@@ -145,6 +146,7 @@ function cyDay(t){if(!CY)return null;const s=CY.s,i=s.findIndex(x=>x<=t);if(i<0)
 const cyPhase=c=>c.n<=c.P?0:c.n>=c.L-5?4:(c.n>=c.ov-2&&c.n<=c.ov+2)?2:c.n<c.ov?1:3;
 const cySoft=(v,s)=>v+s*(1-v*v);   // full shift mid-scale, fading to zero at the peaks: stays monotonic and inside 0…100 %
 const cyAvgD=t=>{if(!cyOn())return 0;const s=cyShift(t-T0ME);if(!s)return 0;let d=0;for(const p of[P[0],P[1]]){const v=val(t,p);d+=cySoft(v,s)-v;}return d/7*50;};   // waves/Окно силы: change of the 7-rhythm mean, percentage points (cycphase.avgDelta ×50)
+var CYL=[];
 const cyOn=()=>CY&&!GROUP&&t0===T0ME;
 // shift of Физ/Эмоц in curve units (100 % = 2 units); d = days from today, fractional allowed
 const cyShift=d=>{if(!cyOn())return 0;const t=today+Math.floor(d+.5)*DAY,c=cyDay(t);if(!c)return 0;
@@ -232,7 +234,7 @@ function labels(S){ // names drawn along curves where they are farthest from oth
     if(best&&best.score>FS*.5){placed.push(best.box);out+=`<text x="${best.cx}" y="${best.cy+FS*.36+(sr.dy||0)}" transform="rotate(${best.ang*180/Math.PI} ${best.cx} ${best.cy})" font-size="${FS}" font-weight="bold" fill="${sr.col}" stroke="#f8f4ea" stroke-width="7" paint-order="stroke" text-anchor="middle">${best.txt.replace(/</g,'&lt;')}</text>`;}
   }); return out; }
 function draw(){
-  const S=series(); let s='<rect width="1080" height="1215" fill="#f9f5eb"/>';
+  const S=series(); let s='<rect width="1080" height="1215" fill="#f9f5eb"/>'; CYL=[];
   {const cn=el('cyn');if(cn){const on=cyOn()&&(ptab<2);cn.style.display=cyOn()?'block':'none';const T=CYN[q.get('l')]||CYN.ru;cn.textContent=cyOn()?T[0]+(on?' '+T[1](Math.round(CY.w*100)):''):'';}}
   const sx=L+(sel-center+BEFORE)*CW, GW=CW*0.7;
   s+=`<defs><linearGradient id="gl"><stop offset="0" stop-color="#8fbde8" stop-opacity="0"/><stop offset="1" stop-color="#8fbde8" stop-opacity="${NTH?.22:.45}"/></linearGradient><linearGradient id="gr"><stop offset="0" stop-color="#8fbde8" stop-opacity="${NTH?.22:.45}"/><stop offset="1" stop-color="#8fbde8" stop-opacity="0"/></linearGradient></defs>`;
@@ -262,11 +264,15 @@ function draw(){
     s+=`<text x="${cx}" y="${B+70}" fill="${c}" font-size="${X.wd[0].length>2?21:24}" font-weight="${fw}" text-anchor="middle">${X.wd[dt.getUTCDay()]}</text>`;
     { const w=winAt(d); if(w) s+=`<rect x="${L+i*CW}" y="${TT}" width="${CW}" height="${B-TT}" fill="${w.type==='hi'?'#e8b923':(NTH?'#7464b8':'#5b3f99')}" opacity="${w.type==='hi'?(NTH?.12:.16):(NTH?.13:.13)}"/><rect x="${L+i*CW}" y="${TT}" width="${CW}" height="10" fill="${w.type==='hi'?'#d4a017':'#5b3f99'}"/>`;
       {const cv=wins().find(o=>o.conv===d);if(cv) s+=`<line x1="${cx}" y1="${TT}" x2="${cx}" y2="${B}" stroke="#7a5c00" stroke-width="3" stroke-dasharray="10 8" opacity=".7"/><text x="${cx}" y="${TT+34}" font-size="26" text-anchor="middle" fill="#7a5c00">${cv.type==='hi'?'↗':'↘'}</text>`;} }
-    if(cyOn()){const c=cyDay(today+d*DAY);if(c){const ph=cyPhase(c),fw=c.n>=c.ov-5&&c.n<=c.ov;s+=`<rect x="${L+i*CW+1}" y="1180" width="${CW-2}" height="30" rx="6" fill="${CYC[ph]}" opacity="${c.fut?.45:.8}"${fw?' stroke="#2e7d5b" stroke-width="3"':''}/>`;
-      const ic=c.n<=c.P?'🩸':c.n===c.ov?'🥚':'';if(ic)s+=`<text x="${cx}" y="1204" font-size="20" text-anchor="middle">${ic}</text>`;}}
+    if(cyOn()){const c=cyDay(today+d*DAY);if(c){const ph=cyPhase(c),fw=c.n>=c.ov-5&&c.n<=c.ov,pm=c.n>=c.L-3&&c.n>c.P,zc=c.n<=c.P?'#d9534f':fw?'#3a9d58':pm?'#8e6cc0':null;
+      if(zc){const op=(c.n<=c.P?.26:c.n===c.ov?.28:fw?.16:.15)*(c.fut?.75:1);s+=`<rect x="${L+i*CW}" y="${TT}" width="${CW}" height="${B-TT}" fill="${zc}" opacity="${op}"/><rect x="${L+i*CW}" y="${B-8}" width="${CW}" height="8" fill="${zc}" opacity="${c.fut?.5:.85}"/>`;
+        const prev=cyDay(today+(d-1)*DAY),pz=prev&&(prev.n<=prev.P?1:(prev.n>=prev.ov-5&&prev.n<=prev.ov)?2:(prev.n>=prev.L-3&&prev.n>prev.P)?3:0),cz=c.n<=c.P?1:fw?2:3;
+        if(pz!==cz||i===0) CYL.push([L+i*CW+6,(CYZ[q.get('l')]||CYZ.ru)[cz-1]]);}s+=`<rect x="${L+i*CW+1}" y="1180" width="${CW-2}" height="30" rx="6" fill="${CYC[ph]}" opacity="${c.fut?.45:.8}"${fw?' stroke="#2e7d5b" stroke-width="3"':''}/>`;
+      }}
     const avg=S.reduce((a,sr)=>a+sr.f(d),0)/S.length, h=Math.abs(avg)*AMP;
     s+=`<rect x="${L+i*CW+3}" y="${avg>=0?MID-h:MID}" width="${CW-6}" height="${h}" fill="${avg>=0?(NTH?'#3f9a6c':'#2e8b57'):(NTH?'#b0564a':'#c9573d')}" opacity="${NTH?.28:.55}"/>`;
   }
+  CYL.forEach(([xx,tx])=>{s+=`<text x="${xx}" y="1203" font-size="18" font-weight="bold" fill="#fff" stroke="#3a2a20" stroke-width="3" paint-order="stroke">${tx}</text>`;});
   s+=`<line x1="${L}" y1="${MID}" x2="${R}" y2="${MID}" stroke="#a8863a" stroke-width="2"/>`;
   S.forEach(sr=>{if(!sr.f0)return;const pts=[];for(let d=center-BEFORE-.5;d<=center-BEFORE+N-.5+1e-9;d+=.25)pts.push(x(d).toFixed(1)+','+y(sr.f0(d)).toFixed(1));
     s+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${sr.col}" stroke-width="3" stroke-opacity=".45" stroke-dasharray="4 10" stroke-linecap="round"/>`;});   // 🌸 dashed = the same rhythm without the cycle
@@ -371,6 +377,35 @@ function rFact(t,p,key){ if(LG!=='ru') return ''; const f=((t%p)+p)%p/p, to=x=>(
   if(key==='up'||(key==='crit'&&(f<.25||f>.75))) return `До пика ${dW(Math.round(tp))}.`;
   return `До нижней точки ${dW(Math.round(tt))}.`; }
 const rText=(k,dd)=>{const key=rSt(t0+dd,P[k]).key,fc=rFact(t0+dd,P[k],key);return `<i>${hz('r'+k,X.n[k][1])}.</i> ${fc?'<b>'+fc+'</b> ':''}${vpick(DL.T[k][key],DVL&&DVL.T[k][key],Math.floor((((t0+dd)%P[k])+P[k])%P[k])+2*Math.floor((t0+dd)/P[k]))}`};
+const CYT={ru:{h:'🌸 Ваш цикл в этот день',fc:' <i>(по прогнозу)</i>',p:(n,P)=>`🩸 <b>${n}-й день месячных</b> (обычно у вас ${P} дн.). Сил меньше, а <b>впечатлительность и эмоциональность выше</b> — всё воспринимается острее, легче расстроиться и устать. Отдых, тепло, мягкий темп; важные разговоры и решения лучше перенести на другие дни.`,
+  a:n=>`🌱 <b>${n}-й день цикла</b>, месячные позади. Силы возвращаются, настроение выравнивается — хорошее время начинать новое.`,
+  w:(k,o)=>o?`🥚 <b>День овуляции</b> — пик энергии и общительности, эмоции ярче, вы особенно открыты. Самый вероятный день зачатия.`:`🥚 <b>Окно зачатия</b>, до овуляции ${k} дн. Энергия растёт, эмоции ярче, вы открыты и общительны. Дни, когда зачатие наиболее вероятно.`,
+  s:n=>`🌿 <b>${n}-й день цикла</b>, вторая половина. Энергия ровнее и спокойнее — хорошо доводить дела до конца.`,
+  m:k=>`🌙 <b>До месячных ~${k} дн.</b> Чувствительность и эмоциональность повышены: возможны раздражительность, тревожность, слёзы, усталость. Это гормоны, а не вы — меньше перегрузок и споров, без резких решений.`,
+  c:'Физический и Эмоциональный ритмы на графике уже показаны с учётом этого.'},
+ en:{h:'🌸 Your cycle on this day',fc:' <i>(forecast)</i>',p:(n,P)=>`🩸 <b>Period, day ${n}</b> (usually ${P} days for you). Less energy, while <b>sensitivity and emotions run higher</b> — everything feels sharper, it is easier to get upset or tired. Rest, warmth, a gentle pace; leave important talks and decisions for other days.`,
+  a:n=>`🌱 <b>Cycle day ${n}</b>, the period is over. Energy returns and mood evens out — a good time to start new things.`,
+  w:(k,o)=>o?`🥚 <b>Ovulation day</b> — peak energy and sociability, brighter emotions, you are especially open. The most likely day to conceive.`:`🥚 <b>Fertile window</b>, ${k} days to ovulation. Energy rises, emotions are brighter, you are open and sociable. The days when conception is most likely.`,
+  s:n=>`🌿 <b>Cycle day ${n}</b>, second half. Calmer, steadier energy — good for finishing things.`,
+  m:k=>`🌙 <b>About ${k} days to your period.</b> Sensitivity and emotions are higher: irritability, anxiety, tears or tiredness are possible. It is hormones, not you — fewer overloads and arguments, no abrupt decisions.`,
+  c:'The Physical and Emotional rhythms on the chart already include this.'},
+ es:{h:'🌸 Su ciclo este día',fc:' <i>(previsión)</i>',p:(n,P)=>`🩸 <b>Día ${n} de la regla</b> (normalmente ${P} días). Menos energía y <b>más sensibilidad y emociones</b>: todo se siente con más intensidad. Descanso, calor, ritmo suave; deje las conversaciones y decisiones importantes para otro día.`,
+  a:n=>`🌱 <b>Día ${n} del ciclo</b>, la regla ya pasó. Vuelve la energía y el ánimo se estabiliza: buen momento para empezar algo nuevo.`,
+  w:(k,o)=>o?`🥚 <b>Día de ovulación</b>: máxima energía y sociabilidad, emociones más vivas. El día más probable para concebir.`:`🥚 <b>Ventana fértil</b>, ${k} días para la ovulación. La energía sube, las emociones son más vivas. Los días en que la concepción es más probable.`,
+  s:n=>`🌿 <b>Día ${n} del ciclo</b>, segunda mitad. Energía más estable: bueno para terminar lo empezado.`,
+  m:k=>`🌙 <b>Unos ${k} días para la regla.</b> Más sensibilidad y emociones: puede haber irritabilidad, ansiedad, llanto o cansancio. Son las hormonas, no usted: menos sobrecarga y discusiones, sin decisiones bruscas.`,
+  c:'Los ritmos Físico y Emocional del gráfico ya lo tienen en cuenta.'},
+ pt:{h:'🌸 Seu ciclo neste dia',fc:' <i>(previsão)</i>',p:(n,P)=>`🩸 <b>${n}º dia da menstruação</b> (normalmente ${P} dias). Menos energia e <b>mais sensibilidade e emoção</b>: tudo é sentido com mais intensidade. Descanso, calor, ritmo suave; deixe conversas e decisões importantes para outros dias.`,
+  a:n=>`🌱 <b>${n}º dia do ciclo</b>, a menstruação passou. A energia volta e o humor se equilibra: bom momento para começar algo novo.`,
+  w:(k,o)=>o?`🥚 <b>Dia da ovulação</b>: pico de energia e sociabilidade, emoções mais vivas. O dia mais provável para engravidar.`:`🥚 <b>Janela fértil</b>, ${k} dias até a ovulação. A energia sobe, as emoções ficam mais vivas. Os dias em que a concepção é mais provável.`,
+  s:n=>`🌿 <b>${n}º dia do ciclo</b>, segunda metade. Energia mais estável: bom para concluir o que começou.`,
+  m:k=>`🌙 <b>Cerca de ${k} dias para a menstruação.</b> Mais sensibilidade e emoção: irritação, ansiedade, choro ou cansaço são possíveis. São os hormônios, não você: menos sobrecarga e discussões, sem decisões bruscas.`,
+  c:'Os ritmos Físico e Emocional do gráfico já levam isso em conta.'}};
+function cyHtml(dd){ if(!cyOn()) return ''; const c=cyDay(today+dd*DAY); if(!c) return ''; const T=CYT[LG]||CYT.ru, fw=c.n>=c.ov-5&&c.n<=c.ov;
+  const x=c.n<=c.P?T.p(c.n,c.P):fw?T.w(c.ov-c.n,c.n===c.ov):c.n>=c.L-3?T.m(c.L-c.n+1):c.n<c.ov?T.a(c.n):T.s(c.n);
+  const col=c.n<=c.P?'#d9534f':fw?'#3a9d58':c.n>=c.L-3?'#8e6cc0':'#c9a227';
+  return `<div style="border-left:6px solid ${col};padding:2px 10px"><h3 style="margin:4px 0 6px">${T.h}${c.fut?T.fc:''}</h3>${x}<div style="opacity:.75;font-size:.92em;margin-top:6px">${T.c}</div></div>`; }
+function cyRange(a,b){ if(!cyOn()) return null; let p=0,m=0,w=0; for(let d=a;d<=b;d++){const c=cyDay(today+d*DAY); if(!c) continue; if(c.n<=c.P)p++; else if(c.n>=c.ov-5&&c.n<=c.ov)w++; else if(c.n>=c.L-3)m++;} return {p,m,w}; }
 function bioHtml(dd){ const st=P.map(p=>rSt(t0+dd,p)), avg=P.reduce((a,p)=>a+val(t0+dd,p),0)/P.length*100;
   const strip=s=>s.replace(/<\/?b>/g,m=>m);
   const n=Math.floor(t0+dd), ti=(i=>i<0?4:i)(DL.TONE.findIndex(([th])=>avg>=th));
@@ -437,7 +472,7 @@ function groupBioHtml(dd){ const keep=t0; let h=pvHtml()+(typeof PD!=='undefined
     h+=`<details class="gm"><summary><span class="gt"><b>👤 ${String(m.n).replace(/</g,'&lt;')}</b> — ${e} ${pc}%${cr}<small>${GHINT[LG]||GHINT.en}</small></span><span class="gi">▼</span></summary><div class="gb"><div style="margin-top:2px">${body}</div>${rows}${upBtn('gmUp(this)')}</div></details>`; }); }
   finally{ t0=keep; }
   return h; }
-function dayCards(){ const ok=DL&&!WM; el('lun').style.display=ok&&AS?'':'none'; el('bio').style.display=ok?'':'none'; if(!ok) return;
+function dayCards(){ const ok=DL&&!WM; { const cd=el('cyd'), hh=ok&&!GROUP?cyHtml(sel):''; cd.style.display=hh?'':'none'; cd.innerHTML=hh; } el('lun').style.display=ok&&AS?'':'none'; el('bio').style.display=ok?'':'none'; if(!ok) return;
   try{el('lun').innerHTML=lunarHtml(sel);}catch(e){el('lun').style.display='none';} el('bio').innerHTML=GROUP?groupBioHtml(sel):svHtml()+bioHtml(sel); if(GROUP) armGW(); }
 { const bn=q.get('bn')||'SoulMystBot', go=p=>{try{const W=Telegram.WebApp;if(W.initData&&!W.initDataUnsafe.query_id){W.sendData(p);return}const vl=()=>{W.openTelegramLink(`https://t.me/${bn}?start=${p}`);setTimeout(()=>W.close(),400)};if((p==='menu'||p==='addperson'||/^shc?_/.test(p))&&W.initData){fetch('https://rank.51-20-86-87.sslip.io/ta',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:W.initData,pl:p})}).then(r=>{if(!r.ok)throw 0;W.close()}).catch(vl);return}vl()}catch(e){location.href=`https://t.me/${bn}?start=${p}`}};
   el('bb').innerHTML=`<button id="bm">${LX.menu}</button>`+(GROUP||SH?'':`<button id="bd">${LX.bd}</button>`);
@@ -543,7 +578,10 @@ function waveCard(){ const o=YW[WI]; if(!o){el('wv').innerHTML=WMT.none;return}
   let ext=hi?-1:101; for(let d=o.start;d<=o.end;d++){const v=apc(t0+d); ext=hi?Math.max(ext,v):Math.min(ext,v);}
   const when=o.end<0?WMT.past:o.start<=0?WMT.now(o.end+1):WMT.in(o.start);
   el('wv').innerHTML=`<h3>${hi?'✨':'🌙'} ${hz(hi?'wave_hi':'wave_lo',wName(o))}${o.strong?' ★':''}</h3><b>${fm(o.start)} – ${fm(o.end)}</b> · ${WMT.len(o.end-o.start+1)} · ${when}`
-   +`<div style="margin-top:6px">${WMT.ext(hi,Math.round(ext))}</div>`+(o.conv!=null&&o.conv<o.start?`<div style="margin-top:4px">${hz('porog',WMT.porog(hi,fm(o.conv)))}</div>`:''); }
+   +`<div style="margin-top:6px">${WMT.ext(hi,Math.round(ext))}</div>`+(o.conv!=null&&o.conv<o.start?`<div style="margin-top:4px">${hz('porog',WMT.porog(hi,fm(o.conv)))}</div>`:'')+cyWave(o,hi); }
+const CYW={ru:{p:(h,n)=>`🩸 На ${n} дн. этого периода приходятся ваши месячные — `+(h?'силы окна могут ощущаться мягче, а эмоции острее: берите мощь окна для дел головой и общения, без тяжёлых нагрузок.':'тишина и месячные совпадают: особенно бережное время — отдых, тепло, минимум обязательств.'),m:(h,n)=>`🌙 ${n} дн. периода — перед месячными: чувствительность выше, `+(h?'берегите силы от споров и перегрузок.':'тишина может ощущаться глубже — заранее снимите лишнее.'),w:(h,n)=>`🥚 ${n} дн. периода — окно зачатия: энергия и общительность выше.`},
+ en:{p:(h,n)=>`🩸 Your period falls on ${n} days of this period — `+(h?'the power may feel softer and emotions sharper: use it for thinking and talking, not heavy loads.':'quiet and period coincide: an especially gentle time — rest, warmth, few obligations.'),m:(h,n)=>`🌙 ${n} days are just before your period: more sensitive, `+(h?'guard your energy from arguments and overload.':'the quiet may feel deeper — clear extras in advance.'),w:(h,n)=>`🥚 ${n} days fall in your fertile window: more energy and sociability.`}};
+function cyWave(o,hi){ const r=cyRange(o.start,o.end); if(!r) return ''; const T=CYW[LG]||CYW.en, out=[]; if(r.p) out.push(T.p(hi,r.p)); if(r.m) out.push(T.m(hi,r.m)); if(r.w) out.push(T.w(hi,r.w)); return out.map(x=>`<div style="margin-top:6px">${x}</div>`).join(''); }
 function goWave(i){ if(!YW.length) return; WI=Math.max(0,Math.min(YW.length-1,i)); const o=YW[WI];
   center=Math.min(o.start+3,Math.max(o.end-10,Math.round((o.start-7+o.end)/2))); sel=o.start<=0&&o.end>=0?0:o.start; PIN=false;
   el('td').textContent=WMT.of(WI+1,YW.length); el('pv').disabled=WI===0; el('nx').disabled=WI===YW.length-1; ribbon(); waveCard(); draw(); }
