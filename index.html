@@ -6,7 +6,7 @@
 <meta name="twitter:card" content="summary_large_image"><meta name="description" content="7 ритмов, совместимость, переходные дни и окна силы: посмотрите, что происходит с вами в выбранный день.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Soul Myst</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script><script src="theme.js?v=tpca0g"></script>
+<script src="https://telegram.org/js/telegram-web-app.js"></script><script src="theme.js?v=tpcav3"></script>
 <script src="astronomy.min.js?v=tp6e25"></script><script src="daydata.js?v=tp9vnu"></script><script src="help.js?v=tp9ysk"></script><script src="daytype.js?v=tp9wl5"></script><script src="dayvar.js?v=tp9vnr"></script><script src="pairday.js?v=tp9vnv"></script><script src="pairviz.js?v=tp9y3e"></script>
 <style>
 html,body{margin:0;background:#f8f4ea;color:#1f2a4a;font-family:"DejaVu Sans",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none}
@@ -206,7 +206,7 @@ function labels(S){ // names drawn along curves where they are farthest from oth
     if(best&&best.score>FS*.5){placed.push(best.box);out+=`<text x="${best.cx}" y="${best.cy+FS*.36+(sr.dy||0)}" transform="rotate(${best.ang*180/Math.PI} ${best.cx} ${best.cy})" font-size="${FS}" font-weight="bold" fill="${sr.col}" stroke="#f8f4ea" stroke-width="7" paint-order="stroke" text-anchor="middle">${best.txt.replace(/</g,'&lt;')}</text>`;}
   }); return out; }
 function draw(){
-  const S=series(); let s='<rect width="1080" height="1215" fill="#f8f4ea"/>';
+  const S=series(); let s='<rect width="1080" height="1215" fill="#f9f5eb"/>';
   const sx=L+(sel-center+BEFORE)*CW, GW=CW*0.7;
   s+=`<defs><linearGradient id="gl"><stop offset="0" stop-color="#8fbde8" stop-opacity="0"/><stop offset="1" stop-color="#8fbde8" stop-opacity=".45"/></linearGradient><linearGradient id="gr"><stop offset="0" stop-color="#8fbde8" stop-opacity=".45"/><stop offset="1" stop-color="#8fbde8" stop-opacity="0"/></linearGradient></defs>`;
   s+=`<rect x="${sx-GW}" y="${TT}" width="${GW}" height="${B-TT+80}" fill="url(#gl)"/><rect x="${sx+CW}" y="${TT}" width="${GW}" height="${B-TT+80}" fill="url(#gr)"/><rect x="${sx}" y="${TT}" width="${CW}" height="${B-TT+80}" fill="#a9cdf2" opacity=".75"/>`;
@@ -473,7 +473,7 @@ if(EMB){ const st=document.createElement('style'); st.textContent='html,body{bac
   try{new ResizeObserver(sendH).observe(document.getElementById('wrap'))}catch(e){} window.addEventListener('resize',sendH); setTimeout(sendH,300);
   try{parent.postMessage({t:'ready'},'*')}catch(e){} }
 // ---- «Волны на год» mode (#w=1): year ribbon + one wave per screen + prev/next ----
-const WMT={h:'Волны на год',hint:'Тап по волне на ленте — переход к ней. Ведите пальцем по графику, чтобы выбрать день',prev:'◀ Предыдущая',next:'Следующая ▶',of:(i,n)=>`Волна ${i} из ${n}`,none:'В ближайший год волн нет',
+const WMT={h:'Волны на год',hint:'Ведите пальцем по ленте вправо-влево — переход к волне. По графику — выбор дня',prev:'◀ Предыдущая',next:'Следующая ▶',of:(i,n)=>`Волна ${i} из ${n}`,none:'В ближайший год волн нет',
   now:n=>`идёт сейчас · осталось ${n} дн.`,in:n=>`через ${n} дн.`,past:'уже прошла',len:n=>`${n} дн.`,prep:'подготовка',avg:'общий фон',
   ext:(hi,v)=>hi?`Максимум общего фона: ${v}%`:`Минимум общего фона: ${v}%`,porog:(hi,d)=>`${hi?'↗ Порог силы':'↘ Порог тишины'}: ${d}`,toDay:'◂ Мой день',toWaves:'🌊 Волны на год'};
 let YW=[],WI=0;
@@ -487,7 +487,7 @@ function wmOverlay(S){ let s=''; const o=YW[WI];
   s+=`<circle cx="${x(sel)}" cy="${y(avg7(t0+sel))}" r="13" fill="#1f2a4a" stroke="#fff" stroke-width="4"/>`;
   return `<defs><pattern id="hatch" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="16" stroke="#a8863a" stroke-width="5" opacity=".28"/></pattern></defs>`+s; }
 const RB={W0:1080,H0:150,LL:L,RR:R,D0:-7,D1:365}; RB.cw=(RB.RR-RB.LL)/(RB.D1-RB.D0+1);   // ribbon aligned with the chart's plot area
-function ribbon(){ const W0=1080,H0=150,LL=L,RR=R,D0=-7,D1=365,cw=(RR-LL)/(D1-D0+1),xd=d=>LL+(d-D0)*cw; let s=`<rect width="${W0}" height="${H0}" fill="#f8f4ea"/>`;
+function ribbon(){ const W0=1080,H0=150,LL=L,RR=R,D0=-7,D1=365,cw=(RR-LL)/(D1-D0+1),xd=d=>LL+(d-D0)*cw; let s=`<rect width="${W0}" height="${H0}" fill="#f9f5eb"/>`;
   for(let d=D0;d<=D1;d++){const a=avg7(t0+d); s+=`<rect x="${xd(d)}" y="30" width="${cw+.6}" height="70" fill="${a>=0?'#e8d9a8':'#d9d0e6'}"/>`;}
   YW.forEach((o,i)=>{const hi=o.type==='hi',x0=xd(Math.max(o.start,D0)),x1=xd(Math.min(o.end,D1)+1);
     s+=`<rect x="${x0}" y="30" width="${x1-x0}" height="70" fill="${hi?(o.strong?'#c99700':'#e3b52a'):(o.strong?'#3f2a7a':'#6a50a8')}"/>`;
