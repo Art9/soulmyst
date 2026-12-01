@@ -15,7 +15,7 @@ h2{font-size:1.15em;margin:18px 2px 14px;color:#1f2a4a;line-height:1.35}
 .nav button:disabled{opacity:.35}
 .done{text-align:center;margin-top:40px}.done button{font:inherit;font-weight:bold;background:#1f2a4a;color:#fff;border:0;border-radius:14px;padding:16px 22px;margin-top:16px}
 .st{background:#fff3d6;border-radius:12px;padding:12px 14px;margin:16px 0 0;font-size:.9em}
-</style></head><body><div class="w"><img id="cov" src="cv_test.jpg" alt="" style="display:none;width:100%;height:auto;border-radius:12px;margin:0 0 6px"></div><div class="w" id="app"></div>
+</style></head><body><div id="covw" style="max-width:620px;margin:0 auto;padding:10px 14px 0"><img id="cov" src="cv_test.jpg" alt="" style="display:none;width:100%;height:auto;border-radius:12px;margin:0 0 6px"></div><div class="w" id="app"></div>
 <div class="nav"><button id="bk"></button><button id="ex"></button></div>
 <script>
 // if the questions file did not load (e.g. a cached error), fetch it again; any error is shown on the page instead of a blank screen
@@ -35,7 +35,7 @@ let FS=+(localStorage.getItem('rd_fs')||19); document.documentElement.style.setP
 const save=()=>{try{localStorage.setItem('rd_test_'+LG,JSON.stringify(S))}catch(e){}};
 function varna(){const c={};S.a.slice(0,8).forEach((code,i)=>{const m=D.s1[i].a.find(x=>x[0]===code)[2],k=K[((m-2*i-code)%5+10)%5];c[k]=(c[k]||0)+1});return top(c,['S','V','K','B','P']);}
 function cur(){ const n=S.a.length; if(n<8)return {qq:D.s1[n],num:n+1}; const v=varna(); if(v==='P')return null; if(n<14)return {qq:D.s2[v][n-8],num:n+1}; return null; }
-function render(){ const c=cur(), app=el('app'); { const cv=el('cov'); if(cv) cv.style.display=LG==='ru'&&!S.a.length?'block':'none'; }   // temporary cover only before the first answer el('bk').disabled=!S.a.length;
+function render(){ const c=cur(), app=el('app'); { const cv=el('cov'); if(cv){ const on=LG==='ru'&&!S.a.length; cv.style.display=on?'block':'none'; el('covw').style.display=on?'':'none'; app.style.paddingTop=on?'2px':''; } }   // temporary cover only before the first answer el('bk').disabled=!S.a.length;
   if(!c){ const pl='ta_'+S.a.join(''); app.innerHTML=`<div class="done"><div style="font-size:2em">✅</div><h2>${T.done}</h2><button id="go">${T.send}</button><div id="sn" style="margin-top:12px;color:#7a7468;font-size:.85em"></div></div>`;
     el('go').onclick=()=>send(pl); return; }
   const n=c.num,tot=14;
