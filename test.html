@@ -1,5 +1,5 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>Тест</title><script src="https://telegram.org/js/telegram-web-app.js"></script><script src="theme.js?v=tpdxrz"></script><script src="testdata.js?v=tpc9ya"></script>
+<title>Тест</title><script src="https://telegram.org/js/telegram-web-app.js"></script><script src="theme.js?v=tpdy43"></script><script src="testdata.js?v=tpc9ya"></script>
 <style>
 :root{--fs:19px}
 body{margin:0;background:#f8f4ea;color:#2b2a26;font:var(--fs)/1.45 -apple-system,Roboto,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
@@ -45,7 +45,7 @@ function render(){ const c=cur(), app=el('app'); { const cv=el('cov'); if(cv){ c
    +shuf(c.qq.a).map(x=>`<button class="a" data-c="${x[0]}">${esc(x[1])}</button>`).join('')+`<div style="color:#9a9384;font-size:.75em;text-align:center">${T.hint}</div>`;
   app.querySelectorAll('.a').forEach(b=>b.onclick=()=>{ b.classList.add('on'); try{Telegram.WebApp.HapticFeedback.selectionChanged()}catch(e){}
     setTimeout(()=>{S.a.push(+b.dataset.c);save();render();window.scrollTo(0,0)},220); });
-  el('fs').onclick=()=>{FS=FS>=27?17:FS+3;document.documentElement.style.setProperty('--fs',FS+'px');try{localStorage.setItem('rd_fs',FS)}catch(e){}}; }
+  el('fs').onclick=()=>{ if(window.rdFsNext) FS=rdFsNext(); else {FS=FS>=25?17:FS+3;try{localStorage.setItem('rd_fs',FS)}catch(e){}} document.documentElement.style.setProperty('--fs',FS+'px'); }; }   // one size for every window (theme.js)
 function send(pl){ try{localStorage.removeItem('rd_test_'+LG)}catch(e){} const s=el('sn'); if(s)s.textContent=T.sending;
   try{const W=Telegram.WebApp; if(W.initData&&!W.initDataUnsafe.query_id){W.sendData(pl);return} const viaLink=()=>W.openTelegramLink(`https://t.me/${bn}?start=${pl}`); const ac=new AbortController(); setTimeout(()=>ac.abort(),5000); fetch('https://rank.51-20-86-87.sslip.io/ta',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:W.initData,pl}),signal:ac.signal}).then(r=>{if(!r.ok)throw 0; document.body.style.visibility='hidden'; W.close()}).catch(viaLink);}catch(e){location.href=`https://t.me/${bn}?start=${pl}`} }
 el('bk').textContent=T.back; el('ex').textContent=T.exit;
