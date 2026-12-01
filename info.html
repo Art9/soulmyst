@@ -21,6 +21,7 @@ summary:before{content:"▸ ";color:#a8863a}details[open] summary:before{content
 details>div{padding:0 0 10px}
 .sec{background:#fffaf0;border:1px solid #e0d3b0;border-radius:10px;padding:4px 14px 6px;margin:12px 0;scroll-margin-top:60px}
 #bb{text-align:center;padding:10px 0 24px}#bb button{font-size:16px;padding:9px 26px;border:0;border-radius:8px;background:#1f2a4a;color:#fff}
+.upbtn{display:block;width:100%;margin:10px 0 4px;padding:9px;font-size:15px;font-weight:600;border:1px solid #c9a95a;border-radius:10px;background:linear-gradient(#fffdf6,#f1e2bd);color:#1f2a4a}
 </style></head><body>
 <div id="tabs"></div><div id="c"></div><div id="bb"><button id="close"></button></div>
 <script>
@@ -36,7 +37,7 @@ function show(k){ k=KEYS.includes(k)?k:'method';
   let h='';
   if(k==='method') h=fmt(D.method,'h2'); else if(k==='about') h=fmt(D.about,'h2');
   else if(k==='gl'){ h=`<h2>${TL[2]}</h2><div class="toc">${D.gloss.map(([t],i)=>`<a href="#" data-go="g${i}">${t}</a>`).join('')}</div>`+D.gloss.map(([t,x],i)=>`<div class="sec" id="g${i}">${fmt(x,'h3')}</div>`).join(''); }
-  else { h=`<h2>${TL[3]}</h2>`+D.faq.map(([t,x])=>`<details><summary>${t}</summary><div>${fmt(x.replace(/^<b>[^<]*<\/b>\s*\n+/,''),'')}</div></details>`).join(''); }
+  else { h=`<h2>${TL[3]}</h2>`+D.faq.map(([t,x])=>`<details><summary>${t}</summary><div>${fmt(x.replace(/^<b>[^<]*<\/b>\s*\n+/,''),'')}<button class="upbtn" onclick="const d=this.closest('details');d.open=false;d.scrollIntoView({behavior:'smooth',block:'center'})">${({ru:'▲ Свернуть',en:'▲ Collapse',es:'▲ Contraer',pt:'▲ Recolher'})[LG]||'▲ Collapse'}</button></div></details>`).join(''); }
   const c=document.getElementById('c'); c.innerHTML=h; window.scrollTo(0,0);
   c.querySelectorAll('[data-go]').forEach(a=>a.onclick=e=>{e.preventDefault();document.getElementById(a.dataset.go).scrollIntoView({behavior:'smooth'})});
   history.replaceState(null,'','#s='+k+'&l='+LG); }
