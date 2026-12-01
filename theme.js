@@ -53,10 +53,11 @@
 })();
 
 // text size: the «A+» of the test (localStorage rd_fs, 17…26, base 19) applies to every window — text blocks are zoomed, charts stay as they are
-(function(){ if(/test\.html$/.test(location.pathname)) return;
-  const SEL=/info\.html$/.test(location.pathname)?'#c':/waves\.html$/.test(location.pathname)?'':'#wrap>.card,#cal,#leg,#wrap>.note,#sum,#date';
+(function(){ const PG=location.pathname;
+  const SEL=/test\.html$/.test(PG)?'':/info\.html$/.test(PG)?'#c':/waves\.html$/.test(PG)?'.w>.card,.w>.sub,.w>.note,#mons,.w>h2':'#wrap>.card,#cal,#leg,#wrap>.note,#sum,#date';   // test.html scales by its own --fs variable
   const st=document.createElement('style'); (document.head||document.documentElement).appendChild(st);
   const get=()=>{ try{return +localStorage.getItem('rd_fs')||19}catch(e){return 19} };
-  const ap=()=>{ const z=Math.round(Math.max(.85,Math.min(1.45,get()/19))*100)/100; st.textContent=SEL&&z!==1?SEL+'{zoom:'+z+'}':''; };
-  ap(); window.rdFsNext=()=>{ let f=get(); f=f>=25?17:f+3; f=f===20?19:f; try{localStorage.setItem('rd_fs',f)}catch(e){} ap(); return f; };
-  window.addEventListener('storage',e=>{ if(e.key==='rd_fs') ap(); }); })();
+  const ap=()=>{ try{document.documentElement.style.setProperty('--fs',get()+'px')}catch(e){} const z=Math.round(Math.max(.85,Math.min(1.45,get()/19))*100)/100; st.textContent=SEL&&z!==1?SEL+'{zoom:'+z+'}':''; };
+  ap(); window.rdFsNext=()=>{ const ST=[17,19,22,25], f=ST[(ST.indexOf(get())+1)%ST.length]||19; try{localStorage.setItem('rd_fs',f)}catch(e){} ap(); return f; };
+  window.addEventListener('storage',e=>{ if(e.key==='rd_fs') ap(); });
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden) ap(); }); })();   // another window changed the size → this one follows when shown again
