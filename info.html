@@ -2,7 +2,7 @@
 <html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>Soul Myst</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script><script src="theme.js?v=tpclz0"></script>
+<script src="https://telegram.org/js/telegram-web-app.js"></script><script src="theme.js?v=tpdxrz"></script>
 <script src="infodata.js?v=tpdh8z"></script>
 <style>
 html,body{margin:0;background:#f8f4ea;color:#1f2a4a;font-family:"DejaVu Sans",Roboto,Arial,sans-serif}
@@ -22,11 +22,12 @@ details>div{padding:0 0 10px}
 .sec{background:#fffaf0;border:1px solid #e0d3b0;border-radius:10px;padding:4px 14px 6px;margin:12px 0;scroll-margin-top:60px}
 #bb{text-align:center;padding:10px 0 24px}#bb button{font-size:16px;padding:9px 26px;border:0;border-radius:8px;background:#1f2a4a;color:#fff}
 .upbtn{display:block;width:100%;margin:10px 0 4px;padding:9px;font-size:15px;font-weight:600;border:1px solid #c9a95a;border-radius:10px;background:linear-gradient(#fffdf6,#f1e2bd);color:#1f2a4a}
+#cov{display:none;position:relative;aspect-ratio:2.6/1;border-radius:12px;overflow:hidden;background:#fffaf0;border:1px solid #e3d3ad;margin:0 0 8px}#cov img{position:absolute;right:-3%;top:50%;transform:translateY(-50%);height:122%}#cov .ct{position:absolute;left:16px;top:50%;transform:translateY(-50%);max-width:58%}#cov .ct b{display:block;font:bold 27px/1.15 Georgia,"DejaVu Serif",serif;color:#1f2a4a}#cov .ct small{display:block;margin-top:5px;font-size:13px;line-height:1.3;color:#7a7468}
 </style></head><body>
-<img id="cov" src="cv_help.jpg" alt="" style="display:none;width:100%;height:auto;border-radius:12px;margin:0 0 6px"><div id="tabs"></div><div id="c"></div><div id="bb"><button id="close"></button></div>
+<div id="cov"><img src="ca_help.png" alt=""><div class="ct"><b id="covt"></b><small id="covs"></small></div></div><div id="tabs"></div><div style="text-align:center;margin:0 0 6px"><button id="fsb" onclick="window.rdFsNext&&rdFsNext()" style="font-size:15px;font-weight:bold;padding:5px 14px;border:1px solid #a8863a;border-radius:16px;background:#fffaf0;color:#1f2a4a">A+ размер текста</button></div><div id="c"></div><div id="bb"><button id="close"></button></div>
 <script>
 const q=new URLSearchParams(location.hash.slice(1)), LG=q.get('l')||'ru', D=INF[LG]||INF.ru;
-if(LG==='ru') document.getElementById('cov').style.display='block';   // temporary section cover, ru only
+{ const CV={ru:['Справка','Методика, глоссарий, ответы'],en:['Help','Method, glossary, answers'],es:['Ayuda','Método, glosario, respuestas'],pt:['Ajuda','Método, glossário, respostas']}[LG]||['Справка','Методика, глоссарий, ответы']; document.getElementById('covt').textContent=CV[0]; document.getElementById('covs').textContent=CV[1]; document.getElementById('cov').style.display='block'; }
 const TL={ru:['Методика','О системе','Глоссарий','Вопросы и ответы','Закрыть','Разделы'],en:['Methodology','About','Glossary','FAQ','Close','Sections'],
  es:['Metodología','Sobre el sistema','Glosario','Preguntas','Cerrar','Secciones'],pt:['Metodologia','Sobre o sistema','Glossário','Perguntas','Fechar','Seções']}[LG]||['Методика','О системе','Глоссарий','Вопросы и ответы','Закрыть','Разделы'];
 const KEYS=['method','about','gl','fq'];
