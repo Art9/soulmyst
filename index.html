@@ -57,7 +57,7 @@ svg{width:100%;height:auto;display:block;touch-action:pan-y}
 .upbtn{display:block;width:100%;margin:10px 0 4px;padding:9px;font-size:15px;font-weight:600;border:1px solid #c9a95a;border-radius:10px;background:linear-gradient(#fffdf6,#f1e2bd);color:#1f2a4a}
 </style></head><body><div id="wrap">
 <div id="old"></div><h1 id="h"></h1><div id="who"></div><div id="ppl"></div><div id="tzb" class="card" style="display:none;text-align:center"></div><div id="date"></div><div id="goto"><input type="text" id="gin" inputmode="decimal" maxlength="14" autocomplete="off"><button id="gok"></button><button id="gcal" class="l">📅</button><input type="date" id="gdt" style="position:absolute;opacity:0;width:1px;height:1px;pointer-events:none"><div id="gerr"></div></div><div id="tabs"></div><div id="hint"></div>
-<div id="yr" style="display:none;margin:2px 0 8px"></div><svg id="c" viewBox="0 0 1080 1215"></svg><div class="note" id="bars" style="margin-top:0"></div>
+<div id="yr" style="display:none;margin:2px 0 8px"></div><svg id="c" viewBox="0 0 1080 1215"></svg><div class="note" id="cyn" style="display:none;margin-top:0"></div><div class="note" id="bars" style="margin-top:0"></div>
 <div class="nav"><button id="pv">◀ 7</button><button id="td"></button><button id="nx">7 ▶</button></div><div class="nav" id="vsw" style="display:none"></div><div class="card" id="wv" style="display:none"></div>
 <div class="card" id="lun"></div><div class="card" id="bio"></div><div id="leg"></div><div class="note" id="note" style="margin:4px 0 6px"></div><div class="sum" id="sum"></div><div class="nav" id="bb"></div>
 </div>
@@ -120,13 +120,34 @@ const now=new Date(), today=pd(q.get('d'))||Date.UTC(now.getFullYear(),now.getMo
 // group mode: m=Name~YYYY-MM-DD|Name~YYYY-MM-DD ; single mode: b=YYYY-MM-DD
 const members=(q.get('m')||'').split('|').map(s=>s.split('~')).filter(a=>a.length>=2&&pd(a[1])!=null).map(([n,b,r,x])=>({n,b,r,x,t0:(today-pd(b))/DAY,w:cwOf(r)}));
 const GROUP=members.length>=2, EMB=GROUP&&q.get('emb')==='1', WM=q.get('w')==='1'&&members.length<2;
-let MYW=cwOf(q.get('r')), t0=GROUP?0:((today-(pd(q.get('b'))??today))/DAY);   // let: the person switcher changes them
+let MYW=cwOf(q.get('r')), t0=GROUP?0:((today-(pd(q.get('b'))??today))/DAY); var T0ME=t0;   // let: the person switcher changes them
 const BEFORE=10,N=21,W=1080,L=84,R=1064,TT=78,B=1095,CW=(R-L)/N,MID=(TT+B)/2,AMP=(B-TT)/2-12;
 let PIN=false, center=0, sel=0, tab=-2, ptab=-2;   // (reset to -1 below for the personal chart)            // -2 = all rhythms of all members, -1 = overall tone, 0..6 = one rhythm
 const DASH=['','22 10','5 9','24 8 5 8','12 6','2 6'];
 const val=(t,p)=>Math.sin(2*Math.PI*t/p);
 const crit=(t,p)=>{const h=p/2,r=((t%h)+h)%h;return Math.min(r,h-r)<=0.5};
 const avg7=t=>P.reduce((a,p)=>a+val(t,p),0)/P.length;
+// 🌸 cycle layer (cycphase.mjs, keep in sync): Физ' = Физ + w·A·Ph(d), Эмоц' = Эмоц + w·A·Ph(d); her own chart only, never shared links
+const CY=(()=>{const v=q.get('cy');if(!v||q.get('sh')==='1')return null;const a=v.split('.');const s=a[0].split('_').map(x=>Date.UTC(+x.slice(0,4),+x.slice(4,6)-1,+x.slice(6,8))).filter(x=>!isNaN(x));
+  if(!s.length)return null;return {s,L:+a[1]||28,LP:+a[2]||14,P:+a[3]||5,w:(+a[4]||0)/100,ov:+a[5]||0};})();
+const CYN={ru:['🌸 Полоса внизу — фазы цикла: 🩸 месячные · розовый — после них · зелёный — овуляция (рамка — окно зачатия) · жёлтый — вторая половина · сиреневый — перед месячными; бледнее — прогноз.',w=>`Физический и Эмоциональный показаны с учётом цикла (сила влияния у вас ${w}%), пунктир — без него.`],
+  en:['🌸 The strip below shows cycle phases: 🩸 period · pink — after it · green — ovulation (frame — fertile window) · yellow — second half · lilac — before the period; paler — forecast.',w=>`Physical and Emotional include the cycle (its influence for you: ${w}%), dotted — without it.`],
+  es:['🌸 La franja de abajo son las fases del ciclo: 🩸 regla · rosa — después · verde — ovulación (marco — ventana fértil) · amarillo — segunda mitad · lila — antes de la regla; más pálido — previsión.',w=>`Físico y Emocional incluyen el ciclo (su influencia en usted: ${w}%), punteado — sin él.`],
+  pt:['🌸 A faixa abaixo mostra as fases do ciclo: 🩸 menstruação · rosa — depois · verde — ovulação (moldura — janela fértil) · amarelo — segunda metade · lilás — antes da menstruação; mais claro — previsão.',w=>`Físico e Emocional incluem o ciclo (influência em você: ${w}%), pontilhado — sem ele.`]};
+const CYA=10, CYC=['#d9534f','#f2a7c3','#5cb85c','#e8c46a','#9b7fd1'];
+function cyPh(n,L,P,ov){const k=[[1,-.7],[Math.max(2,P),-.3],[Math.max(P+2,ov-5),.5],[ov,1],[Math.min(ov+3,L-6),.3],[Math.max(ov+4,L-5),0],[Math.max(ov+5,L-2),-.8],[L+1,-.7]];
+  for(let i=0;i<k.length-1;i++){const[a,va]=k[i],[b,vb]=k[i+1];if(n>=a&&n<=b){if(b===a)return vb;const f=(1-Math.cos(Math.PI*(n-a)/(b-a)))/2;return va+(vb-va)*f;}}return -.7;}
+// cycle day for an absolute UTC-midnight day: {n,L,P,ov} or null (before her first mark)
+function cyDay(t){if(!CY)return null;const s=CY.s,i=s.findIndex(x=>x<=t);if(i<0)return null;const n0=Math.floor((t-s[i])/DAY)+1;
+  if(i>0){const L=Math.round((s[i-1]-s[i])/DAY);return {n:n0,L,P:CY.P,ov:Math.max(CY.P+3,L-CY.LP)};}
+  const Lc=CY.ov?Math.min(45,Math.max(20,CY.ov+CY.LP)):CY.L;if(n0<=Lc)return {n:n0,L:Lc,P:CY.P,ov:CY.ov||Math.max(CY.P+3,Lc-CY.LP)};
+  const n=((n0-Lc-1)%CY.L)+1;return {n,L:CY.L,P:CY.P,ov:Math.max(CY.P+3,CY.L-CY.LP),fut:1};}
+const cyPhase=c=>c.n<=c.P?0:c.n>=c.L-5?4:(c.n>=c.ov-2&&c.n<=c.ov+2)?2:c.n<c.ov?1:3;
+const cySoft=(v,s)=>v+s*(1-v*v);   // full shift mid-scale, fading to zero at the peaks: stays monotonic and inside 0…100 %
+const cyOn=()=>CY&&!GROUP&&t0===T0ME;
+// shift of Физ/Эмоц in curve units (100 % = 2 units); d = days from today, fractional allowed
+const cyShift=d=>{if(!cyOn())return 0;const t=today+Math.floor(d+.5)*DAY,c=cyDay(t);if(!c)return 0;
+  const p=cyPh(c.n+(d+.5-Math.floor(d+.5))-.5,c.L,c.P,c.ov);return CY.w*CYA*p/50;};
 // ---- crisis zones (same as crisis.mjs on the server) ----
 const Z={HI:95,LO:5,MID:5};
 const zoneOf=(v,up)=>v>=Z.HI?(up?'hi':null):v<=Z.LO?(up?null:'lo'):Math.abs(v-50)<=Z.MID?'mid':null;   // after the peak/trough is passed the day no longer counts
@@ -159,8 +180,8 @@ const TS=()=>GROUP?members.map(m=>m.t0):[t0];
 const WS=()=>GROUP?members.map(m=>m.w):[MYW];
 const dayScore=d=>score(TS().map(t=>t+d));
 function series(){
-  if(!GROUP){ if(ptab===-1) return [{name:X.all,sub:'',col:'#1f2a4a',w:1,f:d=>avg7(t0+d),crit:d=>P.filter(p=>crit(t0+d,p)).length}];   // personal: chips like the circle chart
-    return P.map((p,k)=>({name:X.n[k][0],sub:X.n[k][1],col:COL[k],w:MYW[k],f:d=>val(t0+d,p),crit:d=>crit(t0+d,p)})).filter((_,k)=>ptab<0||k===ptab); }
+  if(!GROUP){ if(ptab===-1) return [{name:X.all,sub:'',col:'#1f2a4a',w:1,f:d=>avg7(t0+d)+(cySoft(val(t0+d,P[0]),cyShift(d))-val(t0+d,P[0])+cySoft(val(t0+d,P[1]),cyShift(d))-val(t0+d,P[1]))/7,crit:d=>P.filter(p=>crit(t0+d,p)).length}];   // personal: chips like the circle chart
+    return P.map((p,k)=>({name:X.n[k][0],sub:X.n[k][1],col:COL[k],w:MYW[k],f:k<2?d=>cySoft(val(t0+d,p),cyShift(d)):d=>val(t0+d,p),f0:k<2&&cyOn()?d=>val(t0+d,p):null,crit:d=>crit(t0+d,p)})).filter((_,k)=>ptab<0||k===ptab); }
   if(tab===-2){const out=[];members.forEach((m,i)=>P.forEach((p,k)=>out.push({name:members.length<=2?X.n[k][0]:m.n,noLabel:members.length>2,mi:i,k,col:COL[k],w:m.w[k],dash:DASH[i%DASH.length],f:d=>val(m.t0+d,p),crit:d=>crit(m.t0+d,p)})));return out;}
   return members.map((m,i)=>({name:m.n,sub:'',col:MCOL[i%MCOL.length],
     f:tab<0?d=>avg7(m.t0+d):d=>val(m.t0+d,P[tab]),w:tab<0?1:m.w[tab],
@@ -211,6 +232,7 @@ function labels(S){ // names drawn along curves where they are farthest from oth
   }); return out; }
 function draw(){
   const S=series(); let s='<rect width="1080" height="1215" fill="#f9f5eb"/>';
+  {const cn=el('cyn');if(cn){const on=cyOn()&&(ptab<2);cn.style.display=cyOn()?'block':'none';const T=CYN[q.get('l')]||CYN.ru;cn.textContent=cyOn()?T[0]+(on?' '+T[1](Math.round(CY.w*100)):''):'';}}
   const sx=L+(sel-center+BEFORE)*CW, GW=CW*0.7;
   s+=`<defs><linearGradient id="gl"><stop offset="0" stop-color="#8fbde8" stop-opacity="0"/><stop offset="1" stop-color="#8fbde8" stop-opacity="${NTH?.22:.45}"/></linearGradient><linearGradient id="gr"><stop offset="0" stop-color="#8fbde8" stop-opacity="${NTH?.22:.45}"/><stop offset="1" stop-color="#8fbde8" stop-opacity="0"/></linearGradient></defs>`;
   s+=`<rect x="${sx-GW}" y="${TT}" width="${GW}" height="${B-TT+80}" fill="url(#gl)"/><rect x="${sx+CW}" y="${TT}" width="${GW}" height="${B-TT+80}" fill="url(#gr)"/><rect x="${sx}" y="${TT}" width="${CW}" height="${B-TT+80}" fill="#a9cdf2" opacity="${NTH?.32:.75}"/>`;
@@ -239,13 +261,17 @@ function draw(){
     s+=`<text x="${cx}" y="${B+70}" fill="${c}" font-size="${X.wd[0].length>2?21:24}" font-weight="${fw}" text-anchor="middle">${X.wd[dt.getUTCDay()]}</text>`;
     { const w=winAt(d); if(w) s+=`<rect x="${L+i*CW}" y="${TT}" width="${CW}" height="${B-TT}" fill="${w.type==='hi'?'#e8b923':(NTH?'#7464b8':'#5b3f99')}" opacity="${w.type==='hi'?(NTH?.12:.16):(NTH?.13:.13)}"/><rect x="${L+i*CW}" y="${TT}" width="${CW}" height="10" fill="${w.type==='hi'?'#d4a017':'#5b3f99'}"/>`;
       {const cv=wins().find(o=>o.conv===d);if(cv) s+=`<line x1="${cx}" y1="${TT}" x2="${cx}" y2="${B}" stroke="#7a5c00" stroke-width="3" stroke-dasharray="10 8" opacity=".7"/><text x="${cx}" y="${TT+34}" font-size="26" text-anchor="middle" fill="#7a5c00">${cv.type==='hi'?'↗':'↘'}</text>`;} }
+    if(cyOn()){const c=cyDay(today+d*DAY);if(c){const ph=cyPhase(c),fw=c.n>=c.ov-5&&c.n<=c.ov;s+=`<rect x="${L+i*CW+1}" y="1180" width="${CW-2}" height="30" rx="6" fill="${CYC[ph]}" opacity="${c.fut?.45:.8}"${fw?' stroke="#2e7d5b" stroke-width="3"':''}/>`;
+      const ic=c.n<=c.P?'🩸':c.n===c.ov?'🥚':'';if(ic)s+=`<text x="${cx}" y="1204" font-size="20" text-anchor="middle">${ic}</text>`;}}
     const avg=S.reduce((a,sr)=>a+sr.f(d),0)/S.length, h=Math.abs(avg)*AMP;
     s+=`<rect x="${L+i*CW+3}" y="${avg>=0?MID-h:MID}" width="${CW-6}" height="${h}" fill="${avg>=0?(NTH?'#3f9a6c':'#2e8b57'):(NTH?'#b0564a':'#c9573d')}" opacity="${NTH?.28:.55}"/>`;
   }
   s+=`<line x1="${L}" y1="${MID}" x2="${R}" y2="${MID}" stroke="#a8863a" stroke-width="2"/>`;
+  S.forEach(sr=>{if(!sr.f0)return;const pts=[];for(let d=center-BEFORE-.5;d<=center-BEFORE+N-.5+1e-9;d+=.25)pts.push(x(d).toFixed(1)+','+y(sr.f0(d)).toFixed(1));
+    s+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${sr.col}" stroke-width="3" stroke-opacity=".45" stroke-dasharray="4 10" stroke-linecap="round"/>`;});   // 🌸 dashed = the same rhythm without the cycle
   S.forEach(sr=>{const pts=[];for(let d=center-BEFORE-.5;d<=center-BEFORE+N-.5+1e-9;d+=.125)pts.push(x(d).toFixed(1)+','+y(sr.f(d)).toFixed(1));
     const ww=sr.w??1;s+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${sr.col}" stroke-width="${(sr.dash!==undefined?4.5:6.5)*(ww<.3?.55:ww<.7?.8:1)}" stroke-opacity="${(ww<.3?.28:ww<.7?.6:1)*(WM?.4:1)}" stroke-linejoin="round"${sr.dash?` stroke-dasharray="${sr.dash}"`:''}/>`;});
-  if(!(GROUP&&tab===-1)) S.forEach(sr=>{for(let d=center-BEFORE;d<center-BEFORE+N;d++){const v=(sr.f(d)+1)*50,z=sr.crit&&sr.crit(d)===true?'mid':zoneOf(v,sr.f(d+.02)>sr.f(d));if(!z||(sr.w??1)<.3)continue;const X0=x(d),Y0=y(sr.f(d));
+  if(!(GROUP&&tab===-1)) S.forEach(sr=>{for(let d=center-BEFORE;d<center-BEFORE+N;d++){const F=sr.f0||sr.f,v=(F(d)+1)*50,z=sr.crit&&sr.crit(d)===true?'mid':zoneOf(v,F(d+.02)>F(d));if(!z||(sr.w??1)<.3)continue;const X0=x(d),Y0=y(sr.f(d));
     s+=z==='mid'?`<path d="M${X0-9} ${Y0-9}L${X0+9} ${Y0+9}M${X0+9} ${Y0-9}L${X0-9} ${Y0+9}" stroke="${sr.col}" stroke-width="5" stroke-linecap="round"/>`
       :z==='hi'?`<path d="M${X0} ${Y0-13}L${X0+11} ${Y0+7}L${X0-11} ${Y0+7}Z" fill="${sr.col}" stroke="#fff" stroke-width="2"/>`:`<path d="M${X0} ${Y0+13}L${X0+11} ${Y0-7}L${X0-11} ${Y0-7}Z" fill="${sr.col}" stroke="#fff" stroke-width="2"/>`;}});
   if(WM) s+=wmOverlay(S);
