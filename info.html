@@ -23,9 +23,10 @@ details>div{padding:0 0 10px}
 #bb{text-align:center;padding:10px 0 24px}#bb button{font-size:16px;padding:9px 26px;border:0;border-radius:8px;background:#1f2a4a;color:#fff}
 .upbtn{display:block;width:100%;margin:10px 0 4px;padding:9px;font-size:15px;font-weight:600;border:1px solid #c9a95a;border-radius:10px;background:linear-gradient(#fffdf6,#f1e2bd);color:#1f2a4a}
 </style></head><body>
-<div id="tabs"></div><div id="c"></div><div id="bb"><button id="close"></button></div>
+<img id="cov" src="cv_help.jpg" alt="" style="display:none;width:100%;height:auto;border-radius:12px;margin:0 0 6px"><div id="tabs"></div><div id="c"></div><div id="bb"><button id="close"></button></div>
 <script>
 const q=new URLSearchParams(location.hash.slice(1)), LG=q.get('l')||'ru', D=INF[LG]||INF.ru;
+if(LG==='ru') document.getElementById('cov').style.display='block';   // temporary section cover, ru only
 const TL={ru:['Методика','О системе','Глоссарий','Вопросы и ответы','Закрыть','Разделы'],en:['Methodology','About','Glossary','FAQ','Close','Sections'],
  es:['Metodología','Sobre el sistema','Glosario','Preguntas','Cerrar','Secciones'],pt:['Metodologia','Sobre o sistema','Glossário','Perguntas','Fechar','Seções']}[LG]||['Методика','О системе','Глоссарий','Вопросы и ответы','Закрыть','Разделы'];
 const KEYS=['method','about','gl','fq'];
