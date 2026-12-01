@@ -54,11 +54,12 @@ svg{width:100%;height:auto;display:block;touch-action:pan-y}
 .sum{text-align:center;font-size:16px;margin:10px 0 2px}
 .card{background:#fffaf0;border:1px solid #e0d3b0;border-radius:10px;padding:10px 12px;margin:10px 0;font-size:15px;line-height:1.45}.card h3{margin:0 0 6px;font-size:17px;font-family:Georgia,"DejaVu Serif",serif}.rt{font-size:14px;color:#4a4030;margin-top:4px;line-height:1.4}
 .note{text-align:center;color:#7a7468;font-size:13px;margin-top:8px}
+#cal{margin:4px 0 10px;background:#fffaf0;border:1px solid #e3d3ad;border-radius:12px;padding:8px 6px 6px}#cal .ch{text-align:center;font-weight:bold;font-size:15px;margin:0 0 6px}#cal .g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}#cal .w{text-align:center;font-size:12px;color:#7a7468}#cal .w.su{color:#a23b22}#cal .c{position:relative;height:50px;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;border:2px solid transparent;box-sizing:border-box}#cal .c b{font-size:17px;line-height:1.1}#cal .c i{font-style:normal;font-size:12px;line-height:1.2;min-height:14px}#cal .c.t b{text-decoration:underline}#cal .c.s{border-color:#1f2a4a;box-shadow:0 0 0 1px #1f2a4a}#cal .c.su b{color:#a23b22}#cal .lg{text-align:center;font-size:12px;color:#7a7468;margin-top:6px;line-height:1.5}
 .upbtn{display:block;width:100%;margin:10px 0 4px;padding:9px;font-size:15px;font-weight:600;border:1px solid #c9a95a;border-radius:10px;background:linear-gradient(#fffdf6,#f1e2bd);color:#1f2a4a}
 </style></head><body><div id="wrap">
 <div id="old"></div><h1 id="h"></h1><div id="who"></div><div id="ppl"></div><div id="tzb" class="card" style="display:none;text-align:center"></div><div id="date"></div><div id="goto"><input type="text" id="gin" inputmode="decimal" maxlength="14" autocomplete="off"><button id="gok"></button><button id="gcal" class="l">📅</button><input type="date" id="gdt" style="position:absolute;opacity:0;width:1px;height:1px;pointer-events:none"><div id="gerr"></div></div><div id="tabs"></div><div id="hint"></div>
 <div id="yr" style="display:none;margin:2px 0 8px"></div><svg id="c" viewBox="0 0 1080 1215"></svg><div class="note" id="cyn" style="display:none;margin-top:0"></div><div class="note" id="bars" style="margin-top:0"></div>
-<div class="nav"><button id="pv">◀ 7</button><button id="td"></button><button id="nx">7 ▶</button></div><div class="nav" id="vsw" style="display:none"></div><div class="card" id="wv" style="display:none"></div>
+<div class="nav"><button id="pv">◀ 7</button><button id="td"></button><button id="nx">7 ▶</button></div><div id="cal" style="display:none"></div><div class="nav" id="vsw" style="display:none"></div><div class="card" id="wv" style="display:none"></div>
 <div class="card" id="cyd" style="display:none"></div><div class="card" id="lun"></div><div class="card" id="bio"></div><div id="leg"></div><div class="note" id="note" style="margin:4px 0 6px"></div><div class="sum" id="sum"></div><div class="nav" id="bb"></div>
 </div>
 <script>
@@ -234,6 +235,7 @@ function labels(S){ // names drawn along curves where they are farthest from oth
     if(best&&best.score>FS*.5){placed.push(best.box);out+=`<text x="${best.cx}" y="${best.cy+FS*.36+(sr.dy||0)}" transform="rotate(${best.ang*180/Math.PI} ${best.cx} ${best.cy})" font-size="${FS}" font-weight="bold" fill="${sr.col}" stroke="#f8f4ea" stroke-width="7" paint-order="stroke" text-anchor="middle">${best.txt.replace(/</g,'&lt;')}</text>`;}
   }); return out; }
 function draw(){
+  if(!WM&&!EMB){ const wd=(new Date(today+center*DAY).getUTCDay()+6)%7; center+=3-wd; }   // 📅 the chart = exactly 3 calendar weeks, Monday first (center is the Thursday of the middle week)
   const S=series(); let s='<rect width="1080" height="1215" fill="#f9f5eb"/>'; CYL=[];
   {const cn=el('cyn');if(cn){const on=cyOn()&&(ptab<2);cn.style.display=cyOn()?'block':'none';const T=CYN[q.get('l')]||CYN.ru;cn.textContent=cyOn()?T[0]+(on?' '+T[1](Math.round(CY.w*100)):''):'';}}
   const sx=L+(sel-center+BEFORE)*CW, GW=CW*0.7;
@@ -291,7 +293,9 @@ function draw(){
     const pcD=GROUP?members.reduce((a,m)=>a+apc(m.t0+sel),0)/members.length:apc(t0+sel);
     if(sel!==0&&0>=center-BEFORE&&0<center-BEFORE+N) s+=tri(0,'none','#9a9385');
     s+=tri(sel,pcD>=60?'#2e8b57':pcD>=40?'#e0a800':'#c62828','#fff'); }
-  el('c').innerHTML=s;
+  if(!WM&&!EMB){ const dt=new Date(today+sel*DAY), tx='◆ '+dt.getUTCDate()+' '+X.mon[dt.getUTCMonth()].slice(0,3)+', '+X.wd[dt.getUTCDay()], wv=tx.length*18+30, cx=Math.max(L+wv/2+2,Math.min(R-wv/2-2,x(sel)));   // ◆ label of the chosen day; drag the finger to move it
+    s+=`<rect x="${cx-wv/2}" y="${TT+4}" width="${wv}" height="48" rx="24" fill="#1f2a4a" stroke="#fff" stroke-width="3"/><text x="${cx}" y="${TT+38}" font-size="31" font-weight="bold" fill="#fff" text-anchor="middle">${tx}</text>`; }
+  el('c').innerHTML=s; calDraw();
   const dt=new Date(today+sel*DAY); el('date').textContent=(PIN?'📌 ':'')+X.fd(dt.getUTCDate(),X.mon[dt.getUTCMonth()],dt.getUTCFullYear())+' · '+X.wd[dt.getUTCDay()];
   { const RL={ru:[n=>'через '+n+' дн.',n=>n+' дн. назад'],en:[n=>'in '+n+(n>1?' days':' day'),n=>n+(n>1?' days':' day')+' ago'],es:[n=>'en '+n+(n>1?' días':' día'),n=>'hace '+n+(n>1?' días':' día')],pt:[n=>'em '+n+(n>1?' dias':' dia'),n=>'há '+n+(n>1?' dias':' dia')]}[q.get('l')]||null;
     const rl=RL||[n=>'через '+n+' дн.',n=>n+' дн. назад'], dE=el('date');   // not today → a coloured pill «📅 date · in N days», so nobody mistakes it for today
@@ -479,6 +483,27 @@ function dayCards(){ const ok=DL&&!WM; { const cd=el('cyd'), hh=ok&&!GROUP?cyHtm
   el('bm').onclick=()=>go('menu'); if(SH&&!(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData)) el('bm').style.display='none';   // shared chart in a plain browser: no bot menu
   if(!GROUP&&!SH) el('bd').onclick=()=>go('addperson'); window._go=go;
   if(GROUP&&!EMB&&q.get('wz')){ const b=document.createElement('button'); b.textContent='🌊 Волны на год'; b.onclick=()=>{ location.href='waves.html?v='+(q.get('wv')||'1')+'#'+location.hash.slice(1); }; const v=el('vsw'); v.appendChild(b); v.style.display=''; } }
+// ---- 📅 calendar under the chart: exactly the chart's 21 days, weeks from Monday; cell colour = tone of the day (same as the ▲ marker) ----
+const CALT={ru:{lg:'🟩 подъём · 🟨 середина · 🟥 спад · ⚡ напряжённый день · ✨ окно силы · 🌙 тишина',st:'★ лучший день для вас вместе — самый высокий общий фон за 2 недели',cy:'🩸 месячные · 🥚 окно зачатия',tap:'Нажмите на день — он откроется на графике'},
+  en:{lg:'🟩 rising · 🟨 middle · 🟥 low · ⚡ tense day · ✨ power window · 🌙 quiet',st:'★ best day for you together — the highest shared background in 2 weeks',cy:'🩸 period · 🥚 fertile window',tap:'Tap a day to open it on the chart'},
+  es:{lg:'🟩 subida · 🟨 medio · 🟥 bajada · ⚡ día tenso · ✨ ventana de fuerza · 🌙 calma',st:'★ mejor día para ustedes juntos — el fondo común más alto en 2 semanas',cy:'🩸 regla · 🥚 ventana fértil',tap:'Toque un día para abrirlo en el gráfico'},
+  pt:{lg:'🟩 alta · 🟨 meio · 🟥 baixa · ⚡ dia tenso · ✨ janela de força · 🌙 calma',st:'★ melhor dia para vocês juntos — o fundo comum mais alto em 2 semanas',cy:'🩸 menstruação · 🥚 janela fértil',tap:'Toque num dia para abri-lo no gráfico'}};
+const dayPc=d=>GROUP?members.reduce((a,m)=>a+apc(m.t0+d),0)/members.length:apc(t0+d);
+// ★ (circle only): the highest common background within ±7 days, mean ≥52 %, nobody below 45 %, no ⚡ (≈ one day a month)
+const isStar=(d,th)=>{ if(!GROUP) return false; const m=dayPc(d); if(m<52||members.some(x=>apc(x.t0+d)<45)||dayScore(d)>=th) return false; for(let k=-7;k<=7;k++) if(k&&dayPc(d+k)>m) return false; return true; };
+function calDraw(){ const box=el('cal'); if(!box) return; if(WM||EMB){ box.style.display='none'; return; }
+  const T=CALT[LG]||CALT.ru, th=thr(TS()), d0=center-BEFORE, cols=NTH?['#2f5a40','#5a5024','#5e302b']:['#cdeccf','#f7e7a1','#f6c6bc'];
+  const fm=d=>{const t=new Date(today+d*DAY);return t.getUTCDate()+' '+X.mon[t.getUTCMonth()]};
+  let h=`<div class="ch">📅 ${fm(d0)} – ${fm(d0+N-1)}</div><div class="g">`+[1,2,3,4,5,6,0].map(k=>`<div class="w${k?'':' su'}">${X.wd[k]}</div>`).join('');
+  let star=0, cyc=0;
+  for(let i=0;i<N;i++){ const d=d0+i, dt=new Date(today+d*DAY), pc=dayPc(d), ic=[];
+    if(dayScore(d)>=th) ic.push('⚡');
+    if(isStar(d,th)){ ic.push('★'); star=1; }
+    if(cyOn()){ const c=cyDay(today+d*DAY); if(c){ if(c.n<=c.P){ ic.push('🩸'); cyc=1; } else if(c.n>=c.ov-5&&c.n<=c.ov){ ic.push('🥚'); cyc=1; } } }
+    const w=winAt(d); if(w) ic.push(w.type==='hi'?'✨':'🌙');
+    h+=`<div class="c${d===0?' t':''}${d===sel?' s':''}${dt.getUTCDay()===0?' su':''}" data-d="${d}" style="background:${cols[pc>=60?0:pc>=40?1:2]}"><b>${dt.getUTCDate()}</b><i>${ic.slice(0,2).join('')}</i></div>`; }
+  box.innerHTML=h+`</div><div class="lg">${T.lg}${star?'<br>'+T.st:''}${cyc?'<br>'+T.cy:''}<br>${T.tap}</div>`; box.style.display='';
+  if(!box.onclick) box.onclick=ev=>{ const c=ev.target.closest('.c'); if(!c) return; if(box._sw&&Date.now()-box._sw<400) return; const d=+c.dataset.d; if(d===sel) return; sel=d; PIN=false; draw(); try{Telegram.WebApp.HapticFeedback.selectionChanged()}catch(e){} }; }
 const svg=el('c');
 function pick(ev){const r=svg.getBoundingClientRect(),px=(ev.clientX-r.left)/r.width*W,i=Math.max(0,Math.min(N-1,Math.floor((px-L)/CW))),ns=center-BEFORE+i;
   if(ns!==sel){sel=ns;draw();if(EMB)try{parent.postMessage({t:'sel',sel},'*')}catch(e){}try{Telegram.WebApp.HapticFeedback.selectionChanged()}catch(e){}}}
@@ -490,7 +515,15 @@ function hDrag(node,act){ let g=null;
     if(g.m==='h') act(e); });
   node.addEventListener('pointerup',e=>{ if(g&&!g.m) act(e); g=null; }); node.addEventListener('pointercancel',()=>g=null); }
 hDrag(svg,pick);
-el('pv').onclick=()=>{center-=7;sel-=7;draw()};el('nx').onclick=()=>{center+=7;sel+=7;draw()};el('td').onclick=()=>{center=0;sel=0;PIN=false;draw()};
+const W3={ru:['◀ 3 нед','3 нед ▶'],en:['◀ 3 wk','3 wk ▶'],es:['◀ 3 sem','3 sem ▶'],pt:['◀ 3 sem','3 sem ▶']}[LG]||['◀ 3 нед','3 нед ▶'];
+const step3=k=>{center+=21*k;sel+=21*k;draw();try{Telegram.WebApp.HapticFeedback.selectionChanged()}catch(e){}};   // the chart and the calendar always move by whole 3 weeks
+if(!EMB){ el('pv').textContent=W3[0]; el('nx').textContent=W3[1]; }
+el('pv').onclick=()=>step3(-1);el('nx').onclick=()=>step3(1);
+// swipe across the calendar = ±3 weeks (a tap still picks the day)
+{ const cb=el('cal'); let g=null; cb.style.touchAction='pan-y';
+  cb.addEventListener('pointerdown',e=>{g={x:e.clientX,y:e.clientY}}); cb.addEventListener('pointercancel',()=>g=null);
+  cb.addEventListener('pointerup',e=>{ if(!g) return; const dx=e.clientX-g.x,dy=e.clientY-g.y; g=null; if(Math.abs(dx)>45&&Math.abs(dx)>1.5*Math.abs(dy)){ cb._sw=Date.now(); step3(dx<0?1:-1); } }); }
+el('td').onclick=()=>{center=0;sel=0;PIN=false;draw()};
 // ---- jump to any date: from the birth date (circle: the youngest member's) but not before 15.10.1582, up to 31.12.2100 ----
 { const GT={ru:['Показать','Не понял дату. Например: 3.3 или 3.3.2027','Такой даты нет','Это раньше даты рождения ','Дата не может быть позже 31.12.2100','📌 выбранная дата'],en:['Show','Could not read the date. E.g. 3.3 or 3.3.2027','No such date','This is before the date of birth ','The date cannot be later than 31.12.2100','📌 chosen date'],es:['Mostrar','Escribe una fecha: DD.MM.AAAA','Esa fecha no existe','Es anterior a la fecha de nacimiento ','La fecha no puede ser posterior al 31.12.2100','📌 fecha elegida'],pt:['Mostrar','Digite uma data: DD.MM.AAAA','Essa data não existe','É anterior à data de nascimento ','A data não pode ser posterior a 31.12.2100','📌 data escolhida']}[q.get('l')]||0;
   const G=GT||['Показать','Не понял дату. Например: 3.3 или 3.3.2027','Такой даты нет','Это раньше даты рождения ','Дата не может быть позже 31.12.2100','📌 выбранная дата'];
