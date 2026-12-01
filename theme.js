@@ -51,3 +51,12 @@
     let ac; const click=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)(); const o=ac.createOscillator(),g=ac.createGain(); o.frequency.value=880; g.gain.setValueAtTime(.06,ac.currentTime); g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.06); o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime+.07)}catch(e){}};
     document.addEventListener('click',e=>{ if(!e.target.closest||!e.target.closest('button,a,[role=button],.tab,.chip')) return; if(ui.vb&&H) try{H.impactOccurred('light')}catch(_){} if(ui.sd) click(); },true); }
 })();
+
+// text size: the «A+» of the test (localStorage rd_fs, 17…26, base 19) applies to every window — text blocks are zoomed, charts stay as they are
+(function(){ if(/test\.html$/.test(location.pathname)) return;
+  const SEL=/info\.html$/.test(location.pathname)?'#c':/waves\.html$/.test(location.pathname)?'':'#wrap>.card,#cal,#leg,#wrap>.note,#sum,#date';
+  const st=document.createElement('style'); (document.head||document.documentElement).appendChild(st);
+  const get=()=>{ try{return +localStorage.getItem('rd_fs')||19}catch(e){return 19} };
+  const ap=()=>{ const z=Math.round(Math.max(.85,Math.min(1.45,get()/19))*100)/100; st.textContent=SEL&&z!==1?SEL+'{zoom:'+z+'}':''; };
+  ap(); window.rdFsNext=()=>{ let f=get(); f=f>=25?17:f+3; f=f===20?19:f; try{localStorage.setItem('rd_fs',f)}catch(e){} ap(); return f; };
+  window.addEventListener('storage',e=>{ if(e.key==='rd_fs') ap(); }); })();
