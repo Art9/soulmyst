@@ -21,7 +21,16 @@
   const pal=P[th]; if(!pal) return hap();
   const S=pal.S||pal, T=pal.T||pal;
   const norm=c=>c.toLowerCase(), rx=/#[0-9a-fA-F]{8}\b|#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b/g;
-  const mapIn=(v,M)=>v.replace(rx,c=>{c=norm(c); if(c.length===9){const m=M[c.slice(0,7)]; return m?m+c.slice(7):c} return M[c]||c});
+  // night: colours missing from the maps are converted automatically — light surfaces → dark (same hue), dark text → light,
+  // so a newly added light box never shows light-on-light text again
+  const hx=c=>{c=c.slice(1); if(c.length===3) c=c.split('').map(x=>x+x).join(''); return [0,2,4].map(i=>parseInt(c.slice(i,i+2),16))};
+  const toHex=a=>'#'+a.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
+  const lum=a=>(.2126*a[0]+.7152*a[1]+.0722*a[2])/255, mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+  const auto=(c,M)=>{ if(th!=='night') return c; const a=hx(c), L=lum(a);
+    if(M===S&&L>.78) return toHex(mix(a,[30,36,54],.86));        // light surface / border → dark, keeps a hint of its tint
+    if(M===T&&L<.42) return toHex(mix(a,[230,233,242],.72));      // dark text → light
+    return c; };
+  const mapIn=(v,M)=>v.replace(rx,c=>{c=norm(c); if(c.length===9){const k=c.slice(0,7),m=M[k]||auto(k,M); return m+c.slice(7)} return M[c]||(c.length===7||c.length===4?auto(c,M):c)});
   // CSS text: colour of `color:` → T, everything else → S
   const css=t=>t.replace(/([a-z-]+)\s*:\s*([^;{}"]*)/gi,(m,p,v)=>p+':'+mapIn(v,/^(color|-webkit-text-fill-color)$/i.test(p)?T:S));
   const isTxt=e=>/^(text|tspan|textPath)$/i.test(e.tagName);
