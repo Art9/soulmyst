@@ -6,7 +6,7 @@
 <meta name="twitter:card" content="summary_large_image"><meta name="description" content="7 ритмов, совместимость, переходные дни и окна силы: посмотрите, что происходит с вами в выбранный день.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Soul Myst</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script><script src="theme.js?v=tpcbra"></script>
+<script src="https://telegram.org/js/telegram-web-app.js"></script><script src="theme.js?v=tpcjo2"></script>
 <script src="astronomy.min.js?v=tp6e25"></script><script src="daydata.js?v=tp9vnu"></script><script src="help.js?v=tpcbbm"></script><script src="daytype.js?v=tp9wl5"></script><script src="dayvar.js?v=tp9vnr"></script><script src="pairday.js?v=tpcbbs"></script><script src="pairviz.js?v=tp9y3e"></script>
 <style>
 html,body{margin:0;background:#f8f4ea;color:#1f2a4a;font-family:"DejaVu Sans",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none}
@@ -121,7 +121,7 @@ const members=(q.get('m')||'').split('|').map(s=>s.split('~')).filter(a=>a.lengt
 const GROUP=members.length>=2, EMB=GROUP&&q.get('emb')==='1', WM=q.get('w')==='1'&&members.length<2;
 let MYW=cwOf(q.get('r')), t0=GROUP?0:((today-(pd(q.get('b'))??today))/DAY);   // let: the person switcher changes them
 const BEFORE=10,N=21,W=1080,L=84,R=1064,TT=78,B=1095,CW=(R-L)/N,MID=(TT+B)/2,AMP=(B-TT)/2-12;
-let PIN=false, center=0, sel=0, tab=-2;   // (reset to -1 below for the personal chart)            // -2 = all rhythms of all members, -1 = overall tone, 0..6 = one rhythm
+let PIN=false, center=0, sel=0, tab=-2, ptab=-2;   // (reset to -1 below for the personal chart)            // -2 = all rhythms of all members, -1 = overall tone, 0..6 = one rhythm
 const DASH=['','22 10','5 9','24 8 5 8','12 6','2 6'];
 const val=(t,p)=>Math.sin(2*Math.PI*t/p);
 const crit=(t,p)=>{const h=p/2,r=((t%h)+h)%h;return Math.min(r,h-r)<=0.5};
@@ -158,8 +158,9 @@ const TS=()=>GROUP?members.map(m=>m.t0):[t0];
 const WS=()=>GROUP?members.map(m=>m.w):[MYW];
 const dayScore=d=>score(TS().map(t=>t+d));
 function series(){
-  if(!GROUP) return P.map((p,k)=>({name:X.n[k][0],sub:X.n[k][1],col:COL[k],w:MYW[k],f:d=>val(t0+d,p),crit:d=>crit(t0+d,p)}));
-  if(tab===-2){const out=[];members.forEach((m,i)=>P.forEach((p,k)=>out.push({name:m.n,mi:i,k,col:COL[k],w:m.w[k],dash:DASH[i%DASH.length],f:d=>val(m.t0+d,p),crit:d=>crit(m.t0+d,p)})));return out;}
+  if(!GROUP){ if(ptab===-1) return [{name:X.all,sub:'',col:'#1f2a4a',w:1,f:d=>avg7(t0+d),crit:d=>P.filter(p=>crit(t0+d,p)).length}];   // personal: chips like the circle chart
+    return P.map((p,k)=>({name:X.n[k][0],sub:X.n[k][1],col:COL[k],w:MYW[k],f:d=>val(t0+d,p),crit:d=>crit(t0+d,p)})).filter((_,k)=>ptab<0||k===ptab); }
+  if(tab===-2){const out=[];members.forEach((m,i)=>P.forEach((p,k)=>out.push({name:members.length<=2?X.n[k][0]:m.n,noLabel:members.length>2,mi:i,k,col:COL[k],w:m.w[k],dash:DASH[i%DASH.length],f:d=>val(m.t0+d,p),crit:d=>crit(m.t0+d,p)})));return out;}
   return members.map((m,i)=>({name:m.n,sub:'',col:MCOL[i%MCOL.length],
     f:tab<0?d=>avg7(m.t0+d):d=>val(m.t0+d,P[tab]),w:tab<0?1:m.w[tab],
     crit:tab<0?d=>P.filter(p=>crit(m.t0+d,p)).length:d=>crit(m.t0+d,P[tab])}));
@@ -187,9 +188,9 @@ if(!GROUP&&!SH){const OLD={ru:['⚠️ Дата изменена — это ст
       o.innerHTML='';o.append(document.createTextNode(t[0]),document.createElement('br'));const btn=document.createElement('button');btn.textContent=t[1];
       btn.onclick=()=>{try{history.replaceState(null,'',location.pathname+location.search+'#'+c.h)}catch(_){location.hash=c.h} location.reload()};o.append(btn);o.style.display='block';window.scrollTo(0,0)}})}catch(e){}};
   check();try{Telegram.WebApp.onEvent('activated',check)}catch(e){}document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});} el('hint').textContent=X.hint; el('note').textContent=X.note; el('bars').textContent=X.bars; el('td').textContent=X.today;
-function tabs(){ if(!GROUP) return; const names=[X.every,X.all,...X.n.map(a=>a[0])];
-  el('tabs').innerHTML=names.map((n,i)=>`<button data-t="${i-2}" class="${i-2===tab?'on':''}">${n}</button>`).join('');
-  el('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=+b.dataset.t;tabs();draw()}); }
+function tabs(){ if(!GROUP&&(WM||EMB)) return; const names=[X.every,X.all,...X.n.map(a=>a[0])], cur=GROUP?tab:ptab;
+  el('tabs').innerHTML=names.map((n,i)=>`<button data-t="${i-2}" class="${i-2===cur?'on':''}">${n}</button>`).join('');
+  el('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(GROUP)tab=+b.dataset.t;else ptab=+b.dataset.t;tabs();draw()}); }
 function labels(S){ // names drawn along curves where they are farthest from other curves
   const FS=26,placed=[],dOf=xx=>(xx-L)/CW-BEFORE-0.5+center,tz0=x(sel)-CW*1.2,tz1=x(sel)+CW*1.2; let out='';
   S.forEach((sr,k)=>{ if(sr.noLabel) return; let best=null; const full=sr.name, short=full.length>7?full.slice(0,5)+'.':full;
@@ -248,7 +249,7 @@ function draw(){
       :z==='hi'?`<path d="M${X0} ${Y0-13}L${X0+11} ${Y0+7}L${X0-11} ${Y0+7}Z" fill="${sr.col}" stroke="#fff" stroke-width="2"/>`:`<path d="M${X0} ${Y0+13}L${X0+11} ${Y0-7}L${X0-11} ${Y0-7}Z" fill="${sr.col}" stroke="#fff" stroke-width="2"/>`;}});
   if(WM) s+=wmOverlay(S);
   if(EMB) s+=embOverlay();
-  if(tab!==-2) s+=labels(WM?[{name:WMT.avg,col:'#1f2a4a',dy:-27,f:d=>avg7(t0+d)},...S]:S);   // wave mode: «общий фон» is labelled along its own line first   // in wave mode labels also keep clear of the bold average line
+  if(tab!==-2||!GROUP||members.length<=2) s+=labels(WM?[{name:WMT.avg,col:'#1f2a4a',dy:-27,f:d=>avg7(t0+d)},...S]:S);   // wave mode: «общий фон» is labelled along its own line first   // in wave mode labels also keep clear of the bold average line
   S.forEach(sr=>{s+=`<circle cx="${x(sel)}" cy="${y(sr.f(sel))}" r="10" fill="${sr.col}" stroke="#fff" stroke-width="3"/>`;});
   s+=`<rect x="${L}" y="${TT}" width="${R-L}" height="${B-TT+80}" fill="none" stroke="#a8863a" stroke-width="1.5" rx="4"/>`;
   // markers under the dates: coloured ▲ = selected day (green/yellow/red by the day's tone), grey ▵ = today
