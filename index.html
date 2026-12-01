@@ -54,6 +54,7 @@ svg{width:100%;height:auto;display:block;touch-action:pan-y}
 .sum{text-align:center;font-size:16px;margin:10px 0 2px}
 .card{background:#fffaf0;border:1px solid #e0d3b0;border-radius:10px;padding:10px 12px;margin:10px 0;font-size:15px;line-height:1.45}.card h3{margin:0 0 6px;font-size:17px;font-family:Georgia,"DejaVu Serif",serif}.rt{font-size:14px;color:#4a4030;margin-top:4px;line-height:1.4}
 .note{text-align:center;color:#7a7468;font-size:13px;margin-top:8px}
+.upbtn{display:block;width:100%;margin:10px 0 4px;padding:9px;font-size:15px;font-weight:600;border:1px solid #c9a95a;border-radius:10px;background:linear-gradient(#fffdf6,#f1e2bd);color:#1f2a4a}
 </style></head><body><div id="wrap">
 <div id="old"></div><h1 id="h"></h1><div id="who"></div><div id="ppl"></div><div id="tzb" class="card" style="display:none;text-align:center"></div><div id="date"></div><div id="goto"><input type="text" id="gin" inputmode="decimal" maxlength="14" autocomplete="off"><button id="gok"></button><button id="gcal" class="l">📅</button><input type="date" id="gdt" style="position:absolute;opacity:0;width:1px;height:1px;pointer-events:none"><div id="gerr"></div></div><div id="tabs"></div><div id="hint"></div>
 <div id="yr" style="display:none;margin:2px 0 8px"></div><svg id="c" viewBox="0 0 1080 1215"></svg><div class="note" id="bars" style="margin-top:0"></div>
@@ -370,7 +371,9 @@ function pdHtml(dd){ try{ const esc=x=>String(x).replace(/[&<>]/g,c=>({'&':'&amp
     const FL={a:'a→b',b:'b→a',p:'both+',m:'both−'}, fl=(q.get('fl')||'').split('').map(c=>FL[c]||null);
     const t=ps.length===2?PD.pairDayText(ps[0],ps[1],fl.length===7?fl:null,ct,day):PD.groupDayText(ps,ct,day,esc(q.get('cn')||''));
     return '<div style="background:#faf5ff;border:1px solid #e3d3f0;border-radius:10px;padding:10px 12px;margin-bottom:8px;line-height:1.45">'+t.replace(/\n/g,'<br>')+'</div>'; }catch(e){ return ''; } }
-function pdToggle(){ PDOPEN=!PDOPEN; dayCards(); if(PDOPEN){ const b=document.getElementById('pdb'); b&&b.scrollIntoView({behavior:'smooth',block:'start'}); } }
+const UPT={ru:'▲ Свернуть',en:'▲ Collapse',es:'▲ Contraer',pt:'▲ Recolher'}, upBtn=(js)=>`<button class="upbtn" onclick="${js}">${UPT[LG]||UPT.en}</button>`;   // a collapse button at the END of every opened block
+function gmUp(b){ const d=b.closest('details'); d.open=false; d.scrollIntoView({behavior:'smooth',block:'center'}); }
+function pdToggle(){ PDOPEN=!PDOPEN; dayCards(); const b=document.getElementById('pdb'); b&&b.scrollIntoView({behavior:'smooth',block:PDOPEN?'start':'center'}); }
 // pair: animated picture of the chakra exchange (pairviz.js), redrawn ~15 fps while visible
 const PVH={ru:'Обмен энергией чакр в этот день',en:'Chakra exchange this day',es:'Intercambio de chakras este día',pt:'Troca de chakras neste dia'};
 
@@ -401,10 +404,10 @@ function svTick(ts){ const box=document.getElementById('svz');
   if(box&&!document.hidden){ try{ if(SVT0==null)SVT0=ts; box.innerHTML=PV.soloGlowSvg({name:SOLO.n,date:SOLO.b,rank:SOLO.r,sex:SOLO.x},today+sel*DAY,{lang:LG==='ru'?'ru':'en',t:(ts-SVT0)/1000}).replace(/ width="1080" height="\d+"/,' width="100%"'); }catch(e){ box.style.display='none'; } }
   setTimeout(()=>requestAnimationFrame(svTick),66); }
 if(typeof PV!=='undefined'&&!GROUP&&!WM) requestAnimationFrame(svTick);
-function groupBioHtml(dd){ const keep=t0; let h=pvHtml()+(typeof PD!=='undefined'?`<button id="pdb" class="pdbtn" onclick="pdToggle()"><span>${(PDB[LG]||PDB.en)[PDOPEN?1:0]}${PDOPEN?'':`<small>${(PDH[LG]||PDH.en)}</small>`}</span><span class="ch">${PDOPEN?'▲':'▼'}</span></button>`+(PDOPEN?pdHtml(dd):''):'')+`<h3>${GBH[LG]||GBH.en}</h3>`;
+function groupBioHtml(dd){ const keep=t0; let h=pvHtml()+(typeof PD!=='undefined'?`<button id="pdb" class="pdbtn" onclick="pdToggle()"><span>${(PDB[LG]||PDB.en)[PDOPEN?1:0]}${PDOPEN?'':`<small>${(PDH[LG]||PDH.en)}</small>`}</span><span class="ch">${PDOPEN?'▲':'▼'}</span></button>`+(PDOPEN?pdHtml(dd)+upBtn('pdToggle()'):''):'')+`<h3>${GBH[LG]||GBH.en}</h3>`;
   try{ members.forEach((m,i)=>{ t0=m.t0; const pc=Math.round(apc(t0+dd)), e=pc>=60?'🟢':pc>=40?'🟡':'🔴', cr=P.some(p=>crit(t0+dd,p))?' ⚠️':'';
     const body=bioHtml(dd).replace(/<h3>.*?<\/h3>/,''), rows=P.map((p,k)=>{const w=m.w[k]??1;return `<div class="rt" style="margin-top:6px;opacity:${w<.3?.5:w<.7?.78:1}"><span style="display:inline-block;width:10px;height:10px;border-radius:5px;background:${COL[k]};margin-right:6px"></span><b>${X.n[k][0]}</b>${X.act?` <span style="font-size:12px;color:#7a7468">(${X.act(w)})</span>`:''} — ${rText(k,dd)}</div>`}).join('');   // all rhythms; low-activity ones paler (potential, not removed)
-    h+=`<details class="gm"><summary><span class="gt"><b>👤 ${String(m.n).replace(/</g,'&lt;')}</b> — ${e} ${pc}%${cr}<small>${GHINT[LG]||GHINT.en}</small></span><span class="gi">▼</span></summary><div class="gb"><div style="margin-top:2px">${body}</div>${rows}</div></details>`; }); }
+    h+=`<details class="gm"><summary><span class="gt"><b>👤 ${String(m.n).replace(/</g,'&lt;')}</b> — ${e} ${pc}%${cr}<small>${GHINT[LG]||GHINT.en}</small></span><span class="gi">▼</span></summary><div class="gb"><div style="margin-top:2px">${body}</div>${rows}${upBtn('gmUp(this)')}</div></details>`; }); }
   finally{ t0=keep; }
   return h; }
 function dayCards(){ const ok=DL&&!WM; el('lun').style.display=ok&&AS?'':'none'; el('bio').style.display=ok?'':'none'; if(!ok) return;
