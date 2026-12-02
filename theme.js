@@ -1,6 +1,24 @@
-// App settings from the bot's ⚙️ Настройки: theme (auto|night|rose|lav|light|base), vibration (vb), sound (sd).
+// App settings from the bot's ⚙️ Настройки: theme (auto|night|light|lav; old base/rose → light), vibration (vb), sound (sd).
 // Comes in the #hash (th, vb, sd) of any page, kept in localStorage 'rd_ui' (same origin → all pages share it).
 // Theme = runtime remap of the base beige palette: S = surfaces/borders, T = text colours (needed for the dark theme).
+// ONE PALETTE (stabilization С3, 2026-12-01): every data colour of the pages lives here, one object per theme.
+// Pages read window.RD_PAL.<key> (JS) or var(--rd-<key>) (CSS/inline styles). lav = light unless overridden.
+window.RD_PALS={
+  light:{chakra:['#c62828','#e67e00','#c9a000','#2e8b57','#1e88c8','#1f3c9e','#8e3fc0'],
+    zoneOp:1, selGlow:'#8fbde8', selGlowOp:.45, sel:'#a9cdf2', selOp:.75, superBand:'#c0392b', superOp:.13, superTxt:'#5a3a00',
+    winHi:'#e8b923', winHiOp:.16, winLo:'#5b3f99', winLoOp:.13, barUp:'#2e8b57', barDn:'#c9573d', barOp:.55,
+    calTone:['rgba(46,139,87,.30)','rgba(224,168,0,.32)','rgba(201,87,61,.32)'], yearTone:['rgba(46,139,87,.45)','rgba(224,168,0,.42)','rgba(201,87,61,.42)'],
+    dot:['#2e8b57','#d9a400','#c9573d'], tone:['#2e8b57','#d9a400','#c9573d'],   // tone of the day: rising / middle / low — the same 3 colours everywhere
+    calWinHi:'#d4a017', calWinLo:'#5b3f99', winStripHi:'#d4a017', winStripLo:'#5b3f99',   // power / quiet window: one colour for chart strip, card, calendar edge
+    cycPeriod:'#d9534f', cycOvul:'#3a9d58', cycPms:'#8e6cc0', cycLut:'#c9a227', cycFol:'#f2a7c3', cycCap:'#a8324a',   // cycle phases: chart strip = calendar edge = phase card
+    member:['#c62828','#1e88c8','#2e8b57','#8e3fc0','#e67e00','#1f3c9e','#c9a000','#d81b60','#00897b','#6d4c41','#5e35b1','#7cb342'],   // people in a circle
+    lvHi:'#b8860b', lvHiTxt:'#9a7400', lvLo:'#5b3f99', best:'#3d9a5a', bestTxt:'#2d6e41', quiet:'#6a50a8', quietTxt:'#4a3880',   // pair chart: 70/30 levels, best / quiet periods
+    hatch:'#a8863a', hatchOp:.28, wmUp:'#e8d9a8', wmDn:'#d9d0e6', wmHiS:'#c99700', wmHi:'#e3b52a', wmLoS:'#3f2a7a', wmLo:'#6a50a8'},
+  night:{chakra:['#e0605a','#e8913a','#d4b13c','#4fb383','#4ea3d8','#7b93f0','#b384e0'],
+    zoneOp:.6, selGlowOp:.4, sel:'#7fb6ec', selOp:.55, superOp:.07, winHiOp:.12, winLo:'#7464b8', cycCap:'#ff8fa3', calWinLo:'#8f7ad6', winStripLo:'#8f7ad6', barUp:'#4fd18a', barDn:'#f0705c', barOp:.6,
+    calTone:['rgba(79,209,138,.42)','rgba(224,168,0,.42)','rgba(240,112,92,.45)'], yearTone:['rgba(79,209,138,.55)','rgba(224,168,0,.5)','rgba(240,112,92,.55)'],
+    hatch:'#e0c27a', hatchOp:.3, wmUp:'#3a3524', wmDn:'#2c2942', wmHiS:'#a8862a', wmHi:'#7d6a2e', wmLoS:'#6c5cb4', wmLo:'#4c4288'},
+  lav:{} };
 (function(){
   const LS='rd_ui'; let ui={th:'auto',vb:1,sd:0};
   try{Object.assign(ui,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
@@ -8,13 +26,13 @@
   if(h.get('th')){ui.th=h.get('th');ch=true} if(h.get('vb')!=null){ui.vb=+h.get('vb');ch=true} if(h.get('sd')!=null){ui.sd=+h.get('sd');ch=true}
   if(ch)try{localStorage.setItem(LS,JSON.stringify(ui))}catch(e){}
   const W=window.Telegram&&Telegram.WebApp;
-  let th=ui.th; if(th==='auto') th=(W&&W.colorScheme==='dark')?'night':'base';
+  let th=ui.th; if(th==='base'||th==='rose') th='light'; if(th!=='night'&&th!=='light'&&th!=='lav') th=(W&&W.colorScheme==='dark')?'night':'light';
   window.RD_UI={...ui,theme:th};
+  const PL=window.RD_PAL={...RD_PALS.light,...(RD_PALS[th]||{})};
+  try{ const R=document.documentElement.style; for(const k in PL) if(typeof PL[k]==='string') R.setProperty('--rd-'+k,PL[k]); }catch(e){}
   const L=(o)=>o;   // light palettes: one map for surfaces and text
   const P={
-    base:L({'#f9f5eb':'#f6edd7','#f8f4ea':'#f4ead1','#fffaf0':'#fef6e5','#fffdf6':'#fff9eb','#f1e2bd':'#eed9a8','#e6dcc3':'#e0cfa8','#e3d3ad':'#ddc898','#e0d3b0':'#dac798','#eee3cc':'#ebdbb7','#a8863a':'#9f7a2b','#c9a95a':'#c69f42','#fde7b0':'#fcdf9b'}),
     light:L({'#f9f5eb':'#e7ebf3','#f8f4ea':'#e4e9f2','#fffaf0':'#ffffff','#fffdf6':'#ffffff','#f1e2bd':'#d3dbea','#e6dcc3':'#cdd5e3','#e3d3ad':'#c3ccdc','#e0d3b0':'#c3ccdc','#eee3cc':'#dae0eb','#a8863a':'#8a6a1e','#c9a95a':'#c49a3a','#fde7b0':'#fbe3a0'}),
-    rose:L({'#f9f5eb':'#f8dde6','#f8f4ea':'#f6d6e1','#fffaf0':'#fdeef3','#fffdf6':'#fff3f7','#f1e2bd':'#f0bccc','#e6dcc3':'#eab3c4','#e3d3ad':'#e5a3b8','#e0d3b0':'#e5a3b8','#eee3cc':'#f2c9d6','#a8863a':'#a83d64','#c9a95a':'#d9728f','#fde7b0':'#fde0b0'}),
     lav:L({'#f9f5eb':'#e8e1f8','#f8f4ea':'#e3dbf6','#fffaf0':'#f4f0fe','#fffdf6':'#f8f5ff','#f1e2bd':'#cbbff0','#e6dcc3':'#c3b5ec','#e3d3ad':'#b3a1e5','#e0d3b0':'#b3a1e5','#eee3cc':'#d6ccf3','#a8863a':'#5e43b5','#c9a95a':'#9580dd','#fde7b0':'#fde7b0'}),
     night:{S:{'#f9f5eb':'#232a3f','#f8f4ea':'#151a28','#fff3d6':'#3d3420','#e6dfcf':'#2b3350','#cfc6b2':'#3a4260','#e2d9c6':'#353d57','#e9eefc':'#2f3a5e','#fffaf0':'#1e2436','#fffdf6':'#262d43','#fff':'#1e2436','#ffffff':'#1e2436','#f1e2bd':'#2b3350','#e6dcc3':'#353d57','#e3d3ad':'#3a4260','#e0d3b0':'#3a4260','#eee3cc':'#30384f','#fde7b0':'#4a3d1a','#1f2a4a':'#3a4a7a','#c9a95a':'#8a7440','#a8863a':'#b89650'},
       T:{'#1f2a4a':'#e6e9f2','#2b2a26':'#e6e9f2','#9a9384':'#9d9bab','#7a7468':'#a9a7b3','#5b3f99':'#b9a4ef','#6a50a8':'#b6a0f0','#4a3880':'#b9a4ef','#2e8b57':'#5cc08a','#2e7d5b':'#5cc08a','#2d6e41':'#6fd08f','#c0392b':'#ff7a6b','#c62828':'#ff6b6b','#a23b22':'#ff8a6b','#9a7400':'#e0b84a','#7a5c00':'#e0b84a','#5a3a00':'#f0c870','#7a6a40':'#d8c48a','#a8863a':'#d9b76a','#5e2287':'#c59af0','#8e3fc0':'#c68af0','#4a4030':'#d6cfbf','#5a4a2a':'#d8ccb0','#8a7a5a':'#b8ab8e','#8a6a1c':'#e0b84a','#b3261e':'#ff7a6b','#000':'#eee','#000000':'#eee','#222':'#e2e2e2','#333':'#dcdcdc','#444':'#cfcfcf','#555':'#bdbdbd','#666':'#adadad'}}};
