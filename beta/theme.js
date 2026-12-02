@@ -10,12 +10,12 @@ window.RD_PALS={
     calTone:['rgba(46,139,87,.30)','rgba(224,168,0,.32)','rgba(201,87,61,.32)'], yearTone:['rgba(46,139,87,.45)','rgba(224,168,0,.42)','rgba(201,87,61,.42)'],
     dot:['#2e8b57','#d9a400','#c9573d'], tone:['#2e8b57','#d9a400','#c9573d'],   // tone of the day: rising / middle / low — the same 3 colours everywhere
     calWinHi:'#d4a017', calWinLo:'#5b3f99', winStripHi:'#d4a017', winStripLo:'#5b3f99',   // power / quiet window: one colour for chart strip, card, calendar edge
-    cycPeriod:'#d9534f', cycOvul:'#3a9d58', cycPms:'#8e6cc0', cycLut:'#c9a227', cycFol:'#f2a7c3',   // cycle phases: chart strip = calendar edge = phase card
+    cycPeriod:'#d9534f', cycOvul:'#3a9d58', cycPms:'#8e6cc0', cycLut:'#c9a227', cycFol:'#f2a7c3', cycCap:'#a8324a',   // cycle phases: chart strip = calendar edge = phase card
     member:['#c62828','#1e88c8','#2e8b57','#8e3fc0','#e67e00','#1f3c9e','#c9a000','#d81b60','#00897b','#6d4c41','#5e35b1','#7cb342'],   // people in a circle
     lvHi:'#b8860b', lvHiTxt:'#9a7400', lvLo:'#5b3f99', best:'#3d9a5a', bestTxt:'#2d6e41', quiet:'#6a50a8', quietTxt:'#4a3880',   // pair chart: 70/30 levels, best / quiet periods
     hatch:'#a8863a', hatchOp:.28, wmUp:'#e8d9a8', wmDn:'#d9d0e6', wmHiS:'#c99700', wmHi:'#e3b52a', wmLoS:'#3f2a7a', wmLo:'#6a50a8'},
   night:{chakra:['#e0605a','#e8913a','#d4b13c','#4fb383','#4ea3d8','#7b93f0','#b384e0'],
-    zoneOp:.6, selGlowOp:.4, sel:'#7fb6ec', selOp:.55, superOp:.07, winHiOp:.12, winLo:'#7464b8', calWinLo:'#8f7ad6', winStripLo:'#8f7ad6', barUp:'#4fd18a', barDn:'#f0705c', barOp:.6,
+    zoneOp:.6, selGlowOp:.4, sel:'#7fb6ec', selOp:.55, superOp:.07, winHiOp:.12, winLo:'#7464b8', cycCap:'#ff8fa3', calWinLo:'#8f7ad6', winStripLo:'#8f7ad6', barUp:'#4fd18a', barDn:'#f0705c', barOp:.6,
     calTone:['rgba(79,209,138,.42)','rgba(224,168,0,.42)','rgba(240,112,92,.45)'], yearTone:['rgba(79,209,138,.55)','rgba(224,168,0,.5)','rgba(240,112,92,.55)'],
     hatch:'#e0c27a', hatchOp:.3, wmUp:'#3a3524', wmDn:'#2c2942', wmHiS:'#a8862a', wmHi:'#7d6a2e', wmLoS:'#6c5cb4', wmLo:'#4c4288'},
   lav:{} };
