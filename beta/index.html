@@ -6,7 +6,7 @@
 <meta name="twitter:card" content="summary_large_image"><meta name="description" content="7 ритмов, совместимость, переходные дни и окна силы: посмотрите, что происходит с вами в выбранный день.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Soul Myst</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script><script src="theme.js?v=tpe22m"></script>
+<script src="https://telegram.org/js/telegram-web-app.js"></script><script src="theme.js?v=tpenor"></script>
 <script src="astronomy.min.js?v=tp6e25"></script><script src="daydata.js?v=tp9vnu"></script><script src="help.js?v=tpcbbm"></script><script src="daytype.js?v=tp9wl5"></script><script src="dayvar.js?v=tp9vnr"></script><script src="pairday.js?v=tpcbbs"></script><script src="pairviz.js?v=tpe2b5"></script>
 <style>
 html,body{margin:0;background:#f8f4ea;color:#1f2a4a;font-family:"DejaVu Sans",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none}
@@ -138,10 +138,11 @@ const avg7=t=>P.reduce((a,p)=>a+val(t,p),0)/P.length;
 // 🌸 cycle layer (cycphase.mjs, keep in sync): Физ' = Физ + w·A·Ph(d), Эмоц' = Эмоц + w·A·Ph(d); her own chart only, never shared links
 const CY=(()=>{const v=q.get('cy');if(!v||q.get('sh')==='1')return null;const a=v.split('.');const s=a[0].split('_').map(x=>Date.UTC(+x.slice(0,4),+x.slice(4,6)-1,+x.slice(6,8))).filter(x=>!isNaN(x));
   if(!s.length)return null;return {s,L:+a[1]||28,LP:+a[2]||14,P:+a[3]||5,w:(+a[4]||0)/100,ov:+a[5]||0};})();
-const CYN={ru:['🌸 Цикл на графике: красные столбцы — месячные, зелёные — окно зачатия (ярче — день овуляции), сиреневые — дни перед месячными: в эти дни выше чувствительность и эмоциональность. Полоса внизу — все фазы; бледнее — прогноз.',w=>`Физический и Эмоциональный показаны с учётом цикла (сила влияния у вас ${w}%), пунктир — без него.`],
+const CYN={ru:['🌸 Цикл на графике: красные столбцы — месячные, зелёные — окно зачатия (ярче — день овуляции), сиреневые — дни перед месячными: в эти дни выше чувствительность и эмоциональность. Лента «Мой цикл» под графиком — все фазы по дням; бледнее — прогноз.',w=>`Физический и Эмоциональный показаны с учётом цикла (сила влияния у вас ${w}%), пунктир — без него.`],
   en:['🌸 Cycle on the chart: red columns — period, green — fertile window (brighter — ovulation day), lilac — days before the period: sensitivity and emotions run higher then. The strip below shows all phases; paler — forecast.',w=>`Physical and Emotional include the cycle (its influence for you: ${w}%), dotted — without it.`],
   es:['🌸 El ciclo en el gráfico: columnas rojas — regla, verdes — ventana fértil (más intenso — ovulación), lilas — días antes de la regla: más sensibilidad y emociones. La franja de abajo muestra todas las fases; más pálido — previsión.',w=>`Físico y Emocional incluyen el ciclo (su influencia en usted: ${w}%), punteado — sin él.`],
   pt:['🌸 O ciclo no gráfico: colunas vermelhas — menstruação, verdes — janela fértil (mais forte — ovulação), lilás — dias antes da menstruação: mais sensibilidade e emoção. A faixa abaixo mostra todas as fases; mais claro — previsão.',w=>`Físico e Emocional incluem o ciclo (influência em você: ${w}%), pontilhado — sem ele.`]};
+const CYCAP={ru:'🌸 Мой цикл · фазы по дням',en:'🌸 My cycle · phases by day',es:'🌸 Mi ciclo · fases por día',pt:'🌸 Meu ciclo · fases por dia'}; let CYI=false;   // caption of the cycle strip; ⓘ toggles the explanation (#cyn)
 const CYS={ru:['🩸 мес.','🥚 зачатие','🌙 до мес.'],en:['🩸 period','🥚 fertile','🌙 pre'],es:['🩸 regla','🥚 fértil','🌙 pre'],pt:['🩸 menstr.','🥚 fértil','🌙 pré']};   // short phase names for narrow strips
 const CYZ={ru:['🩸 месячные','🥚 окно зачатия','🌙 до месячных'],en:['🩸 period','🥚 fertile window','🌙 pre-period'],es:['🩸 regla','🥚 ventana fértil','🌙 pre-regla'],pt:['🩸 menstruação','🥚 janela fértil','🌙 pré-menstrual']};
 const CYA=10, CYC=[PL.cycPeriod,PL.cycFol,PL.cycOvul,PL.cycLut,PL.cycPms];
@@ -247,10 +248,10 @@ function labels(S,avoid){ // names drawn along curves where they are farthest fr
     if(best&&best.score>FS*.5){const dy=sr.dy||0;placed.push([best.box[0],best.box[1]+dy,best.box[2],best.box[3]+dy]);out+=`<text x="${best.cx}" y="${best.cy+FS*.36+(sr.dy||0)}" transform="rotate(${best.ang*180/Math.PI} ${best.cx} ${best.cy})" font-size="${FS}" font-weight="bold" fill="${txtCol(sr.col)}" stroke="#f8f4ea" stroke-width="7" paint-order="stroke" text-anchor="middle">${best.txt.replace(/</g,'&lt;')}</text>`;}
   }); return out; }
 function draw(){
-  { const HH=cyOn()?1295:1215; el('c').setAttribute('viewBox','0 0 1080 '+HH); }   // 🌸 taller chart: room for a readable cycle-phase strip under the dates
+  { const HH=cyOn()?1345:1215; el('c').setAttribute('viewBox','0 0 1080 '+HH); }   // 🌸 taller chart: room for a readable cycle-phase strip under the dates
   if(!WM&&!EMB){ const wd=(new Date(today+center*DAY).getUTCDay()+6)%7; center+=3-wd; }   // 📅 the chart = exactly 3 calendar weeks, Monday first (center is the Thursday of the middle week)
-  const S=series(); let s=`<rect width="1080" height="${cyOn()?1295:1215}" fill="#f9f5eb"/>`; CYL=[];
-  {const cn=el('cyn');if(cn){const on=cyOn()&&(ptab<2);cn.style.display=cyOn()?'block':'none';const T=CYN[q.get('l')]||CYN.ru;cn.textContent=cyOn()?T[0]+(on?' '+T[1](Math.round(CY.w*100)):''):'';}}
+  const S=series(); let s=`<rect width="1080" height="${cyOn()?1345:1215}" fill="#f9f5eb"/>`; CYL=[];
+  {const cn=el('cyn');if(cn){const on=cyOn()&&(ptab<2);cn.style.display=cyOn()&&CYI?'block':'none';const T=CYN[q.get('l')]||CYN.ru;cn.textContent=cyOn()?T[0]+(on?' '+T[1](Math.round(CY.w*100)):''):'';}}
   const sx=L+(sel-center+BEFORE)*CW, GW=CW*0.7;
   s+=`<defs><linearGradient id="gl"><stop offset="0" stop-color="${PL.selGlow}" stop-opacity="0"/><stop offset="1" stop-color="${PL.selGlow}" stop-opacity="${PL.selGlowOp}"/></linearGradient><linearGradient id="gr"><stop offset="0" stop-color="${PL.selGlow}" stop-opacity="${PL.selGlowOp}"/><stop offset="1" stop-color="${PL.selGlow}" stop-opacity="0"/></linearGradient></defs>`;
   s+=`<rect x="${sx-GW}" y="${TT}" width="${GW}" height="${B-TT+80}" fill="url(#gl)"/><rect x="${sx+CW}" y="${TT}" width="${GW}" height="${B-TT+80}" fill="url(#gr)"/><rect x="${sx}" y="${TT}" width="${CW}" height="${B-TT+80}" fill="${PL.sel}" opacity="${PL.selOp}"/>`;
@@ -284,8 +285,8 @@ function draw(){
     if(cyOn()){const c=cyDay(today+d*DAY);if(c){const ph=cyPhase(c),fw=c.n>=c.ov-5&&c.n<=c.ov,pm=c.n>=c.L-5&&c.n>c.P,zc=c.n<=c.P?PL.cycPeriod:fw?PL.cycOvul:pm?PL.cycPms:null;
       if(zc){const op=(c.n<=c.P?.26:c.n===c.ov?.28:fw?.16:.15)*(c.fut?.75:1);s+=`<rect x="${L+i*CW}" y="${TT}" width="${CW}" height="${B-TT}" fill="${zc}" opacity="${op}"/>`;
         const prev=cyDay(today+(d-1)*DAY),pz=prev&&(prev.n<=prev.P?1:(prev.n>=prev.ov-5&&prev.n<=prev.ov)?2:(prev.n>=prev.L-5&&prev.n>prev.P)?3:0),cz=c.n<=c.P?1:fw?2:3;
-        if(pz!==cz||i===0) CYL.push([L+i*CW+6,(CYZ[q.get('l')]||CYZ.ru)[cz-1]]);}s+=fw?`<rect x="${L+i*CW+4}" y="1219" width="${CW-8}" height="68" rx="7" fill="${CYC[ph]}" fill-opacity="${c.fut?.45:.8}" stroke="${PL.cycOvul}" stroke-width="7" stroke-opacity="${c.fut?.6:1}"/>`   // fertile days: a thick green frame (user 2026-12-02: the 3px one was hard to see)
-          :`<rect x="${L+i*CW+1}" y="1216" width="${CW-2}" height="74" rx="8" fill="${CYC[ph]}" opacity="${c.fut?.45:.8}"/>`;
+        if(pz!==cz||i===0) CYL.push([L+i*CW+6,(CYZ[q.get('l')]||CYZ.ru)[cz-1]]);}s+=fw?`<rect x="${L+i*CW+4}" y="1269" width="${CW-8}" height="68" rx="7" fill="${CYC[ph]}" fill-opacity="${c.fut?.45:.8}" stroke="${PL.cycOvul}" stroke-width="7" stroke-opacity="${c.fut?.6:1}"/>`   // fertile days: a thick green frame (user 2026-12-02: the 3px one was hard to see)
+          :`<rect x="${L+i*CW+1}" y="1266" width="${CW-2}" height="74" rx="8" fill="${CYC[ph]}" opacity="${c.fut?.45:.8}"/>`;
       }}
     const avg=S.reduce((a,sr)=>a+sr.f(d),0)/S.length, h=Math.abs(avg)*AMP;
     s+=`<rect x="${L+i*CW+3}" y="${avg>=0?MID-h:MID}" width="${CW-6}" height="${h}" fill="${avg>=0?PL.barUp:PL.barDn}" opacity="${PL.barOp}"/>`;
@@ -293,7 +294,10 @@ function draw(){
   // a label never runs into the next phase: full text → full text smaller → short text → just its emoji (user 2026-12-02: «окно зачатия» at the right edge was only 🥚)
   CYL.forEach((e,k)=>{ const nx=k+1<CYL.length?CYL[k+1][0]:R+6, room=nx-e[0]-10, em=e[1].split(' ')[0], sh=(CYS[LG]||CYS.en)[(CYZ[LG]||CYZ.ru).indexOf(e[1])]||e[1], w=(t,f)=>(t.length+.6)*f*.6;
     e[2]=34; if(w(e[1],34)<=room) return; if(w(e[1],27)<=room){e[2]=27;return} if(w(sh,30)<=room){e[1]=sh;e[2]=30;return} if(w(sh,26)<=room){e[1]=sh;e[2]=26;return} e[1]=room>=44?em:''; });
-  CYL.forEach(([xx,tx,fz])=>{s+=`<text x="${xx}" y="${1265-(34-fz)*.35}" font-size="${fz}" font-weight="bold" fill="#fff" stroke="#3a2a20" stroke-width="5" paint-order="stroke">${tx}</text>`;});
+  if(cyOn()){ const cap=(CYCAP[LG]||CYCAP.en), ix=R-22;   // caption left, ⓘ at the right edge; the whole line is one tap target
+    s+=`<g id="cyi" style="cursor:pointer"><rect x="${L-4}" y="1212" width="${R-L+8}" height="50" rx="10" fill="#000" fill-opacity="0"/><text x="${L}" y="1252" font-size="36" font-weight="bold" fill="${PL.cycCap}">${cap}</text>`
+      +`<circle cx="${ix}" cy="1239" r="21" fill="${CYI?PL.cycCap:'none'}" stroke="${PL.cycCap}" stroke-width="3.5"/><text x="${ix}" y="1251" font-size="32" font-weight="bold" font-style="italic" text-anchor="middle" fill="${CYI?'#fff':PL.cycCap}" font-family="Georgia,serif">i</text></g>`; }
+  CYL.forEach(([xx,tx,fz])=>{s+=`<text x="${xx}" y="${1315-(34-fz)*.35}" font-size="${fz}" font-weight="bold" fill="#fff" stroke="#3a2a20" stroke-width="5" paint-order="stroke">${tx}</text>`;});
   s+=`<line x1="${L}" y1="${MID}" x2="${R}" y2="${MID}" stroke="#a8863a" stroke-width="2"/>`;
   S.forEach(sr=>{if(!sr.f0)return;const pts=[];for(let d=center-BEFORE-.5;d<=center-BEFORE+N-.5+1e-9;d+=.25)pts.push(x(d).toFixed(1)+','+y(sr.f0(d)).toFixed(1));
     s+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${sr.col}" stroke-width="3" stroke-opacity=".45" stroke-dasharray="4 10" stroke-linecap="round"/>`;});   // 🌸 dashed = the same rhythm without the cycle
@@ -565,7 +569,8 @@ function calDraw(){ const box=el('cal'); if(!box) return; if(WM||EMB){ box.style
   if(NTH) box.classList.add("nt"); box.innerHTML=h+`</div>${calTools()}<div class="lg">${T.lg}${star?'<br>'+T.st:''}${cyc?'<br>'+T.cy:''}${GROUP?'<br>'+(CK5[LG]||CK5.ru).dots:''}<br>${T.tap}</div>`; box.style.display=''; calToolsWire();
 }
 const svg=el('c');
-function pick(ev){const r=svg.getBoundingClientRect(),px=(ev.clientX-r.left)/r.width*W,i=Math.max(0,Math.min(N-1,Math.floor((px-L)/CW))),ns=center-BEFORE+i;
+function pick(ev){ if(ev.target&&ev.target.closest&&ev.target.closest('#cyi')){ if(ev.type==='pointerup'||ev.type==='pointerdown'&&ev.pointerType==='mouse'){ CYI=!CYI; draw(); } return; }
+  const r=svg.getBoundingClientRect(),px=(ev.clientX-r.left)/r.width*W,i=Math.max(0,Math.min(N-1,Math.floor((px-L)/CW))),ns=center-BEFORE+i;
   if(ns!==sel){sel=ns;draw();if(EMB)try{parent.postMessage({t:'sel',sel},'*')}catch(e){}try{Telegram.WebApp.HapticFeedback.selectionChanged()}catch(e){}}}
 // gesture: horizontal drag moves the selected day, vertical swipe scrolls the page (touch-action:pan-y), a tap selects the day
 function hDrag(node,act){ let g=null;
