@@ -171,14 +171,14 @@ function pairVizSvg(a, b, flows, day, { lang = 'ru', t = 0, title = '' } = {}) {
     } else {
       s += seg(x0, mid - 44 - gap, ca, W_(wa[k]), OP(pa), pa < 40) + seg(mid + 44 + gap, x1, cb, W_(wb[k]), OP(pb), pb < 40) + `<circle cx="${mid}" cy="${y}" r="40" fill="${BGD}" stroke="${c}" stroke-width="11"/>`;
     }
-    if (gap) s += `<text x="${mid}" y="${y + 26}" font-size="76" font-weight="bold" fill="#ff6b6b" text-anchor="middle" stroke="${BGD}" stroke-width="10" paint-order="stroke">≠</text>`;
+    if (gap) s += `<text x="${mid}" y="${y + 19}" font-size="56" font-weight="bold" fill="#ff6b6b" text-anchor="middle" stroke="${BGD}" stroke-width="10" paint-order="stroke">≠</text>`;
     // fog: the receiving side's centre is barely open — the flow dissolves before reaching them
     for (const [wr, wg, xf] of [[wb[k], wa[k], x1 - 40], [wa[k], wb[k], x0 + 40]]) if (wr < .3 && wg >= .45) s += `<ellipse cx="${xf}" cy="${y}" rx="70" ry="30" fill="${BGD}" fill-opacity=".85" filter="url(#fog)"/>`;
     // pulsing chakra points: size = openness × today's level; a mismatch makes the two beat in antiphase
     for (const [x, pc, wt, cr, ph, side] of [[xa0, pa, wa[k], ca, 0, -1], [xb0, pb, wb[k], cb, mis ? .5 : 0, 1]]) s += glowDot(x, y, k, pc, wt, cr, t, ph)
       + `<text x="${side < 0 ? 30 : W - 30}" y="${y + 10}" font-size="30" font-weight="bold" fill="${c}" text-anchor="${side < 0 ? 'start' : 'end'}" stroke="${BGD}" stroke-width="6" paint-order="stroke">${Math.round(pc)}%</text>`;
     const big = gap || f === 'both−' || !f, side = big && k === 4;   // throat: right of the big symbol (above would hit «Интуиция»)
-    s += `<text x="${side ? mid + 60 : mid}" y="${side ? y - 14 : k === 5 ? y + 40 : y - (big ? 46 : 24)}" font-size="25" font-weight="bold" fill="${c}" text-anchor="${side ? 'start' : 'middle'}" stroke="${BGD}" stroke-width="6" paint-order="stroke">${L[k]}</text>`;
+    s += `<text x="${side ? mid + 60 : gap ? mid + 34 : mid}" y="${side ? y - 14 : gap ? y - 16 : k === 5 ? y + 40 : y - (big ? 46 : 24)}" font-size="25" font-weight="bold" fill="${c}" text-anchor="${side || gap ? 'start' : 'middle'}" stroke="${BGD}" stroke-width="6" paint-order="stroke">${L[k]}</text>`;
   }
   const tone = tt => Math.round(PER.reduce((q, p) => q + pcOf(tt, p), 0) / 7);
   for (const [x, p, tt] of [[LX, a, st.ta], [RX, b, st.tb]]) {
