@@ -281,9 +281,9 @@ function draw(){
     s+=`<text x="${cx}" y="${B+70}" fill="${c}" font-size="${X.wd[0].length>2?21:24}" font-weight="${fw}" text-anchor="middle">${X.wd[dt.getUTCDay()]}</text>`;
     { const w=winAt(d); if(w) s+=`<rect x="${L+i*CW}" y="${TT}" width="${CW}" height="${B-TT}" fill="${w.type==='hi'?PL.winHi:PL.winLo}" opacity="${w.type==='hi'?PL.winHiOp:PL.winLoOp}"/><rect x="${L+i*CW}" y="${TT}" width="${CW}" height="10" fill="${w.type==='hi'?PL.winStripHi:PL.winStripLo}"/>`;
       {const cv=wins().find(o=>o.conv===d);if(cv) s+=`<line x1="${cx}" y1="${TT}" x2="${cx}" y2="${B}" stroke="#7a5c00" stroke-width="3" stroke-dasharray="10 8" opacity=".7"/><text x="${cx}" y="${TT+34}" font-size="26" text-anchor="middle" fill="#7a5c00">${cv.type==='hi'?'↗':'↘'}</text>`;} }
-    if(cyOn()){const c=cyDay(today+d*DAY);if(c){const ph=cyPhase(c),fw=c.n>=c.ov-5&&c.n<=c.ov,pm=c.n>=c.L-3&&c.n>c.P,zc=c.n<=c.P?PL.cycPeriod:fw?PL.cycOvul:pm?PL.cycPms:null;
-      if(zc){const op=(c.n<=c.P?.26:c.n===c.ov?.28:fw?.16:.15)*(c.fut?.75:1);s+=`<rect x="${L+i*CW}" y="${TT}" width="${CW}" height="${B-TT}" fill="${zc}" opacity="${op}"/><rect x="${L+i*CW}" y="${B-8}" width="${CW}" height="8" fill="${zc}" opacity="${c.fut?.5:.85}"/>`;
-        const prev=cyDay(today+(d-1)*DAY),pz=prev&&(prev.n<=prev.P?1:(prev.n>=prev.ov-5&&prev.n<=prev.ov)?2:(prev.n>=prev.L-3&&prev.n>prev.P)?3:0),cz=c.n<=c.P?1:fw?2:3;
+    if(cyOn()){const c=cyDay(today+d*DAY);if(c){const ph=cyPhase(c),fw=c.n>=c.ov-5&&c.n<=c.ov,pm=c.n>=c.L-5&&c.n>c.P,zc=c.n<=c.P?PL.cycPeriod:fw?PL.cycOvul:pm?PL.cycPms:null;
+      if(zc){const op=(c.n<=c.P?.26:c.n===c.ov?.28:fw?.16:.15)*(c.fut?.75:1);s+=`<rect x="${L+i*CW}" y="${TT}" width="${CW}" height="${B-TT}" fill="${zc}" opacity="${op}"/><rect x="${L+i*CW}" y="${B-16}" width="${CW}" height="16" fill="${zc}" opacity="${c.fut?.55:.9}"/>`;
+        const prev=cyDay(today+(d-1)*DAY),pz=prev&&(prev.n<=prev.P?1:(prev.n>=prev.ov-5&&prev.n<=prev.ov)?2:(prev.n>=prev.L-5&&prev.n>prev.P)?3:0),cz=c.n<=c.P?1:fw?2:3;
         if(pz!==cz||i===0) CYL.push([L+i*CW+6,(CYZ[q.get('l')]||CYZ.ru)[cz-1]]);}s+=fw?`<rect x="${L+i*CW+4}" y="1219" width="${CW-8}" height="68" rx="7" fill="${CYC[ph]}" fill-opacity="${c.fut?.45:.8}" stroke="${PL.cycOvul}" stroke-width="7" stroke-opacity="${c.fut?.6:1}"/>`   // fertile days: a thick green frame (user 2026-12-02: the 3px one was hard to see)
           :`<rect x="${L+i*CW+1}" y="1216" width="${CW-2}" height="74" rx="8" fill="${CYC[ph]}" opacity="${c.fut?.45:.8}"/>`;
       }}
@@ -425,10 +425,10 @@ const CYT={ru:{h:'🌸 Ваш цикл в этот день',fc:' <i>(по пр�
   m:k=>`🌙 <b>Cerca de ${k} dias para a menstruação.</b> Mais sensibilidade e emoção: irritação, ansiedade, choro ou cansaço são possíveis. São os hormônios, não você: menos sobrecarga e discussões, sem decisões bruscas.`,
   c:'Os ritmos Físico e Emocional do gráfico já levam isso em conta.'}};
 function cyHtml(dd){ if(!cyOn()) return ''; const c=cyDay(today+dd*DAY); if(!c) return ''; const T=CYT[LG]||CYT.ru, fw=c.n>=c.ov-5&&c.n<=c.ov;
-  const x=c.n<=c.P?T.p(c.n,c.P):fw?T.w(c.ov-c.n,c.n===c.ov):c.n>=c.L-3?T.m(c.L-c.n+1):c.n<c.ov?T.a(c.n):T.s(c.n);
-  const col=c.n<=c.P?PL.cycPeriod:fw?PL.cycOvul:c.n>=c.L-3?PL.cycPms:PL.cycLut;
+  const x=c.n<=c.P?T.p(c.n,c.P):fw?T.w(c.ov-c.n,c.n===c.ov):c.n>=c.L-5?T.m(c.L-c.n+1):c.n<c.ov?T.a(c.n):T.s(c.n);
+  const col=c.n<=c.P?PL.cycPeriod:fw?PL.cycOvul:c.n>=c.L-5?PL.cycPms:PL.cycLut;
   return `<div style="border-left:6px solid ${col};padding:2px 10px"><h3 style="margin:4px 0 6px">${T.h}${c.fut?T.fc:''}</h3>${x}<div style="opacity:.75;font-size:.92em;margin-top:6px">${T.c}</div></div>`; }
-function cyRange(a,b){ if(!cyOn()) return null; let p=0,m=0,w=0; for(let d=a;d<=b;d++){const c=cyDay(today+d*DAY); if(!c) continue; if(c.n<=c.P)p++; else if(c.n>=c.ov-5&&c.n<=c.ov)w++; else if(c.n>=c.L-3)m++;} return {p,m,w}; }
+function cyRange(a,b){ if(!cyOn()) return null; let p=0,m=0,w=0; for(let d=a;d<=b;d++){const c=cyDay(today+d*DAY); if(!c) continue; if(c.n<=c.P)p++; else if(c.n>=c.ov-5&&c.n<=c.ov)w++; else if(c.n>=c.L-5)m++;} return {p,m,w}; }
 function bioHtml(dd){ const st=P.map(p=>rSt(t0+dd,p)), avg=P.reduce((a,p)=>a+val(t0+dd,p),0)/P.length*100;
   const strip=s=>s.replace(/<\/?b>/g,m=>m);
   const n=Math.floor(t0+dd), ti=(i=>i<0?4:i)(DL.TONE.findIndex(([th])=>avg>=th));
