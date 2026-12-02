@@ -142,6 +142,7 @@ const CYN={ru:['🌸 Цикл на графике: красные столбцы
   en:['🌸 Cycle on the chart: red columns — period, green — fertile window (brighter — ovulation day), lilac — days before the period: sensitivity and emotions run higher then. The strip below shows all phases; paler — forecast.',w=>`Physical and Emotional include the cycle (its influence for you: ${w}%), dotted — without it.`],
   es:['🌸 El ciclo en el gráfico: columnas rojas — regla, verdes — ventana fértil (más intenso — ovulación), lilas — días antes de la regla: más sensibilidad y emociones. La franja de abajo muestra todas las fases; más pálido — previsión.',w=>`Físico y Emocional incluyen el ciclo (su influencia en usted: ${w}%), punteado — sin él.`],
   pt:['🌸 O ciclo no gráfico: colunas vermelhas — menstruação, verdes — janela fértil (mais forte — ovulação), lilás — dias antes da menstruação: mais sensibilidade e emoção. A faixa abaixo mostra todas as fases; mais claro — previsão.',w=>`Físico e Emocional incluem o ciclo (influência em você: ${w}%), pontilhado — sem ele.`]};
+const CYS={ru:['🩸 мес.','🥚 зачатие','🌙 до мес.'],en:['🩸 period','🥚 fertile','🌙 pre'],es:['🩸 regla','🥚 fértil','🌙 pre'],pt:['🩸 menstr.','🥚 fértil','🌙 pré']};   // short phase names for narrow strips
 const CYZ={ru:['🩸 месячные','🥚 окно зачатия','🌙 до месячных'],en:['🩸 period','🥚 fertile window','🌙 pre-period'],es:['🩸 regla','🥚 ventana fértil','🌙 pre-regla'],pt:['🩸 menstruação','🥚 janela fértil','🌙 pré-menstrual']};
 const CYA=10, CYC=[PL.cycPeriod,PL.cycFol,PL.cycOvul,PL.cycLut,PL.cycPms];
 function cyPh(n,L,P,ov){const k=[[1,-.7],[Math.max(2,P),-.3],[Math.max(P+2,ov-5),.5],[ov,1],[Math.min(ov+3,L-6),.3],[Math.max(ov+4,L-5),0],[Math.max(ov+5,L-2),-.8],[L+1,-.7]];
@@ -288,8 +289,10 @@ function draw(){
     const avg=S.reduce((a,sr)=>a+sr.f(d),0)/S.length, h=Math.abs(avg)*AMP;
     s+=`<rect x="${L+i*CW+3}" y="${avg>=0?MID-h:MID}" width="${CW-6}" height="${h}" fill="${avg>=0?PL.barUp:PL.barDn}" opacity="${PL.barOp}"/>`;
   }
-  CYL.forEach((e,k)=>{ const nx=k+1<CYL.length?CYL[k+1][0]:R+6, room=nx-e[0]-10, em=e[1].split(' ')[0]; e[1]=e[1].length*21<=room?e[1]:room>=44?em:''; });   // a label never runs into the next phase: full text, else just its emoji
-  CYL.forEach(([xx,tx])=>{s+=`<text x="${xx}" y="1265" font-size="34" font-weight="bold" fill="#fff" stroke="#3a2a20" stroke-width="5" paint-order="stroke">${tx}</text>`;});
+  // a label never runs into the next phase: full text → full text smaller → short text → just its emoji (user 2026-12-02: «окно зачатия» at the right edge was only 🥚)
+  CYL.forEach((e,k)=>{ const nx=k+1<CYL.length?CYL[k+1][0]:R+6, room=nx-e[0]-10, em=e[1].split(' ')[0], sh=(CYS[LG]||CYS.en)[(CYZ[LG]||CYZ.ru).indexOf(e[1])]||e[1], w=(t,f)=>(t.length+.6)*f*.6;
+    e[2]=34; if(w(e[1],34)<=room) return; if(w(e[1],27)<=room){e[2]=27;return} if(w(sh,30)<=room){e[1]=sh;e[2]=30;return} if(w(sh,26)<=room){e[1]=sh;e[2]=26;return} e[1]=room>=44?em:''; });
+  CYL.forEach(([xx,tx,fz])=>{s+=`<text x="${xx}" y="${1265-(34-fz)*.35}" font-size="${fz}" font-weight="bold" fill="#fff" stroke="#3a2a20" stroke-width="5" paint-order="stroke">${tx}</text>`;});
   s+=`<line x1="${L}" y1="${MID}" x2="${R}" y2="${MID}" stroke="#a8863a" stroke-width="2"/>`;
   S.forEach(sr=>{if(!sr.f0)return;const pts=[];for(let d=center-BEFORE-.5;d<=center-BEFORE+N-.5+1e-9;d+=.25)pts.push(x(d).toFixed(1)+','+y(sr.f0(d)).toFixed(1));
     s+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${sr.col}" stroke-width="3" stroke-opacity=".45" stroke-dasharray="4 10" stroke-linecap="round"/>`;});   // 🌸 dashed = the same rhythm without the cycle
