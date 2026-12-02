@@ -137,7 +137,7 @@ const crit=(t,p)=>{const h=p/2,r=((t%h)+h)%h;return Math.min(r,h-r)<=0.5};
 const avg7=t=>P.reduce((a,p)=>a+val(t,p),0)/P.length;
 // 🌸 cycle layer (cycphase.mjs, keep in sync): Физ' = Физ + w·A·Ph(d), Эмоц' = Эмоц + w·A·Ph(d); her own chart only, never shared links
 const CY=(()=>{const v=q.get('cy');if(!v||q.get('sh')==='1')return null;const a=v.split('.');const s=a[0].split('_').map(x=>Date.UTC(+x.slice(0,4),+x.slice(4,6)-1,+x.slice(6,8))).filter(x=>!isNaN(x));
-  if(!s.length)return null;return {s,L:+a[1]||28,LP:+a[2]||14,P:+a[3]||5,w:(+a[4]||0)/100,ov:+a[5]||0,v2:a[6]==='2',sp:+a[7]||0};})();   // v2 = science-checked model (cycphase.mjs PhV2), sp = spread of her cycle lengths
+  if(!s.length)return null;return {s,L:+a[1]||28,LP:+a[2]||14,P:+a[3]||5,w:(+a[4]||0)/100,ov:+a[5]||0,v2:true,sp:+a[7]||0};})();   // v2 = science-checked model (cycphase.mjs PhV2), sp = spread of her cycle lengths
 const CYPM=()=>CY&&CY.v2?3:5;   // «до месячных»: v2 the last 4 days (perimenstrual), old model 6
 const CYN={ru:['🌸 Цикл на графике: красные столбцы — месячные, зелёные — окно зачатия (ярче — день овуляции), сиреневые — дни перед месячными: в эти дни выше чувствительность и эмоциональность. Лента «Мой цикл» под графиком — все фазы по дням; бледнее — прогноз.',w=>`Физический и Эмоциональный показаны с учётом цикла (сила влияния у вас ${w}%), пунктир — без него.`],
   en:['🌸 Cycle on the chart: red columns — period, green — fertile window (brighter — ovulation day), lilac — days before the period: sensitivity and emotions run higher then. The strip below shows all phases; paler — forecast.',w=>`Physical and Emotional include the cycle (its influence for you: ${w}%), dotted — without it.`],
