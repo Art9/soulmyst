@@ -319,11 +319,11 @@ function soloGlowSvg(p, day, { lang = 'ru', t = 0 } = {}) {
 }
 
 // Маленькая фигурка для круга людей: те же чакры, что на крупной (figState, glowDot), справа проценты. Поле 775×718.
-const MINIVB = '276 80 775 718';
+const MINIVB = '276 80 775 718', MINIVBL = '29 80 775 718';   // L — проценты слева от фигурки
 const miniBody = sex => frontBody(540, sex);
 const miniDefs = () => `<defs>${GDEFS}</defs>`;
 const miniDots = (p, day, t = 0) => figState(p, day).map((r, k) => glowDot(540, CHP[k][1], k, r.pc, r.wt, r.cr, t)).join('');
-const miniPct = (p, day) => figState(p, day).map((r, k) => `<text x="1046" y="${CHP[k][1] + 24}" font-size="62" font-weight="bold" fill="${COL[k]}" text-anchor="end">${pctText(r).replace(' ', '')}</text>`).join('');
+const miniPct = (p, day, left) => figState(p, day).map((r, k) => `<text x="${left ? 34 : 1046}" y="${CHP[k][1] + 24}" font-size="62" font-weight="bold" fill="${COL[k]}" text-anchor="${left ? 'start' : 'end'}">${pctText(r).replace(' ', '')}</text>`).join('');
 
-return { pairVizSvg, soloVizSvg, soloGlowSvg, MINIVB, miniBody, miniDefs, miniDots, miniPct, figTone, figState, CHP, COL, NM, PULSE, beatAt, runAt };
+return { pairVizSvg, soloVizSvg, soloGlowSvg, MINIVB, MINIVBL, miniBody, miniDefs, miniDots, miniPct, figTone, figState, CHP, COL, NM, PULSE, beatAt, runAt };
 })();
