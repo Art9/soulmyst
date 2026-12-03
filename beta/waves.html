@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Soul Myst — Волны на год</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script><script src="theme.js?v=tpenor"></script>
-<script src="pairviz.js?v=tphagn"></script><script src="ring.js?v=tphaca"></script>
+<script src="pairviz.js?v=tphest"></script><script src="ring.js?v=tphexa"></script><script src="tuner.js?v=tphbrn"></script>
 <style>
 html,body{margin:0;background:#f8f4ea;color:#1f2a4a;font-family:"DejaVu Sans",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none}
 #wrap{max-width:720px;margin:0 auto;padding:8px 8px 16px}
@@ -12,7 +12,19 @@ h2{font-family:Georgia,"DejaVu Serif",serif;font-size:17px;margin:14px 2px 6px}
 #who{text-align:center;font-size:15px;color:#5a5040;margin:0 0 6px}
 .sub{text-align:center;font-size:13px;color:#7a7468;margin:2px 0 8px;line-height:1.35}
 svg{width:100%;height:auto;display:block;touch-action:pan-y}
+#tabs{display:flex;flex-wrap:wrap;gap:9px 7px;justify-content:center;margin:6px 0 12px}
+#tabs button{font-size:14px;font-weight:600;padding:7px 14px;border:1px solid #c9a95a;background:linear-gradient(#fffdf6,#f1e2bd);color:#1f2a4a;border-radius:999px;box-shadow:0 2px 0 #c9a95a,0 3px 6px rgba(80,50,10,.18);transition:transform .08s,box-shadow .08s}
+#tabs button:active{transform:translateY(2px);box-shadow:0 0 0 #c9a95a}
+#tabs button.on{background:linear-gradient(#3a4785,#1f2a4a);color:#fff;border-color:#1f2a4a;box-shadow:inset 0 2px 4px rgba(0,0,0,.35)}
+#tabs .tun{width:100%;max-width:560px;border:1px solid #a8863a;border-radius:12px;padding:8px 8px 10px;text-align:center}
+#tabs .tl{font-size:15px;opacity:.8;margin:2px 0 6px}
+#tabs .tg{display:grid;grid-template-columns:3fr 2fr 3fr;gap:8px}#tabs .tz{width:100%;padding:7px 2px;border-radius:12px;font-size:15px}#tabs .tz b{display:block;font-size:17px;margin-top:2px;white-space:nowrap}
+#tabs .tz.part{border-style:dashed;border-width:2px;border-color:#1f2a4a}
+#tabs .td{display:flex;justify-content:center;gap:2px;margin-top:7px}#tabs .tk{flex:1;max-width:44px;min-height:46px;padding:2px 0;border:0;background:none;box-shadow:none;font-size:13px;line-height:1.2;opacity:.55}
+#tabs .tk i{display:block;width:22px;height:22px;border-radius:50%;margin:0 auto 3px;border:3px solid var(--c);box-sizing:border-box}#tabs .tk.on{background:none;color:#1f2a4a;box-shadow:none;opacity:1}#tabs .tk.on i{background:var(--c)}
+#tabs .ts{display:none}#tabs:empty{display:none}
 #pic svg{pointer-events:none}
+#pic.g [id^=pt] text{paint-order:stroke;stroke:#2e3036;stroke-width:14px}#pic.g .nm,#pic.g [id^=pf]{paint-order:stroke;stroke:#2e3036;stroke-width:3px}
 #pic{border-radius:12px;overflow:hidden;line-height:0;margin:4px -2px 6px}
 #pic.g{background:#2e3036;position:relative}
 #pic.g .in{animation:rgi .32s ease-out}@keyframes rgi{from{transform:scale(.25);opacity:.2}to{transform:none;opacity:1}}
@@ -49,7 +61,7 @@ svg{width:100%;height:auto;display:block;touch-action:pan-y}
 <div class="tabs" id="flt"><button data-f="a" class="on">Все</button><button data-f="1">✨ Лучшие</button><button data-f="0">🌙 Трудные</button></div>
 <div class="nav"><button id="pv">◀</button><button id="td" style="flex:1"></button><button id="nx">▶</button></div><div class="nav" id="vsw" style="justify-content:center"><button id="gc">📈 Биоритмы круга</button></div>
 <div class="card" id="per"></div>
-<div id="pich"></div><div id="pic"></div>
+<div id="pich"></div><div id="tabs"></div><div id="pic"></div>
 <svg id="c" viewBox="0 0 1080 760"></svg>
 <div class="sub">Ведите пальцем по графику, чтобы выбрать день</div>
 <div class="card" id="day"></div>
@@ -133,6 +145,7 @@ function postBio(){ if(!BIOREADY) return; const o=VIS[PI]; let c=o?Math.round((o
   try{ el('bio').contentWindow.postMessage({t:'wv',center:c-TOD,sel:sel-TOD,band:o?{s:o.s-TOD,e:o.e-TOD,best:o.best,nm:pName(o)}:null},'*'); }catch(e){} }
 window.addEventListener('message',ev=>{ const m=ev.data||{}; if(ev.source!==el('bio').contentWindow) return;
   if(m.t==='ready'){ BIOREADY=true; postBio(); }
+  if(m.t==='tun'&&m.s) tunSet(m.s,true);
   if(m.t==='h'&&m.h>100) el('bio').style.height=m.h+'px';
   if(m.t==='sel'){ const nd=m.sel+TOD; if(nd!==sel){ sel=nd; if(sel<LO||sel>HI){ LO=sel-10; HI=sel+10; } const keep=BIOREADY; BIOREADY=false; chart(); dayCard(); BIOREADY=keep; } } });
 if(members.length>=2){ const h=location.hash.slice(1).replace(/&?wz=[^&]*/,''); el('bio').src='index.html?v='+(q.get('iv')||'1')+'#'+h+'&emb=1'; }
@@ -173,11 +186,28 @@ const pOf=(m,i)=>({name:m.n,date:m.b,rank:HR.includes(i)?'':m.r,sex:m.x||''}), s
 function openDay(i){ const u=RING.dayUrl(q,members,i,HR,HD,rday()===TOD?null:dt(rday()).toISOString().slice(0,10)); if(!u) return false;
   try{ sessionStorage.setItem('sm_ring',JSON.stringify({u:location.href,d:MV?sel:null})); }catch(e){ return false; }
   location.href=u; return true; }
+// «Что смотрим»: общий выбор с панелью над графиком (его хранит график); фигурки всегда полные, выбранное показывает общее поле
+let TS=null; const TU=()=>RG&&LG==='ru'&&typeof TUNER!=='undefined'&&RING.field&&PV.figState&&TS;
+function tunSet(s,from){ if(!RG||typeof TUNER==='undefined') return; TS=TUNER.load(s,members.length); DRAWN=null; if(!from) try{ el('bio').contentWindow.postMessage({t:'tun',s:TS},'*'); }catch(e){} if(OPEN<0&&el('pgc')) ringTick(0); }
+function tunPanel(day){ const bx=el('tabs'); if(!TU()||OPEN>=0){ bx.innerHTML=''; return; } const who=TS.who.length?TS.who:members.map((_,i)=>i), at=(ks,d)=>{ let a=0; for(const i of who){ const f=PV.figState(pOf(members[i],i),d); for(const k of ks) a+=f[k].pc; } return a/who.length/ks.length; };
+  bx.innerHTML=TUNER.html(TS,{names:[],all:'',pct:ks=>Math.round(at(ks,day)),up:ks=>at(ks,day+DAY)>at(ks,day),colors:PV.COL,dashes:[''],rhythms:PV.NM.ru});
+  bx.querySelectorAll('button').forEach(b=>b.onclick=()=>{ const d=b.dataset; tunSet(d.z!=null?TUNER.zone(TS,+d.z):TUNER.chakra(TS,+d.k)); }); }
+function fieldDraw(day){ const F=TU()?RING.field(TS,members.map((m,i)=>PV.figState(pOf(m,i),day).map(r=>r.pc)),TUNER.ZONES,PV.NM.ru):null, n=F?F.on.length*F.who.length:0, act=v=>Math.pow(v/100,1.6), f1=v=>v.toFixed(1); let s='', orb='';
+  if(F){ const R=RG.mid?44:32;
+    orb=F.on.map((k,j)=>{ const a=-Math.PI/2+2*Math.PI*j/F.on.length, r0=F.on.length>1?(RG.mid?16:9):0, v=act(F.by[k]), r=R*(.75+.45*v); return `<radialGradient id="fg${k}"><stop offset="0" stop-color="${PV.COL[k]}" stop-opacity="${f1(.5+.5*v)}"/><stop offset="1" stop-color="${PV.COL[k]}" stop-opacity="0"/></radialGradient><circle cx="${f1(180+r0*Math.cos(a)*(RG.mid?1:3))}" cy="${f1(RG.cy+r0*Math.sin(a))}" r="${f1(r)}" fill="url(#fg${k})"><animate attributeName="r" values="${f1(r)};${f1(r*1.15)};${f1(r)}" dur="4s" repeatCount="indefinite"/></circle>`; }).join('');
+    for(const i of F.who) for(const k of F.on){ const p=RING.flow(RG,i,PV.CHP[k][1]); if(!p) continue; const v=act(PV.figState(pOf(members[i],i),day)[k].pc), d=`M${p[0].map(f1)}Q${p[1].map(f1)} ${p[2].map(f1)}`, th=n>20?.6:1, m=v>.5?3:v>.12?2:1, T=9-5*v;
+      s+=`<path d="${d}" fill="none" stroke="${PV.COL[k]}" stroke-width="${f1((1.5+2.5*v)*th)}" stroke-opacity="${((.32+.4*v)*th).toFixed(2)}" stroke-linecap="round"/>`;
+      for(let j=0;j<m;j++) s+=`<circle r="${f1((1.3+1.6*v)*th)}" fill="${PV.COL[k]}" fill-opacity="${(.35+.65*v).toFixed(2)}"><animateMotion dur="${f1(T)}s" begin="${f1(-T*(j/m+i*.17%1))}s" repeatCount="indefinite" path="${d}"/></circle>`; } }
+  el('fl').innerHTML=s+orb; const all=!F;
+  members.forEach((m,i)=>{ const on=F&&F.who.includes(i); el('pm'+i).innerHTML=on?F.on.map(k=>`<circle cx="540" cy="${PV.CHP[k][1]}" r="34" fill="none" stroke="${PV.COL[k]}" stroke-width="6"/>`).join(''):'';
+    [...el('pt'+i).children].forEach((x,k)=>x.setAttribute('opacity',all||on&&F.on.includes(k)?1:.45)); });
+  el('pgl').textContent=F?F.name:'Общий фон'; if(F) el('pgc').textContent=Math.round(F.pc)+'%';
+  const h=el('flh'); if(h) h.innerHTML=F?`Свет в середине — общее поле${F.who.length<members.length?': '+F.who.map(i=>esc(members[i].n)).join(', '):' круга'}. ${RG.mid?'Чем активнее чакра человека, тем ярче его поток.':'Выбранные чакры обведены.'}<br>`:''; }
 function ringDraw(o){ const M=members.length, p=el('pic'), from=o>=0?o:OPEN, c=RG.p[Math.max(0,from)], org=`${((c.x+c.w/2)/RG.W*100).toFixed(1)}% ${((c.y+c.h/2)/RG.H*100).toFixed(1)}%`, an=OPEN<0&&o<0?'':' class="in"'; OPEN=o; DRAWN=null;
   if(o<0){ p.innerHTML=`<div${an} style="transform-origin:${org};position:relative"><svg viewBox="0 0 ${RG.W} ${RG.H}">${PV.miniDefs()}`
-      +RG.o.map(([x,y,r,t])=>`<rect x="${180-x}" y="${RG.oy-y}" width="${2*x}" height="${2*y}" rx="${r}" ry="${t}" fill="none" stroke="#e8b866" stroke-opacity=".28" stroke-width="1.5"/>`).join('')
-      +members.map((m,i)=>{const b=RG.p[i],h=b.h-RING.NAME;return `<svg x="${b.x}" y="${b.y}" width="${b.w}" height="${h}" viewBox="${PV.MINIVB}">${PV.miniBody(m.x||'')}<g id="pg${i}"></g><g id="pt${i}"></g></svg><text class="nm" x="${b.x+b.w/2}" y="${b.y+h+12}" font-size="12.5" font-weight="bold" fill="#f1ecdf" text-anchor="middle">${esc(m.n)}</text><text id="pf${i}" x="${b.x+b.w/2}" y="${b.y+h+26}" font-size="11" fill="#cfc8b8" text-anchor="middle"></text>`}).join('')
-      +`<text x="180" y="${RG.cy-5}" font-size="13" fill="#cfc8b8" text-anchor="middle">Общий фон</text><text id="pgc" x="180" y="${RG.cy+17}" font-size="20" font-weight="bold" fill="#fff" text-anchor="middle"></text></svg>`
+      +RG.o.map(([x,y,r,t])=>`<rect x="${180-x}" y="${RG.oy-y}" width="${2*x}" height="${2*y}" rx="${r}" ry="${t}" fill="none" stroke="#e8b866" stroke-opacity=".28" stroke-width="1.5"/>`).join('')+'<g id="fl"></g>'
+      +members.map((m,i)=>{const b=RG.p[i],h=b.h-RING.NAME;return `<svg x="${b.x}" y="${b.y}" width="${b.w}" height="${h}" viewBox="${PV.MINIVB}">${PV.miniBody(m.x||'')}<g id="pg${i}"></g><g id="pt${i}"></g><g id="pm${i}"></g></svg><text class="nm" x="${b.x+b.w/2}" y="${b.y+h+12}" font-size="12.5" font-weight="bold" fill="#f1ecdf" text-anchor="middle">${esc(m.n)}</text><text id="pf${i}" x="${b.x+b.w/2}" y="${b.y+h+26}" font-size="11" fill="#cfc8b8" text-anchor="middle"></text>`}).join('')
+      +`<text id="pgl" x="180" y="${RG.cy-5}" font-size="13" fill="#f1ecdf" stroke="#2e3036" stroke-width="3" paint-order="stroke" text-anchor="middle">Общий фон</text><text id="pgc" x="180" y="${RG.cy+17}" font-size="20" font-weight="bold" fill="#fff" stroke="#2e3036" stroke-width="3" paint-order="stroke" text-anchor="middle"></text></svg>`
       +members.map((m,i)=>{const b=RG.p[i];return `<button class="hit" data-i="${i}" aria-label="${esc(m.n).replace(/"/g,'&quot;')}" style="left:${b.x/RG.W*100}%;top:${b.y/RG.H*100}%;width:${b.w/RG.W*100}%;height:${b.h/RG.H*100}%"></button>`}).join('')+'</div>';
     p.querySelectorAll('.nm').forEach((x,i)=>{const w=RG.p[i].w, fits=()=>x.getComputedTextLength()<=w; if(!fits()) x.setAttribute('font-size','11'); for(let k=[...members[i].n].length;k>3&&!fits();k--) x.textContent=short(members[i].n,k-1);});   // имя не шире своей фигурки
     p.querySelectorAll('.hit').forEach(b=>b.onclick=()=>{ const i=+b.dataset.i; if(openDay(i)) return; RY=window.scrollY; ringDraw(i); el('pich').scrollIntoView({block:'start'}); }); }
@@ -185,12 +215,12 @@ function ringDraw(o){ const M=members.length, p=el('pic'), from=o>=0?o:OPEN, c=R
     el('rgb').onclick=()=>{ringDraw(-1);window.scrollTo(0,RY)}; el('rgp').onclick=()=>ringDraw((o+M-1)%M); el('rgn').onclick=()=>ringDraw((o+1)%M); }
   ringTick(0); }
 function ringTick(t){ const d=rday(), day=base+d*DAY;
-  if(OPEN>=0){ el('pgb').innerHTML=PV.soloGlowSvg(pOf(members[OPEN],OPEN),day,{lang:'ru',t}).replace(/ width="1080" height="\d+"/,' width="100%"'); return; }
+  if(OPEN>=0){ if(DRAWN!==-9){ DRAWN=-9; tunPanel(day); } el('pgb').innerHTML=PV.soloGlowSvg(pOf(members[OPEN],OPEN),day,{lang:'ru',t}).replace(/ width="1080" height="\d+"/,' width="100%"'); return; }
   const top=el('pic').getBoundingClientRect(), z=top.width/RG.W;
   members.forEach((m,i)=>{ const b=RG.p[i], y=top.top+b.y*z; if(d===DRAWN&&(y+b.h*z<0||y>innerHeight)) return; el('pg'+i).innerHTML=PV.miniDots(pOf(m,i),day,t); });   // за краем экрана не рисуем
   if(d===DRAWN) return; DRAWN=d; let s=0;
   members.forEach((m,i)=>{ const p=pOf(m,i), f=PV.figTone(p,day); s+=f.tone; el('pt'+i).innerHTML=PV.miniPct(p,day); el('pf'+i).textContent=`фон ${f.tone}% ${f.up?'↑':'↓'}`; });
-  el('pgc').textContent=Math.round(s/members.length)+'%'; }
+  el('pgc').textContent=Math.round(s/members.length)+'%'; fieldDraw(day); tunPanel(day); }
 const seen=()=>{const r=el('pic').getBoundingClientRect();return r.bottom>0&&r.top<innerHeight};
 function tick(ts){ if(!document.hidden&&hasPV){ try{ if(T0==null)T0=ts; const t=(ts-T0)/1000, day=base+sel*DAY;
     if(members.length===2){ const ps=members.map((m,i)=>({name:m.pic,date:m.b,rank:m.r,hr:HR.includes(i),sex:m.x||''})); el('pic').innerHTML=PV.pairVizSvg(ps[0],ps[1],flows.length===7?flows:null,day,{lang:'ru',t}).replace(/ width="1080" height="\d+"/,' width="100%"'); }
@@ -223,7 +253,7 @@ months(); setF(); goP(Math.max(0,VIS.findIndex(o=>o.e>=TOD))); if(members.length
 if(RG) try{ const r=JSON.parse(sessionStorage.getItem('sm_ringb')||'null'); sessionStorage.removeItem('sm_ringb');   // вернулись от человека: тот же день и то же место
   if(r){ if(r.d!=null&&r.d>=0&&r.d<N){ sel=r.d; LO=sel-10; HI=sel+10; MV=true; chart(); dayCard(); }
     let stop=false; addEventListener('touchstart',()=>stop=true,{once:true}); for(const ms of [50,500,1200,2200]) setTimeout(()=>{ if(!stop) el('pich').scrollIntoView({block:'start'}); },ms); } }catch(e){}
-if(RG) try{ el('pic').className='g'; ringDraw(-1); el('pic').insertAdjacentHTML('afterend','<div class="sub">Нажмите на человека — откроется его «Мой день»</div>'); }catch(e){ el('pic').style.display='none'; } if(hasPV) requestAnimationFrame(tick);
+if(RG) try{ el('pic').className='g'; ringDraw(-1); el('pic').insertAdjacentHTML('afterend','<div class="sub"><span id="flh"></span>Нажмите на человека — откроется его «Мой день»</div>'); }catch(e){ el('pic').style.display='none'; } if(hasPV) requestAnimationFrame(tick);
 })();
 // back after a long pause (window minimized ≥30 min) or on a new day: start fresh on today — stale «today», open lists and the picked day are dropped
 (()=>{ let hid=0; const d0=new Date().toDateString(), off=()=>{ if(!hid) hid=Date.now(); },
