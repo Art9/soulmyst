@@ -85,9 +85,12 @@ const figState = (p, day) => { const td = days(day, p.date), w = cw(p.rank); ret
 const figTone = (p, day) => { const td = days(day, p.date), tone = Math.round(PER.reduce((q, per) => q + pcOf(td, per), 0) / 7); return { tone, up: PER.reduce((q, per) => q + pcOf(td + 1, per), 0) / 7 > tone }; };
 const pctText = r => `${Math.round(r.pc)}% ${r.up ? '↑' : '↓'}`;
 // one chakra: pulse up to 1.5× when active (still when quiet), halo 2–3× radius, 5–8 sparks drifting away; size of the point = openness (rank); transition = flicker
+// общий ритм всех картинок (один человек, пара, круг): удар чакры и три огонька, бегущих по потоку
+const beatAt = (k, t, ph = 0) => Math.pow(Math.max(0, Math.sin(2 * Math.PI * (t / PULSE[k] + ph))), 2);
+const runAt = (pc, t) => { const dur = 3.2 - 2.2 * pc / 100, ph = ((t / dur) % 1 + 1) % 1; return [0, .33, .66].map(o => (ph + o) % 1); };
 function glowDot(x, y, k, pc, wt, cr, t, ph = 0) {
   const lv = pc / 100, c = COL[k];
-  let beat = Math.pow(Math.max(0, Math.sin(2 * Math.PI * (t / PULSE[k] + ph))), 2);
+  let beat = beatAt(k, t, ph);
   if (cr) beat = Math.max(0, .5 + .5 * Math.sin(t * 23 + k) * Math.sin(t * 7.3 + 2 * k));
   const act = Math.pow(lv, 1.6), r0 = 8 + 22 * wt, rr = r0 * (1 + .85 * act * beat), halo = rr * (1 + 1.8 * act) * (1 + .2 * beat);
   const n = act > .8 ? 8 : act > .6 ? 6 : act > .45 ? 5 : act > .2 ? 2 : act > .08 ? 1 : 0;
@@ -163,7 +166,7 @@ function pairVizSvg(a, b, flows, day, { lang = 'ru', t = 0, title = '' } = {}) {
       : `<line x1="${xa}" y1="${y}" x2="${xb}" y2="${y}" stroke="${col}" stroke-width="${w}" stroke-opacity="${op}" stroke-linecap="${wk ? 'butt' : 'round'}"${wk ? ` stroke-dasharray="${Math.round(8 + w * .6)} ${Math.round(8 + w * .5)}"` : ''}/>`;
     const head = (x, dir, w, op) => `<path d="M${x},${y} l${-dir * (22 + w)},${-(10 + w * .7)} l0,${20 + w * 1.4} z" fill="${c}" fill-opacity="${Math.min(1, op + .2)}"/>`;
     const W_ = d => 5 + 25 * d, OP = p => .3 + .65 * p / 100;
-    const runner = (xa, xb, p, w) => { const dur = 3.2 - 2.2 * p / 100, ph = ((t / dur) % 1 + 1) % 1; return [0, .33, .66].map(o => { const q = (ph + o) % 1; return `<circle cx="${xa + (xb - xa) * q}" cy="${y}" r="${Math.max(3, w * .28)}" fill="#fff" fill-opacity="${(.9 * Math.sin(Math.PI * q)).toFixed(2)}"/>`; }).join(''); };
+    const runner = (xa, xb, p, w) => runAt(p, t).map(q => `<circle cx="${xa + (xb - xa) * q}" cy="${y}" r="${Math.max(3, w * .28)}" fill="#fff" fill-opacity="${(.9 * Math.sin(Math.PI * q)).toFixed(2)}"/>`).join('');
     const gap = mis ? 46 : 0;   // a mismatch breaks the flow in the middle
     if (f === 'a→b' || f === 'b→a') {
       const fromA = f === 'a→b', w = W_(dev), op = OP(lvl), wk = lvl < 40, cr = fromA ? ca : cb;
@@ -322,5 +325,5 @@ const miniDefs = () => `<defs>${GDEFS}</defs>`;
 const miniDots = (p, day, t = 0) => figState(p, day).map((r, k) => glowDot(540, CHP[k][1], k, r.pc, r.wt, r.cr, t)).join('');
 const miniPct = (p, day) => figState(p, day).map((r, k) => `<text x="1046" y="${CHP[k][1] + 24}" font-size="62" font-weight="bold" fill="${COL[k]}" text-anchor="end">${pctText(r).replace(' ', '')}</text>`).join('');
 
-return { pairVizSvg, soloVizSvg, soloGlowSvg, MINIVB, miniBody, miniDefs, miniDots, miniPct, figTone, figState, CHP, COL, NM, PULSE };
+return { pairVizSvg, soloVizSvg, soloGlowSvg, MINIVB, miniBody, miniDefs, miniDots, miniPct, figTone, figState, CHP, COL, NM, PULSE, beatAt, runAt };
 })();
