@@ -204,7 +204,7 @@ function fieldDraw(day){ const st=members.map((m,i)=>PV.figState(pOf(m,i),day).m
   el('pgl').textContent=F.name; el('pgc').textContent=Math.round(F.pc)+'%';
   const h=el('flh'); if(h) h.innerHTML=`${RG.mid?'В середине':'Вверху'} — семь чакр ${F.who.length<members.length?'выбранных людей: '+F.who.map(i=>esc(members[i].n)).join(', '):'круга'}. Процент — среднее на этот день.<br>`; }
 function fieldTick(t){ if(!FLD) return; const {F,run,act}=FLD, f1=v=>v.toFixed(1), R=RING.orbs(RG).r;
-  el('fr').innerHTML=run.map(l=>PV.runAt(l.pc,t).map(q=>{ const [x,y]=RING.at(l.p,q); return `<circle cx="${f1(x)}" cy="${f1(y)}" r="${l.r}" fill="#fefefe" fill-opacity="${(.9*Math.sin(Math.PI*q)).toFixed(2)}"/>`; }).join('')).join('');
+  el('fr').innerHTML=run.map(l=>PV.runAt(l.pc,t).map(q=>{ const [x,y]=RING.at(l.p,q); return `<circle cx="${f1(x)}" cy="${f1(y)}" r="${l.r}" fill="white" fill-opacity="${(.9*Math.sin(Math.PI*q)).toFixed(2)}"/>`; }).join('')).join('');
   el('fz').innerHTML=F.by.map((pc,k)=>{ const [x,y]=RING.zone(RG,k), on=F.on.includes(k), v=act(pc), b=on?PV.beatAt(k,t):0, r=R*(.74+.26*v*b), c=(q,a)=>`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(q)}" fill="${PV.COL[k]}" fill-opacity="${a.toFixed(2)}"/>`;   // бьётся как чакры фигурок: активная — сильно, тихая стоит
     return `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(R*.8)}" fill="#2e3036"/>`+(on?`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r*(1.25+.45*v)*(1+.2*b*v))}" fill="url(#fh${k})" opacity="${(.45+.55*v).toFixed(2)}"/>`:'')+c(r,on?.35+.5*v:.16)+(on?c(r*.6,.25+.5*v*b):''); }).join(''); }
 const VB=i=>RING.left(RG,i)?PV.MINIVBL:PV.MINIVB;
