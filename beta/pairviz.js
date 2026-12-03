@@ -311,5 +311,19 @@ function soloGlowSvg(p, day, { lang = 'ru', t = 0 } = {}) {
   return s + '</svg>';
 }
 
-return { pairVizSvg, soloVizSvg, soloGlowSvg, PULSE };
+// Маленькая фигурка для круга людей: тело рисуется один раз, светящиеся чакры — отдельно, без тяжёлых фильтров. Поле 528×718.
+const MINIVB = '276 80 528 718';
+const miniBody = sex => frontBody(540, sex);
+const miniDefs = () => '<defs>' + COL.map((c, k) => `<radialGradient id="mg${k}"><stop offset="0" stop-color="${c}" stop-opacity=".85"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join('') + '</defs>';
+function miniDots(p, day, t = 0) {
+  const td = days(day, p.date), w = cw(p.rank);
+  return PER.map((per, k) => {
+    const act = Math.pow(pcOf(td, per) / 100, 1.6), y = CHP[k][1];
+    const beat = crit(td, per) ? Math.max(0, .5 + .5 * Math.sin(t * 23 + k) * Math.sin(t * 7.3 + 2 * k)) : Math.pow(Math.max(0, Math.sin(2 * Math.PI * t / PULSE[k])), 2);
+    const r = (18 + 16 * w[k]) * (1 + .35 * act * beat);
+    return `<circle cx="540" cy="${y}" r="${(r * (1.3 + 1.7 * act)).toFixed(1)}" fill="url(#mg${k})" fill-opacity="${(.2 + .8 * act).toFixed(2)}"/><circle cx="540" cy="${y}" r="${r.toFixed(1)}" fill="${COL[k]}" fill-opacity="${(.35 + .65 * act).toFixed(2)}"/>`;
+  }).join('');
+}
+
+return { pairVizSvg, soloVizSvg, soloGlowSvg, MINIVB, miniBody, miniDefs, miniDots, PULSE };
 })();
