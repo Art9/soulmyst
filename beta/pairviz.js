@@ -322,5 +322,5 @@ const miniDefs = () => `<defs>${GDEFS}</defs>`;
 const miniDots = (p, day, t = 0) => figState(p, day).map((r, k) => glowDot(540, CHP[k][1], k, r.pc, r.wt, r.cr, t)).join('');
 const miniPct = (p, day) => figState(p, day).map((r, k) => `<text x="1046" y="${CHP[k][1] + 24}" font-size="62" font-weight="bold" fill="${COL[k]}" text-anchor="end">${pctText(r).replace(' ', '')}</text>`).join('');
 
-return { pairVizSvg, soloVizSvg, soloGlowSvg, MINIVB, miniBody, miniDefs, miniDots, miniPct, figTone, PULSE };
+return { pairVizSvg, soloVizSvg, soloGlowSvg, MINIVB, miniBody, miniDefs, miniDots, miniPct, figTone, figState, CHP, COL, NM, PULSE };
 })();
