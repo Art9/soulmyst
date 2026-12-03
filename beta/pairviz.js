@@ -80,6 +80,10 @@ function nameHead(x, p, lang) {
 const BGD = '#2e3036', INK = '#f1ecdf', MUTE = '#a9abb2';
 const sil = (cx, sex) => body(cx, sex).replace(new RegExp(SKIN[sex] || SKIN.x, 'g'), '#4a4d55').replace(new RegExp(HAIR[sex] || HAIR.x, 'g'), '#3a3c43').replace(/#00000018/g, '#ffffff14').replace(/#2b2520|#9a5a50/g, '#5d6069').replace(/fill="#fff"/g, 'fill="#5d6069"');
 const GDEFS = '<filter id="g1" x="-2" y="-2" width="5" height="5"><feGaussianBlur stdDeviation="10"/></filter><filter id="g2" x="-2" y="-2" width="5" height="5"><feGaussianBlur stdDeviation="24"/></filter>';
+// состояние семи чакр человека в этот день — одно для крупной и маленькой фигурки
+const figState = (p, day) => { const td = days(day, p.date), w = cw(p.rank); return PER.map((per, k) => { const pc = pcOf(td, per); return { pc, up: pcOf(td + 1, per) > pc, cr: crit(td, per), wt: w[k] }; }); };
+const figTone = (p, day) => { const td = days(day, p.date), tone = Math.round(PER.reduce((q, per) => q + pcOf(td, per), 0) / 7); return { tone, up: PER.reduce((q, per) => q + pcOf(td + 1, per), 0) / 7 > tone }; };
+const pctText = r => `${Math.round(r.pc)}% ${r.up ? '↑' : '↓'}`;
 // one chakra: pulse up to 1.5× when active (still when quiet), halo 2–3× radius, 5–8 sparks drifting away; size of the point = openness (rank); transition = flicker
 function glowDot(x, y, k, pc, wt, cr, t, ph = 0) {
   const lv = pc / 100, c = COL[k];
@@ -292,18 +296,18 @@ function soloSketchSvg(p, day, { lang = 'ru', t = 0, style = 'lotus' } = {}) {
 // low = small dim, almost still dot; rank openness = core size & colour saturation; transition day = irregular flicker.
 function soloGlowSvg(p, day, { lang = 'ru', t = 0 } = {}) {
   const OY = 160, W = 1080, H = OY + 860 + 5 * 66 + 40, CX = 540, L = NM[lang] || NM.en, ru = lang === 'ru', BG = '#2e3036';
-  const td = days(day, p.date), w = cw(p.rank);
+  const st = figState(p, day);
   const sil = body(CX, p.sex).replace(new RegExp(SKIN[p.sex] || SKIN.x, 'g'), '#4a4d55').replace(new RegExp(HAIR[p.sex] || HAIR.x, 'g'), '#3a3c43').replace(/#00000018/g, '#ffffff14').replace(/#2b2520|#9a5a50/g, '#5d6069').replace(/fill="#fff"/g, 'fill="#5d6069"');
   let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="DejaVu Sans, Arial, sans-serif">
   <defs><filter id="g1" x="-2" y="-2" width="5" height="5"><feGaussianBlur stdDeviation="10"/></filter><filter id="g2" x="-2" y="-2" width="5" height="5"><feGaussianBlur stdDeviation="24"/></filter></defs><rect width="${W}" height="${H}" fill="${BG}"/>`;
   s += `<g transform="translate(0,${OY})">${frontBody(CX, p.sex)}</g>` + nameHead(CX, p, lang).replace(/#1f2a4a/g, '#f1ecdf').replace(/#7a4f1e/g, '#e8b866');
   const words = (k, y) => { const ls = FIGW[lang]?.[k] || [L[k]]; return ls.map((x, i) => `<text x="36" y="${y + 10 + (i - (ls.length - 1) / 2) * 33}" font-size="30" fill="${MUTE}" text-anchor="start">${x}</text>`).join(''); };
-  PER.forEach((per, k) => {
-    const pc = pcOf(td, per), lv = pc / 100, up = pcOf(td + 1, per) > pc, cr = crit(td, per), wt = w[k], c = COL[k], x = CX, y = CHP[k][1] + OY;
-    s += glowDot(x, y, k, pc, wt, cr, t);
-    s += `${words(k, y)}<text x="${W - 36}" y="${y + 10}" font-size="30" font-weight="bold" fill="${c}" text-anchor="end">${Math.round(pc)}% ${up ? '↑' : '↓'}</text>`;
+  st.forEach((r, k) => {
+    const c = COL[k], x = CX, y = CHP[k][1] + OY;
+    s += glowDot(x, y, k, r.pc, r.wt, r.cr, t);
+    s += `${words(k, y)}<text x="${W - 36}" y="${y + 10}" font-size="30" font-weight="bold" fill="${c}" text-anchor="end">${pctText(r)}</text>`;
   });
-  const tone = Math.round(PER.reduce((q, per) => q + pcOf(td, per), 0) / 7), tup = PER.reduce((q, per) => q + pcOf(td + 1, per), 0) / 7 > tone;
+  const { tone, up: tup } = figTone(p, day);
   s += `<text x="${W / 2}" y="${OY + 830}" font-size="30" fill="#cfc8b8" text-anchor="middle">${ru ? 'Общий фон' : 'Overall tone'}: <tspan font-weight="bold" fill="#fff">${tone}% ${tup ? '↑' : '↓'}</tspan></text>`;
   const G = '#3fbf7f', dot = (r, op, hl) => y => `<circle cx="35" cy="${y}" r="${hl}" fill="${G}" fill-opacity="${op * .5}" filter="url(#g1)"/><circle cx="35" cy="${y}" r="${r}" fill="${G}" fill-opacity="${op}"/>`;
   [[dot(14, 1, 36), 'яркая, «дышит», искры — активна'], [dot(9, .35, 11), 'тусклая, почти неподвижна — спад'], [dot(18, .9, 22), 'крупная точка — центр раскрыт (ранг)'], [dot(9, .9, 12), 'мелкая точка — раскрыт слабо'], [y => `<text x="35" y="${y + 11}" font-size="30" text-anchor="middle" fill="#e8b866">⚡</text>`, 'мерцает неровно — переходный день']]
@@ -311,19 +315,12 @@ function soloGlowSvg(p, day, { lang = 'ru', t = 0 } = {}) {
   return s + '</svg>';
 }
 
-// Маленькая фигурка для круга людей: тело рисуется один раз, светящиеся чакры — отдельно, без тяжёлых фильтров. Поле 528×718.
-const MINIVB = '276 80 528 718';
+// Маленькая фигурка для круга людей: те же чакры, что на крупной (figState, glowDot), справа проценты. Поле 775×718.
+const MINIVB = '276 80 775 718';
 const miniBody = sex => frontBody(540, sex);
-const miniDefs = () => '<defs>' + COL.map((c, k) => `<radialGradient id="mg${k}"><stop offset="0" stop-color="${c}" stop-opacity=".85"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join('') + '</defs>';
-function miniDots(p, day, t = 0) {
-  const td = days(day, p.date), w = cw(p.rank);
-  return PER.map((per, k) => {
-    const act = Math.pow(pcOf(td, per) / 100, 1.6), y = CHP[k][1];
-    const beat = crit(td, per) ? Math.max(0, .5 + .5 * Math.sin(t * 23 + k) * Math.sin(t * 7.3 + 2 * k)) : Math.pow(Math.max(0, Math.sin(2 * Math.PI * t / PULSE[k])), 2);
-    const r = (18 + 16 * w[k]) * (1 + .35 * act * beat);
-    return `<circle cx="540" cy="${y}" r="${(r * (1.3 + 1.7 * act)).toFixed(1)}" fill="url(#mg${k})" fill-opacity="${(.2 + .8 * act).toFixed(2)}"/><circle cx="540" cy="${y}" r="${r.toFixed(1)}" fill="${COL[k]}" fill-opacity="${(.35 + .65 * act).toFixed(2)}"/>`;
-  }).join('');
-}
+const miniDefs = () => `<defs>${GDEFS}</defs>`;
+const miniDots = (p, day, t = 0) => figState(p, day).map((r, k) => glowDot(540, CHP[k][1], k, r.pc, r.wt, r.cr, t)).join('');
+const miniPct = (p, day) => figState(p, day).map((r, k) => `<text x="1046" y="${CHP[k][1] + 24}" font-size="62" font-weight="bold" fill="${COL[k]}" text-anchor="end">${pctText(r).replace(' ', '')}</text>`).join('');
 
-return { pairVizSvg, soloVizSvg, soloGlowSvg, MINIVB, miniBody, miniDefs, miniDots, PULSE };
+return { pairVizSvg, soloVizSvg, soloGlowSvg, MINIVB, miniBody, miniDefs, miniDots, miniPct, figTone, PULSE };
 })();
