@@ -6,7 +6,7 @@
 <meta name="twitter:card" content="summary_large_image"><meta name="description" content="7 ритмов, совместимость, переходные дни и окна силы: посмотрите, что происходит с вами в выбранный день.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Soul Myst</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script><script src="whose.js?v=tpgu2q"></script><script src="theme.js?v=tpenor"></script>
+<script src="https://telegram.org/js/telegram-web-app.js"></script><script src="backto.js?v=tpgvnq"></script><script src="whose.js?v=tpgu2q"></script><script src="theme.js?v=tpenor"></script>
 <script src="astronomy.min.js?v=tp6e25"></script><script src="daydata.js?v=tp9vnu"></script><script src="help.js?v=tpcbbm"></script><script src="daytype.js?v=tp9wl5"></script><script src="dayvar.js?v=tp9vnr"></script><script src="pairday.js?v=tpcbbs"></script><script src="pairviz.js?v=tpe2b5"></script>
 <style>
 html,body{margin:0;background:#f8f4ea;color:#1f2a4a;font-family:"DejaVu Sans",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none}
@@ -123,6 +123,9 @@ if(APP){ const h0=location.hash.slice(1), W=window.Telegram&&Telegram.WebApp, l0
     else try{ Telegram.WebApp.CloudStorage.getItem('h',(e,x)=>{ if(!e&&x){ location.hash=x; location.reload(); } }); }catch(e){} }
 }catch(e){} })();
 const q=new URLSearchParams(location.hash.slice(1)), SH=q.get('sh')==='1';   // SH: a chart someone shared — no name, no birth date, no person switcher
+// back from «Добавить человека» with nobody added: same person, mode, day and place (backto.js)
+const BACK=window.BACKTO&&!SH&&!q.get('m')?BACKTO.take(Date.now(),q):null;
+if(BACK){ if(BACK.pi) q.set('pi',BACK.pi); if(BACK.w) q.set('w','1'); }
 const X=T[q.get('l')]||T.ru;
 const pd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?Date.UTC(+m[1],m[2]-1,+m[3]):null};
 const now=new Date(), today=pd(q.get('d'))||Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()), DAY=864e5;
@@ -527,7 +530,8 @@ function dayCards(){ const ok=DL&&!WM; { const cd=el('cyd'), hh=ok&&!GROUP?cyHtm
   try{el('lun').innerHTML=secWrap('lun',lunarHtml(sel));}catch(e){el('lun').style.display='none';} { const fh=GROUP?pvHtml():svHtml(), fg=el('fig'), box=fg.querySelector('#svz,#pvz'), h3=fg.querySelector('h3');   // keep the picture box: only the heading changes, the next frame redraws the chakras (no white flash)
     if(fh&&box&&h3){ const t=(/<h3>([\s\S]*?)<\/h3>/.exec(fh)||[,''])[1]; if(h3.innerHTML!==t) h3.innerHTML=t; } else fg.innerHTML=fh; fg.style.display=fh?'':'none'; }   // pictures first: chart → calendar → chakra figure, then the texts
   el('bio').classList.toggle('sc',!GROUP); el('bio').innerHTML=GROUP?groupBioHtml(sel):secWrap('bio',bioHtml(sel)); if(GROUP) armGW(); }
-{ const bn=q.get('bn')||'SoulMystBot', go=p=>{try{const W=Telegram.WebApp;if(W.initData&&!W.initDataUnsafe.query_id){W.sendData(p);return}const vl=()=>{W.openTelegramLink(`https://t.me/${bn}?start=${p}`);setTimeout(()=>W.close(),400)};if((p==='menu'||p==='addperson'||/^shc?_/.test(p))&&W.initData){fetch('https://rank.51-20-86-87.sslip.io/ta',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:W.initData,pl:p})}).then(r=>{if(!r.ok)throw 0;W.close()}).catch(vl);return}vl()}catch(e){location.href=`https://t.me/${bn}?start=${p}`}};
+function rememberPlace(){ if(GROUP||SH||!window.BACKTO) return; BACKTO.save({t:Date.now(), b:q.get('b'), p:q.get('p')||'', pi:window.PI_NOW||0, w:WM?1:0, wi:WM?WI:0, sel, center, pin:PIN, y:window.scrollY}); }
+{ const bn=q.get('bn')||'SoulMystBot', go=p=>{if(p==='addperson') rememberPlace(); try{const W=Telegram.WebApp;if(W.initData&&!W.initDataUnsafe.query_id){W.sendData(p);return}const vl=()=>{W.openTelegramLink(`https://t.me/${bn}?start=${p}`);setTimeout(()=>W.close(),400)};if((p==='menu'||p==='addperson'||/^shc?_/.test(p))&&W.initData){fetch('https://rank.51-20-86-87.sslip.io/ta',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:W.initData,pl:p})}).then(r=>{if(!r.ok)throw 0;W.close()}).catch(vl);return}vl()}catch(e){location.href=`https://t.me/${bn}?start=${p}`}};
   el('bb').innerHTML=`<button id="bm">${LX.menu}</button>`+(GROUP||SH?'':`<button id="bd">${LX.bd}</button>`);
   el('bm').onclick=()=>go('menu'); if(SH&&!(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData)) el('bm').style.display='none';   // shared chart in a plain browser: no bot menu
   if(!GROUP&&!SH) el('bd').onclick=()=>go('addperson'); window._go=go;
@@ -844,7 +848,13 @@ if(!GROUP&&!SH&&!EMB){ const CV={ru:['Мой день','Луна, накшатр
   b.onclick=()=>{ if(window.rdFsNext) rdFsNext(); try{Telegram.WebApp.HapticFeedback.selectionChanged()}catch(e){} };
   const sw=el('shb'); if(sw) sw.after(b); else { const w=document.createElement('div'); w.style.cssText='text-align:center;margin:2px 0 6px'; w.append(b); el('ppl').after(w); } }
 if(window.WHOSE) WHOSE.watch(()=>!GROUP&&!SH&&window.PI_NOW>0&&SOLO?String(SOLO.n):'');   // whose data is on screen
-tabs(); if(WM) goWave(WI); else draw(); window.scrollTo(0,0); window.addEventListener('load',()=>window.scrollTo(0,0));
+tabs(); if(WM) goWave(WI); else draw(); window.scrollTo(0,0); window.addEventListener('load',()=>{ if(!BACK) window.scrollTo(0,0); });
+if(BACK){ const wr=el('wrap'); wr.style.visibility='hidden';   // no glimpse of the top while the cards are still being drawn
+  let n=0, hands=false; addEventListener('touchstart',()=>{hands=true},{once:true,passive:true});
+  setTimeout(()=>{ if(WM) goWave(BACK.wi); else { sel=BACK.sel; center=BACK.center; PIN=BACK.pin; draw(); }
+    const sw=el('swb'); if(sw) sw.style.display='none';
+    const put=()=>{ if(hands) return; window.scrollTo(0,BACK.y); if(n===2) wr.style.visibility=''; if(++n<8) setTimeout(put,100); }; put(); },30);
+  setTimeout(()=>{ wr.style.visibility=''; },900); }
 // the tabbed app: bottom tab bar (stage 1 — only «Мой день» works, the other tabs show what is coming)
 if(APP){ const TD={ru:[['📈','Мой день'],['💞','Пары'],['🌊','Волны'],['👤','Я'],'Скоро здесь',['Ваши пары и круги из бота — с их графиками.','Волны на год для выбранной пары.','Ваш ранг, ссылки, настройки, справка и язык.'],'Пока это можно открыть в боте:','◂ Открыть бот'],
    en:[['📈','My day'],['💞','Pairs'],['🌊','Waves'],['👤','Me'],'Coming soon',['Your pairs and circles from the bot, with their charts.','Year waves for the chosen pair.','Your rank, links, settings, help and language.'],'For now you can open this in the bot:','◂ Open the bot'],
