@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Soul Myst</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script><script src="backto.js?v=tpgvxj"></script><script src="legend.js?v=tpgyho"></script><script src="tuner.js?v=tphbrn"></script><script src="whose.js?v=tpgu2q"></script><script src="theme.js?v=tpenor"></script>
-<script src="astronomy.min.js?v=tp6e25"></script><script src="daydata.js?v=tp9vnu"></script><script src="help.js?v=tpcbbm"></script><script src="daytype.js?v=tp9wl5"></script><script src="dayvar.js?v=tp9vnr"></script><script src="pairday.js?v=tpcbbs"></script><script src="pairviz.js?v=tphagn"></script>
+<script src="astronomy.min.js?v=tp6e25"></script><script src="daydata.js?v=tp9vnu"></script><script src="help.js?v=tpcbbm"></script><script src="daytype.js?v=tp9wl5"></script><script src="dayvar.js?v=tp9vnr"></script><script src="pairday.js?v=tpcbbs"></script><script src="pairviz.js?v=tphest"></script>
 <style>
 html,body{margin:0;background:#f8f4ea;color:#1f2a4a;font-family:"DejaVu Sans",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none}
 #wrap{max-width:720px;margin:0 auto;padding:8px 8px 16px}
@@ -223,9 +223,10 @@ const TKEY='sm_tun_'+(GROUP?(q.get('ci')||'g'):'me'), TN=()=>(q.get('l')||'ru')=
 let TST=null; const tst=()=>{ if(!TST){ let o=null; try{ o=JSON.parse(localStorage.getItem(TKEY)); }catch(e){} if(o&&GROUP&&o.m!==members.map(m=>m.n).join('|')) o={...o,who:TUNER.start(TNN).who}; TST=TUNER.load(o,TNN); } return TST; };
 const tval=(i,k,d)=>GROUP?val(members[i].t0+d,P[k]):k<2?cySoft(val(t0+d,P[k]),cyShift(d,k)):val(t0+d,P[k]);
 const tmean=(d,ks)=>TUNER.mean(tval,tst().who.length?tst().who:null,TNN,ks||tst().on,d);
+const tunSend=()=>{ if(EMB&&TN()) try{ parent.postMessage({t:'tun',s:tst()},'*'); }catch(e){} };   // круг людей под графиком показывает тот же выбор
 function tunerUI(){ const s=tst(), bx=el('tabs');
   bx.innerHTML=TUNER.html(s,{names:GROUP?members.map(m=>m.n):[],all:members.length===2?'Пара целиком':'Круг целиком',pct:ks=>Math.round((tmean(sel,ks)+1)*50),up:ks=>tmean(sel+1,ks)>tmean(sel,ks),colors:COL,dashes:DASH,rhythms:X.n.map(a=>a[0])});
-  const set=o=>{ TST=o; try{ localStorage.setItem(TKEY,JSON.stringify({...o,m:GROUP?members.map(m=>m.n).join('|'):''})); }catch(e){} draw(); };
+  const set=o=>{ TST=o; try{ localStorage.setItem(TKEY,JSON.stringify({...o,m:GROUP?members.map(m=>m.n).join('|'):''})); }catch(e){} tunSend(); draw(); };
   bx.querySelectorAll('button').forEach(b=>b.onclick=()=>{ const d=b.dataset; set(d.p!=null?TUNER.person(s,+d.p):d.z!=null?TUNER.zone(s,+d.z):d.k!=null?TUNER.chakra(s,+d.k):{...s,sep:d.s==='1'}); }); }
 function tunerSeries(){ return TUNER.lines(tst()).map(o=>{ const m=GROUP&&o.who!=null?members[o.who]:null, one=o.k!=null, nm=one?X.n[o.k][0]:TUNER.ZONES[o.z].n, t=GROUP?(m?m.t0:null):t0, part=!GROUP||m;
   const f=d=>TUNER.mean(tval,o.who,TNN,o.ks,d), cy=!GROUP&&cyOn()&&o.ks.some(k=>k<2);
@@ -678,13 +679,13 @@ function embOverlay(){ let s=''; const lo=center-BEFORE, hi=lo+N-1, o=EBAND;
   s+=labels([{name:'общий фон пары',col:'#1f2a4a',dy:-27,f:g}],ZBOX);
   return s; }
 if(EMB){ const st=document.createElement('style'); st.textContent='html,body{background:#f8f4ea;overflow:hidden}#wrap{padding:0!important;max-width:none!important}#wrap>*:not(#c):not(#tabs):not(#h):not(#who):not(#date):not(#hint){display:none!important}#tabs{margin:2px 0 10px!important}#h{margin-top:2px!important}'; document.head.appendChild(st);
-  window.addEventListener('message',ev=>{ const m=ev.data||{}; if(m.t!=='wv') return; center=m.center; sel=m.sel; EBAND=m.band||null; PIN=false; draw(); });
+  window.addEventListener('message',ev=>{ const m=ev.data||{}; if(m.t==='tun'&&m.s&&TN()){ TST=TUNER.load(m.s,TNN); try{ localStorage.setItem(TKEY,JSON.stringify({...TST,m:members.map(m=>m.n).join('|')})); }catch(e){} draw(); return; } if(m.t!=='wv') return; center=m.center; sel=m.sel; EBAND=m.band||null; PIN=false; draw(); });
   const sendH=()=>{try{parent.postMessage({t:'h',h:document.getElementById('wrap').scrollHeight},'*')}catch(e){}};
   el('h').textContent=members.length===2?'Ежедневная активность чакр пары':'Ежедневная активность чакр круга';
   el('who').textContent=(q.get('ct')==='pair'||members.length===2?'💞 ':'👥 ')+members.map((m,i)=>m.n+(HD.includes(i)?'':' · '+m.b.split('-').reverse().join('.'))).join('   ');
   el('date').classList.remove('go'); el('date').onclick=null;
   try{new ResizeObserver(sendH).observe(document.getElementById('wrap'))}catch(e){} window.addEventListener('resize',sendH); setTimeout(sendH,300);
-  try{parent.postMessage({t:'ready'},'*')}catch(e){} }
+  try{parent.postMessage({t:'ready'},'*')}catch(e){} tunSend(); }
 // ---- «Волны на год» mode (#w=1): year ribbon + one wave per screen + prev/next ----
 const WMT={h:'Волны на год',hint:'Ведите пальцем по ленте вправо-влево — переход к волне. По графику — выбор дня',prev:'◀ Предыдущая',next:'Следующая ▶',of:(i,n)=>`Волна ${i} из ${n}`,none:'В ближайший год волн нет',
   now:n=>`идёт сейчас · осталось ${n} дн.`,in:n=>`через ${n} дн.`,past:'уже прошла',len:n=>`${n} дн.`,prep:'подготовка',avg:'общий фон',
