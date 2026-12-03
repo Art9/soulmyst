@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Soul Myst — Волны на год</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script><script src="theme.js?v=tpenor"></script>
-<script src="pairviz.js?v=tpe2b5"></script>
+<script src="pairviz.js?v=tph3nk"></script>
 <style>
 html,body{margin:0;background:#f8f4ea;color:#1f2a4a;font-family:"DejaVu Sans",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none}
 #wrap{max-width:720px;margin:0 auto;padding:8px 8px 16px}
@@ -67,6 +67,7 @@ const VW={0:[1,.9,.4,.2,.05,.05,.05],S:[1,1,.6,.3,.2,.1,.05],V:[1,1,1,.7,.4,.25,
 function cwOf(r){if(r==null||r===''||isNaN(+r))r=5;r=+r;if(r<=0)return VW[0].slice();const vi=Math.ceil(r/3),st=(r-1)%3,c=VW[ORD[vi]],pv=VW[ORD[vi-1]],nx=vi<4?VW[ORD[vi+1]]:[1,1,1,1,1,1,1];
   return c.map((v,k)=>{const x=st===0?(v+pv[k])/2:st===2?(v+nx[k])/2:v;return Math.round(Math.max(.05,Math.min(1,x))*100)/100});}
 const mi=q.get('mi'), ME={ru:'Вы',en:'You'}[LG]||'Вы';
+const HR=(q.get('hr')||'').split('.').filter(Boolean).map(Number);   // members whose rank is not open to the viewer: used in the maths, never written
 const members=(q.get('m')||'').split('|').map(s=>s.split('~')).filter(a=>a.length>=2&&pd(a[1])!=null).map(([n,b,r,x],i)=>({n:mi!=null&&+mi===i?ME:n,pic:mi!=null&&+mi===i?'Я':n,b,r,x,w:cwOf(r)}));
 // ---- server pack (texts are computed on the server and travel only inside this link) ----
 let PK=null;
@@ -161,8 +162,8 @@ function pich(){ const x=dt(sel); el('pich').innerHTML=`<h2>${members.length===2
 let T0=null; const hasPV=typeof PV!=='undefined';
 if(hasPV&&members.length>2){ el('pic').className='g'; el('pic').innerHTML=members.slice(0,6).map((m,i)=>`<div><span id="pg${i}"></span><b>${esc(m.n)}</b></div>`).join(''); }
 function tick(ts){ if(!document.hidden&&hasPV){ try{ if(T0==null)T0=ts; const t=(ts-T0)/1000, day=base+sel*DAY;
-    if(members.length===2){ const ps=members.map(m=>({name:m.pic,date:m.b,rank:m.r,sex:m.x||''})); el('pic').innerHTML=PV.pairVizSvg(ps[0],ps[1],flows.length===7?flows:null,day,{lang:'ru',t}).replace(/ width="1080" height="\d+"/,' width="100%"'); }
-    else members.slice(0,6).forEach((m,i)=>{const b=el('pg'+i); if(b) b.innerHTML=PV.soloGlowSvg({name:'',date:m.b,rank:m.r,sex:m.x||''},day,{lang:'ru',t}).replace(/ width="1080" height="\d+"/,' width="100%"');});
+    if(members.length===2){ const ps=members.map((m,i)=>({name:m.pic,date:m.b,rank:m.r,hr:HR.includes(i),sex:m.x||''})); el('pic').innerHTML=PV.pairVizSvg(ps[0],ps[1],flows.length===7?flows:null,day,{lang:'ru',t}).replace(/ width="1080" height="\d+"/,' width="100%"'); }
+    else members.slice(0,6).forEach((m,i)=>{const b=el('pg'+i); if(b) b.innerHTML=PV.soloGlowSvg({name:'',date:m.b,rank:m.r,hr:HR.includes(i),sex:m.x||''},day,{lang:'ru',t}).replace(/ width="1080" height="\d+"/,' width="100%"');});
   }catch(e){ el('pic').style.display='none'; } }
   setTimeout(()=>requestAnimationFrame(tick),members.length===2?66:150); }
 // ---- navigation ----
