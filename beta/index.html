@@ -54,7 +54,8 @@ svg{width:100%;height:auto;display:block;touch-action:pan-y}
 .bar{width:28%;height:14px;background:#e6dcc3;border-radius:7px;overflow:hidden;margin-left:6px;flex:none}
 .bar i{display:block;height:100%;border-radius:7px}
 .sum{text-align:center;font-size:16px;margin:10px 0 2px}
-.card{background:#fffaf0;border:1px solid #e0d3b0;border-radius:10px;padding:10px 12px;margin:10px 0;font-size:15px;line-height:1.45}.card h3{margin:0 0 6px;font-size:17px;font-family:Georgia,"DejaVu Serif",serif}.rt{font-size:14px;color:#4a4030;margin-top:4px;line-height:1.4}
+.card{background:#fffaf0;border:1px solid #e0d3b0;border-radius:10px;padding:10px 12px;margin:10px 0;font-size:15px;line-height:1.45}.card h3{margin:0 0 6px;font-size:17px;font-family:Georgia,"DejaVu Serif",serif}.lg1,.lg1 tbody{display:block}.lg1 tr{display:flex;flex-wrap:wrap;align-items:center}.lg1 td{flex:1 1 0;min-width:min-content}.lg1 td+td{flex:0 0 auto;margin-left:auto;padding-left:8px!important}.lg1 td[colspan]{flex:1 0 100%;min-width:0}   /* large text: when a long name and the % do not fit side by side, the % drops to the next line */
+.rt{font-size:14px;color:#4a4030;margin-top:4px;line-height:1.4}
 .note{text-align:center;color:#7a7468;font-size:13px;margin-top:8px}
 #cyd.sc,#lun.sc,#bio.sc{background:none;border:0;padding:0;margin:0}.gm.sec>summary .gt>b{font-family:Georgia,"DejaVu Serif",serif}.gm.sec .gb{font-size:15px;line-height:1.45}
 #ymap .yg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 8px}#ymap .ym{cursor:pointer}#ymap .yh{text-align:center;font-size:13px;font-weight:bold;margin-bottom:3px}#ymap .yd{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}#ymap .yd i{display:block;aspect-ratio:1;border-radius:3px}#ymap .yd i.h{box-shadow:inset 0 0 0 2px #d4a017}#ymap .yd i.l{box-shadow:inset 0 0 0 2px #6a50a8}#ymap .yd i.t{outline:2px solid #1f2a4a;outline-offset:0}#ymap .lg{text-align:center;font-size:12px;color:#7a7468;margin-top:8px;line-height:1.5}
@@ -339,7 +340,7 @@ function draw(){
     const rl=RL||[n=>'через '+n+' дн.',n=>n+' дн. назад'], dE=el('date');   // not today → a coloured pill «📅 date · in N days», so nobody mistakes it for today
     if(sel!==0){ dE.textContent='📅 '+dE.textContent.replace(/^📌 /,'')+' · '+(sel>0?rl[0](sel):rl[1](-sel)); dE.classList.add('nt'); } else dE.classList.remove('nt'); }
   const pcs=[];
-  el('leg').innerHTML='<table style="width:100%;border-collapse:collapse">'+S.map((sr,ix)=>{const v=sr.f(sel),pc=Math.round((v+1)*50),up=sr.f(sel+1)>v,cr=sr.crit(sel);pcs.push(pc);
+  el('leg').innerHTML='<table class="lg1" style="width:100%;border-collapse:collapse">'+S.map((sr,ix)=>{const v=sr.f(sel),pc=Math.round((v+1)*50),up=sr.f(sel+1)>v,cr=sr.crit(sel);pcs.push(pc);
     const cm=typeof cr==='number'?(cr?'⚠️'+cr:''):(cr?'⚠️':'');
     return `<tr><td style="padding:8px 0 2px;font-size:18px"><span style="display:inline-block;width:14px;height:14px;border-radius:7px;background:${sr.col};margin-right:7px;vertical-align:-1px"></span>${GROUP?sr.name.replace(/</g,'&lt;'):hz('r'+ix,sr.name)}${sr.sub?` <span style="color:#7a7468;font-size:14px">(${sr.sub})</span>`:''}${!GROUP?`<div style="font-size:12px;color:${sr.w>=.7?'#2e7d5b':sr.w>=.3?'#8a6800':'#6f675a'};margin-left:21px">${hz('act',X.act(sr.w))}</div>`:''}</td>`
       +`<td style="padding:8px 0 2px;text-align:right;white-space:nowrap;font-size:18px"><b>${pc}%</b> <span style="color:${up?PL.tone[0]:PL.tone[2]}">${up?'▲':'▼'}</span><span style="font-size:22px;vertical-align:-1px">${cm?' '+cm:''}</span></td></tr>`
