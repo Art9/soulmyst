@@ -1,9 +1,9 @@
 // Окошко «чья линия» под кнопками ритмов на общем графике (просьба владельца 2026-12-03).
 (function(g){
-  const TX={ru:['Чья линия','Цвет показывает ритм.','Цвет показывает человека.'],
-    en:['Whose line','Colour shows the rhythm.','Colour shows the person.'],
-    es:['De quién es cada línea','El color indica el ritmo.','El color indica la persona.'],
-    pt:['De quem é cada linha','A cor indica o ritmo.','A cor indica a pessoa.']};
+  const TX={ru:['Чья линия','Цвет показывает вид биоритма.','Цвет показывает человека.'],
+    en:['Whose line','Colour shows the type of biorhythm.','Colour shows the person.'],
+    es:['De quién es cada línea','El color indica el tipo de biorritmo.','El color indica la persona.'],
+    pt:['De quem é cada linha','A cor indica o tipo de biorritmo.','A cor indica a pessoa.']};
   const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
   // all=true — «Все ритмы»: людей различает тип линии; иначе — цвет, линии сплошные
   function html({names,all,dashes,colors,lang}){
