@@ -23,5 +23,14 @@ function dayUrl(q,ms,i,hr,hd,day){ const md=q.get('md'), me=q.get('mi')==null?-1
   h.set('p',vis.map(k=>[ms[k].n,ms[k].b,hr.includes(k)?'':ms[k].r||'',ms[k].x||''].join('~')).join('|'));
   h.delete('pi'); if(i!==me) h.set('pi',vis.indexOf(i)+1); h.set('rb','1'); if(day) h.set('rd',day);
   return 'index.html?v='+(q.get('iv')||'1')+'#'+h.toString().replace(/\+/g,'%20'); }
-g.RING={layout,NAME,dayUrl};
+// «общее поле»: выбранные чакры выбранных людей. Фигурки не меняются, поле рисуется поверх круга. null — выбрано всё
+function field(s,pc,zones,nm){ const all=pc.map((_,i)=>i), who=s.who.length?s.who:all, on=s.on; if(on.length===7&&who.length===all.length) return null;
+  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length, z=zones.find(z=>z.k.length===on.length&&z.k.every(k=>on.includes(k)));
+  return {name:z?z.n:on.length===1?nm[on[0]]:on.length===7?'Общий фон':on.length+(on.length<5?' чакры':' чакр'),who,on,pc:avg(who.flatMap(i=>on.map(k=>pc[i][k]))),by:Object.fromEntries(on.map(k=>[k,avg(who.map(i=>pc[i][k]))]))}; }
+// путь света: чакра человека → изгиб → середина круга (y — высота чакры на фигурке)
+function flow(l,i,y){ if(!l.mid) return null; const b=l.p[i], k=b.w/775, cx=b.x+b.w/2, x=b.x+264*k, yy=b.y+(y-80)*k, side=cx<160?-1:cx>200?1:0;
+  // слева поток выходит за процентами, справа — от самой чакры; у верхнего и нижнего человека обходит имя сбоку
+  const a=[side<0?b.x+b.w:x-7,yy], c=side?[180+side*14,yy]:[b.x-22,(yy+l.cy)/2], dx=c[0]-180, dy=c[1]-l.cy, r=Math.hypot(dx,dy), e=Math.min(34,r*.6);
+  return [a,c,r?[180+dx/r*e,l.cy+dy/r*e]:[180,l.cy]]; }   // у подписи в середине поток кончается, дальше — свечение
+g.RING={layout,NAME,dayUrl,field,flow};
 })(globalThis);
