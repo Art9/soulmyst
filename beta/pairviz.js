@@ -9,6 +9,8 @@ const PER = [23.6884, 28.426125, 33.163812, 37.901499, 42.6392, 47.3769, 52.1146
 const PULSE = [2.4, 1.6, 1.2, 0.96, 0.8, 0.48, 0.24];   // seconds per beat: root … crown (all divide 4.8 s → seamless loop)
 const COL = ['#e0403a', '#f08a1c', '#e0b81a', '#3aa86a', '#2a9de0', '#5a78f0', '#b064e0'];   // brightened for the dark «Сияние» background
 const NM = { ru: ['Тело', 'Эмоции', 'Воля', 'Сердце', 'Общение', 'Интуиция', 'Смысл'], en: ['Body', 'Emotions', 'Will', 'Heart', 'Expression', 'Intuition', 'Meaning'] };
+// Слова слева от сидящей фигуры (тексты владельца, 2026-12-03), снизу вверх; элемент — строка на экране. У нижней чакры пока прежнее «Тело».
+const FIGW = { ru: [['Тело'], ['Эмоции,', 'Наслаждение,', 'Чувственность'], ['Воля, Власть,', 'Эго-Интеллект'], ['Любовь, Чувства,', 'Эмпатия'], ['Творчество, Общение,', 'Гармония'], ['Интуиция, Разум,', 'Видение'], ['Духовность, Смыслы']] };
 const VW = { 0: [1, .9, .4, .2, .05, .05, .05], S: [1, 1, .6, .3, .2, .1, .05], V: [1, 1, 1, .7, .4, .25, .1], K: [1, 1, 1, 1, .8, .5, .25], B: [1, 1, 1, 1, 1, .9, .8] }, ORD = ['0', 'S', 'V', 'K', 'B'];
 function cw(r) { if (r == null || r === '' || isNaN(+r)) r = 5; r = +r; if (r <= 0) return VW[0].slice(); const vi = Math.ceil(r / 3), st = (r - 1) % 3, c = VW[ORD[vi]], pv = VW[ORD[vi - 1]], nx = vi < 4 ? VW[ORD[vi + 1]] : [1, 1, 1, 1, 1, 1, 1];
   return c.map((v, k) => Math.max(.05, Math.min(1, st === 0 ? (v + pv[k]) / 2 : st === 2 ? (v + nx[k]) / 2 : v))); }
@@ -183,7 +185,7 @@ function pairVizSvg(a, b, flows, day, { lang = 'ru', t = 0, title = '' } = {}) {
   const tone = tt => Math.round(PER.reduce((q, p) => q + pcOf(tt, p), 0) / 7);
   for (const [x, p, tt] of [[LX, a, st.ta], [RX, b, st.tb]]) {
     s += headDark(x, p, lang);
-    s += `<text x="${x}" y="${OY + 830}" font-size="27" fill="#cfc8b8" text-anchor="middle">${lang === 'ru' ? 'Общий тонус' : 'Overall tone'}: <tspan font-weight="bold" fill="#fff">${tone(tt)}%</tspan></text>`;
+    s += `<text x="${x}" y="${OY + 830}" font-size="27" fill="#cfc8b8" text-anchor="middle">${lang === 'ru' ? 'Общий фон' : 'Overall tone'}: <tspan font-weight="bold" fill="#fff">${tone(tt)}%</tspan></text>`;
   }
   // legend: real icons from the picture, two columns over the full width
   const ic = { ...IC, big: y => `<circle cx="35" cy="${y}" r="34" fill="#3fbf7f" fill-opacity=".45" filter="url(#g1)"/><circle cx="35" cy="${y}" r="14" fill="#3fbf7f"/>`, small: y => `<circle cx="35" cy="${y}" r="9" fill="#3fbf7f" fill-opacity=".35"/>`, pale: y => `<circle cx="35" cy="${y}" r="7" fill="#3fbf7f" fill-opacity=".9"/>` };
@@ -219,7 +221,7 @@ function soloVizSvg(p, day, { lang = 'ru', t = 0 } = {}) {
       + `<text x="${W - 36}" y="${y + 26}" font-size="27" font-weight="bold" fill="${c}" fill-opacity="${.55 + .45 * wt}" text-anchor="end">${cr ? '⚡ ' : ''}${Math.round(pc)}% ${up ? '↑' : '↓'}</text>`;
   });
   const tone = Math.round(PER.reduce((q, per) => q + pcOf(td, per), 0) / 7), tup = PER.reduce((q, per) => q + pcOf(td + 1, per), 0) / 7 > tone;
-  s += `<text x="${W / 2}" y="${OY + 830}" font-size="30" fill="#5a5040" text-anchor="middle">${ru ? 'Общий тонус' : 'Overall tone'}: <tspan font-weight="bold" fill="#1f2a4a">${tone}% ${tup ? '↑' : '↓'}</tspan></text>`;
+  s += `<text x="${W / 2}" y="${OY + 830}" font-size="30" fill="#5a5040" text-anchor="middle">${ru ? 'Общий фон' : 'Overall tone'}: <tspan font-weight="bold" fill="#1f2a4a">${tone}% ${tup ? '↑' : '↓'}</tspan></text>`;
   const items = ru ? [['thick', 'толстый луч — чакра раскрыта'], ['thin', 'тонкий луч — раскрыта слабо'], ['long', 'длинный луч — подъём ритма сегодня'], ['dash', 'пунктир — спад сегодня'], ['zig', 'зигзаг — переходный день'],
     ['big', 'крупная — подъём и раскрытость'], ['small', 'мелкая — спад'], ['pale', 'бледная — центр раскрыт слабо'], ['arrow', '↑ ↓ — ритм растёт / снижается']]
     : [['thick', 'thick ray — chakra open'], ['thin', 'thin ray — barely open'], ['long', 'long ray — rhythm high today'], ['dash', 'dashed — low today'], ['zig', 'zigzag — transition day'],
@@ -269,7 +271,7 @@ function soloSketchSvg(p, day, { lang = 'ru', t = 0, style = 'lotus' } = {}) {
     s += `<text x="${W - 36}" y="${r.y - 8}" font-size="27" font-weight="bold" fill="${r.c}" fill-opacity="${.55 + .45 * r.wt}" text-anchor="end">${L[r.k]}</text>`
       + `<text x="${W - 36}" y="${r.y + 26}" font-size="27" font-weight="bold" fill="${r.c}" fill-opacity="${.55 + .45 * r.wt}" text-anchor="end">${r.cr ? '⚡ ' : ''}${Math.round(r.pc)}% ${r.up ? '↑' : '↓'}</text>`; });
   const tone = Math.round(R.reduce((q, r) => q + r.pc, 0) / 7), tup = PER.reduce((q, per) => q + pcOf(td + 1, per), 0) / 7 > tone;
-  s += `<text x="${W / 2}" y="${OY + 830}" font-size="30" fill="#5a5040" text-anchor="middle">${ru ? 'Общий тонус' : 'Overall tone'}: <tspan font-weight="bold" fill="#1f2a4a">${tone}% ${tup ? '↑' : '↓'}</tspan></text>`;
+  s += `<text x="${W / 2}" y="${OY + 830}" font-size="30" fill="#5a5040" text-anchor="middle">${ru ? 'Общий фон' : 'Overall tone'}: <tspan font-weight="bold" fill="#1f2a4a">${tone}% ${tup ? '↑' : '↓'}</tspan></text>`;
   const lot = (n, op, sp) => `<g transform="translate(35,0)">` + [...Array(n)].map((_, i) => `<path transform="rotate(${((i - (n - 1) / 2) * sp / n).toFixed(1)})" d="M0,0 C9,-8 6,-24 0,-24 C-6,-24 -9,-8 0,0 Z" fill="${G}" fill-opacity="${op}"/>`).join('') + '</g>';
   const items = style === 'spine'
     ? [[y => `<line x1="35" y1="${y + 18}" x2="35" y2="${y - 18}" stroke="${G}" stroke-width="22" stroke-linecap="round"/>`, 'широкий яркий канал — ритм высокий'],
@@ -295,13 +297,14 @@ function soloGlowSvg(p, day, { lang = 'ru', t = 0 } = {}) {
   let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="DejaVu Sans, Arial, sans-serif">
   <defs><filter id="g1" x="-2" y="-2" width="5" height="5"><feGaussianBlur stdDeviation="10"/></filter><filter id="g2" x="-2" y="-2" width="5" height="5"><feGaussianBlur stdDeviation="24"/></filter></defs><rect width="${W}" height="${H}" fill="${BG}"/>`;
   s += `<g transform="translate(0,${OY})">${frontBody(CX, p.sex)}</g>` + nameHead(CX, p, lang).replace(/#1f2a4a/g, '#f1ecdf').replace(/#7a4f1e/g, '#e8b866');
+  const words = (k, y) => { const ls = FIGW[lang]?.[k] || [L[k]]; return ls.map((x, i) => `<text x="36" y="${y + 10 + (i - (ls.length - 1) / 2) * 33}" font-size="30" fill="${MUTE}" text-anchor="start">${x}</text>`).join(''); };
   PER.forEach((per, k) => {
     const pc = pcOf(td, per), lv = pc / 100, up = pcOf(td + 1, per) > pc, cr = crit(td, per), wt = w[k], c = COL[k], x = CX, y = CHP[k][1] + OY;
     s += glowDot(x, y, k, pc, wt, cr, t);
-    s += `<text x="36" y="${y + 10}" font-size="28" fill="${MUTE}" text-anchor="start">${L[k]}</text><text x="${W - 36}" y="${y + 10}" font-size="30" font-weight="bold" fill="${c}" text-anchor="end">${Math.round(pc)}% ${up ? '↑' : '↓'}</text>`;
+    s += `${words(k, y)}<text x="${W - 36}" y="${y + 10}" font-size="30" font-weight="bold" fill="${c}" text-anchor="end">${Math.round(pc)}% ${up ? '↑' : '↓'}</text>`;
   });
   const tone = Math.round(PER.reduce((q, per) => q + pcOf(td, per), 0) / 7), tup = PER.reduce((q, per) => q + pcOf(td + 1, per), 0) / 7 > tone;
-  s += `<text x="${W / 2}" y="${OY + 830}" font-size="30" fill="#cfc8b8" text-anchor="middle">${ru ? 'Общий тонус' : 'Overall tone'}: <tspan font-weight="bold" fill="#fff">${tone}% ${tup ? '↑' : '↓'}</tspan></text>`;
+  s += `<text x="${W / 2}" y="${OY + 830}" font-size="30" fill="#cfc8b8" text-anchor="middle">${ru ? 'Общий фон' : 'Overall tone'}: <tspan font-weight="bold" fill="#fff">${tone}% ${tup ? '↑' : '↓'}</tspan></text>`;
   const G = '#3fbf7f', dot = (r, op, hl) => y => `<circle cx="35" cy="${y}" r="${hl}" fill="${G}" fill-opacity="${op * .5}" filter="url(#g1)"/><circle cx="35" cy="${y}" r="${r}" fill="${G}" fill-opacity="${op}"/>`;
   [[dot(14, 1, 36), 'яркая, «дышит», искры — активна'], [dot(9, .35, 11), 'тусклая, почти неподвижна — спад'], [dot(18, .9, 22), 'крупная точка — центр раскрыт (ранг)'], [dot(9, .9, 12), 'мелкая точка — раскрыт слабо'], [y => `<text x="35" y="${y + 11}" font-size="30" text-anchor="middle" fill="#e8b866">⚡</text>`, 'мерцает неровно — переходный день']]
     .forEach(([f, txt], i) => { const y = OY + 900 + i * 66; s += `<g transform="translate(40,0)">${f(y)}<text x="104" y="${y + 12}" font-size="34" fill="#e6e0d2">${txt}</text></g>`; });
