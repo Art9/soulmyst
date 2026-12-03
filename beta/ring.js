@@ -38,12 +38,13 @@ function orbs(l){ if(l.orb) return l.orb; if(!l.mid) return l.orb={r:19,s:0,o:0,
 const label=l=>l.mid?orbs(l).top+18:24;
 function zone(l,k){ const z=orbs(l); return l.mid?[180+(k%2?-z.o:z.o),z.y+(6-k)*z.s]:[27+(6-k)*51,z.y]; }
 const left=(l,i)=>l.mid&&l.p[i].x+l.p[i].w/2<160;   // у левых проценты слева: между чакрой и серединой ничего нет
-// путь света: от самой чакры человека вбок, за край фигурки → два изгиба → своя групповая чакра (y — высота чакры на фигурке)
-function flow(l,i,k,y){ if(!l.mid) return null; const b=l.p[i], u=b.w/775, cx=b.x+b.w/2, x=b.x+(left(l,i)?511:264)*u, yy=b.y+(y-80)*u, side=cx<160?-1:cx>200?1:0, z=orbs(l), [zx,zy]=zone(l,k), e=side||-1;
-  const edge=Math.abs(180-(side<0?b.x+b.w:b.x)), under=side&&edge<z.o+z.r+6&&(b.y>l.cy||b.y+b.h<l.cy), ex=under?x+side*16:side?180+side*Math.min(60,edge):b.x-2;   // верхний и нижний человек: поток обходит имя сбоку
-  const near=side&&l.p.some((c,j)=>j!==i&&Math.abs(c.x+c.w/2-180)<20&&yy>c.y-12&&yy<c.y+c.h+12);   // рядом верхний или нижний человек — поток сначала идёт вдоль него
-  return [[x,yy], [ex,yy], near||under?[ex,yy+(zy-yy)*.85]:[side?ex-side*14:ex-8,yy], [180+e*(z.o+z.r+12),zy], [zx+e*z.r*.8,zy]]; }
-const at=(p,t)=>{ const [a,b,c,d,e]=p, n=Math.hypot(b[0]-a[0],b[1]-a[1]), m=n+Math.hypot(e[0]-b[0],e[1]-b[1]), q=n/m; if(t<q) return [a[0]+(b[0]-a[0])*t/q,a[1]]; t=(t-q)/(1-q);
-  return [0,1].map(j=>(1-t)**3*b[j]+3*t*(1-t)**2*c[j]+3*t*t*(1-t)*d[j]+t**3*e[j]); };
-g.RING={layout,NAME,dayUrl,field,flow,zone,orbs,label,left,at};
+// путь света: одна плавная дуга от самой чакры человека до своей групповой чакры (y — высота чакры на фигурке).
+// Форма дуг подобрана заранее (tools/ringpaths.mjs): без изломов, мимо людей и имён. На дугу 3 знака: направление выхода, направление входа, длины плеч
+const WAY={"3":"ep3cp6bp3bpacp7cq25t6o60n62p7fp68p7bo78q71vd0ub5uc3tb1tcdub7ub3","4":"eo3co5bo7bo6bobbp66ubfx0gy3fx0gy3fx0fy3fyataat96ta1t93ua2v72ua82k32l52k33l03k33l02k0","5":"ep3cp5bo2bo1bo7bpa6sgeu6dw3cv5ew3dv0ex3ew0o95o7ao83p61u65p6fr6auc0ta0tc0ta8tcfrcarc35n05o14m35n02ob4n13l0","6":"fo3do6co7boabocbpc6ugfu6ev3du6dv7du5dv7dv0k20k0ak20k23l25k29l30ua7u82ua2u61ub6nc5ua8yh1yg0yiaxg5yg3yf5yg23n35o55n35o55n75o15md","7":"gp3dq3dp3co6bobcq36tgfs3du3cu5du0cu0duacuahz0h05i00j01j10k0ak35n92o7ao97o73u66p6fr6fucfu95uc6u92ub3rcfrc81ia1i10i00h5ziayg0yg32o35p85o36o05oa6o66m6","8":"fo3co6bp8boabo7bqb5sbet7du3ct3du3bu1cv7cuaewae06ex1f0agy0g01h05m4dm38n50m43m6ck65i83ua0pa6scfpcbua3ocata8vh6veaxe3vd0we3yb7zc83l33m53k33ka2ia2j51i24o85p65o87oa5o56o06lg","9":"eq3cp2bq3bp2aobco5co7fs3ds3cs2ct8buacu0cvhdubctdcu0du5ev5fx0iz1eu7evafx0h05k20k55j73i00k20m40n50m77k83i830i0yg0we0vd0wb7ya30a34o74na3l01i5yg0yd5zb35ob6pd6o05o54n53l00j13q35q36q26p87oa6o06nh","10":"eq3dp2bp2bo5boaco5do2es3cs8ct7ct3bu1cu0cwget7cu5du1dv0ew0fy5h05fw1gy0i00j25l30k57j6cn26n4an50n66m78k77i83u92t93oc5pc5oc5qcfqcavg6veavd0vc6wb8yb70a33m12k00i0zg5xf0yd7zcc4p76o55o15n04m03k51i54q36q86p76p37o16o06mg","11":"eq1cq3bp6bq3bo1bo7cp6fs3ds3cs3cs2btcbufcu0et7dt7cu5cu0cv5ew0gy0eu6dv0ew0gy0i00k35i67gy0i15l30n41m68j66i83m55n65o6an78m83k77i83wd5vc5ucavb8wa3yb70a32k00h5xf0ve1wc8zc60a34o65n04m02k00i0yf50c74p75p76o56o06n54m02k03q35q36q36q27pc7of6o0","12":"eq1cq3bp6bq3bo1bo7cp6fs3ds3cs3cs2btcbufcu0et7dt7cu5cu0cv5ew0gy0eu6dv0ew0gy0i00k35i67gy0i15l30n41m68j66i83m50n65o6an78m83k77i83u96t93t6bqcaqcfqcfqc0wd0vc5ucavb8wa3yb70a32k00h5xf0ve1wc8zc60a34o65n04m02k00i0yf50c74p75p76o56o06n54m02k03q35q36q36q27pc7of6o0"};/*WAY*/
+const ARM=[.2,.35,.55,.8,1.1], c36=s=>parseInt(s,36);
+function arc(l,i,k,y,w){ const b=l.p[i], u=b.w/775, x=b.x+(left(l,i)?511:264)*u, yy=b.y+(y-80)*u, r=orbs(l).r*.8, [zx,zy]=zone(l,k), D=Math.hypot(zx-x,zy-yy), A=w[0]*Math.PI/18, E=w[1]*Math.PI/18, p=D*ARM[w[2]/5|0], q=r+D*ARM[w[2]%5];
+  return [[x,yy],[x+p*Math.cos(A),yy+p*Math.sin(A)],[zx+q*Math.cos(E),zy+q*Math.sin(E)],[zx+r*Math.cos(E),zy+r*Math.sin(E)]]; }
+function flow(l,i,k,y){ const s=l.mid&&WAY[l.p.length], j=(i*7+k)*3; return s?arc(l,i,k,y,[c36(s[j]),c36(s[j+1]),c36(s[j+2])]):null; }
+const at=([a,b,c,d],t)=>[0,1].map(j=>(1-t)**3*a[j]+3*t*(1-t)**2*b[j]+3*t*t*(1-t)*c[j]+t**3*d[j]);
+g.RING={layout,NAME,dayUrl,field,flow,zone,orbs,label,left,at,arc};
 })(globalThis);
