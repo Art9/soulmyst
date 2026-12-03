@@ -128,7 +128,8 @@ const pd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?Date.UTC(+
 const now=new Date(), today=pd(q.get('d'))||Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()), DAY=864e5;
 // group mode: m=Name~YYYY-MM-DD|Name~YYYY-MM-DD ; single mode: b=YYYY-MM-DD
 const members=(q.get('m')||'').split('|').map(s=>s.split('~')).filter(a=>a.length>=2&&pd(a[1])!=null).map(([n,b,r,x])=>({n,b,r,x,t0:(today-pd(b))/DAY,w:cwOf(r)}));
-const GROUP=members.length>=2, EMB=GROUP&&q.get('emb')==='1', WM=q.get('w')==='1'&&members.length<2;
+const GROUP=members.length>=2, EMB=GROUP&&q.get('emb')==='1';
+let WM=q.get('w')==='1'&&members.length<2;   // «Волны на год»; switched in place by setMode()
 let MYW=cwOf(q.get('r')), t0=GROUP?0:((today-(pd(q.get('b'))??today))/DAY); var T0ME=t0;   // let: the person switcher changes them
 const BEFORE=10,N=21,W=1080,L=84,R=1064,TT=78,B=1095,CW=(R-L)/N,MID=(TT+B)/2,AMP=(B-TT)/2-12;
 let PIN=false, center=0, sel=0, tab=-2, ptab=-2;   // (reset to -1 below for the personal chart)            // -2 = all rhythms of all members, -1 = overall tone, 0..6 = one rhythm
@@ -507,9 +508,9 @@ function uniSvg(x){ if(!UNI) return x; if(!UNIMAP){ const bg='none';   // transp
     UNIMAP=NTH?[['#2e3036',bg]]:[['#2e3036',bg],['#4a4d55','#d8cdb6'],['#3a3c43','#c9bc9f'],['#5d6069','#b8a98a'],['#ffffff14','#00000010'],['#a9abb2','#6b6458'],['#cfc8b8','#5a5040'],['#e6e0d2','#3d3528'],['#f1ecdf','#1f2a4a'],['#e8b866','#9a6a10'],['fill="#fff"','fill="#1f2a4a"']]; }
   for(const [a,b] of UNIMAP) x=x.split(a).join(b); return x; }
 function svTick(ts){ const box=document.getElementById('svz');
-  if(box&&!document.hidden){ try{ if(SVT0==null)SVT0=ts; box.innerHTML=uniSvg(PV.soloGlowSvg({name:SOLO.n,date:SOLO.b,rank:SOLO.r,sex:SOLO.x},today+sel*DAY,{lang:LG==='ru'?'ru':'en',t:(ts-SVT0)/1000}).replace(/ width="1080" height="\d+"/,' width="100%"')); }catch(e){ box.style.display='none'; } }
+  if(box&&!document.hidden&&!WM){ try{ if(SVT0==null)SVT0=ts; box.innerHTML=uniSvg(PV.soloGlowSvg({name:SOLO.n,date:SOLO.b,rank:SOLO.r,sex:SOLO.x},today+sel*DAY,{lang:LG==='ru'?'ru':'en',t:(ts-SVT0)/1000}).replace(/ width="1080" height="\d+"/,' width="100%"')); }catch(e){ box.style.display='none'; } }
   setTimeout(()=>requestAnimationFrame(svTick),66); }
-if(typeof PV!=='undefined'&&!GROUP&&!WM) requestAnimationFrame(svTick);
+if(typeof PV!=='undefined'&&!GROUP) requestAnimationFrame(svTick);
 function groupBioHtml(dd){ const keep=t0; let h=(typeof PD!=='undefined'?`<button id="pdb" class="pdbtn" onclick="pdToggle()"><span>${(PDB[LG]||PDB.en)[PDOPEN?1:0]}${PDOPEN?'':`<small>${(PDH[LG]||PDH.en)}</small>`}</span><span class="ch">${PDOPEN?'▲':'▼'}</span></button>`+(PDOPEN?pdHtml(dd)+upBtn('pdToggle()'):''):'')+`<h3>${GBH[LG]||GBH.en}</h3>`;
   try{ members.forEach((m,i)=>{ t0=m.t0; const pc=Math.round(apc(t0+dd)), e=pc>=60?'🟢':pc>=40?'🟡':'🔴', cr=P.some(p=>crit(t0+dd,p))?' ⚠️':'';
     const body=bioHtml(dd).replace(/<h3>.*?<\/h3>/,''), rows=P.map((p,k)=>{const w=m.w[k]??1;return `<div class="rt" style="margin-top:6px;opacity:${w<.3?.72:w<.7?.86:1}"><span style="display:inline-block;width:10px;height:10px;border-radius:5px;background:${COL[k]};margin-right:6px"></span><b>${X.n[k][0]}</b>${X.act?` <span style="font-size:12px;color:#5a544a">(${X.act(w)})</span>`:''} — ${rText(k,dd)}</div>`}).join('');   // all rhythms; low-activity ones paler (potential, not removed)
@@ -706,16 +707,29 @@ function yearMap(){ const box=el('ymap'); if(!box||!WM) return; const T=YMT[LG]|
     h+=`<div class="ym"><div class="yh">${X.mon[md.getUTCMonth()].slice(0,3)} ${String(md.getUTCFullYear()).slice(2)} ${hi?'✨':''}${lo?'🌙':''}</div><div class="yd">${cells}</div></div>`; }
   box.innerHTML=h+`</div><div class="lg">${T[1]}<br>${T[2]}</div>`; box.style.display='';
   if(!box.onclick) box.onclick=ev=>{ const c=ev.target.closest('i[data-d]'); if(!c) return; const t=new Date(today+(+c.dataset.d)*DAY).toISOString().slice(0,10);
-    const hh=location.hash.slice(1).replace(/&?w=1/,'').replace(/&?sd=[\d-]+/,'')+'&sd='+t; window.scrollTo(0,0); try{history.replaceState(null,'',location.pathname+location.search+'#'+hh)}catch(_){location.hash=hh} location.reload(); }; }
+    setMode(false); sel=center=Math.round((pd(t)-today)/DAY); PIN=sel!==0; draw(); window.scrollTo(0,0); }; }
 function goWave(i){ if(!YW.length) return; WI=Math.max(0,Math.min(YW.length-1,i)); const o=YW[WI];
   center=Math.min(o.start+3,Math.max(o.end-10,Math.round((o.start-7+o.end)/2))); sel=o.start<=0&&o.end>=0?0:o.start; PIN=false;
   el('td').textContent=WMT.of(WI+1,YW.length); el('pv').disabled=WI===0; el('nx').disabled=WI===YW.length-1; ribbon(); waveCard(); draw(); yearMap(); }
-if(WM){ YW=windows(t0,-7,365).filter(o=>o.end>=-7&&o.start<=365); WI=Math.max(0,YW.findIndex(o=>o.end>=0));
+// what «Мой день» set up above, kept so that it can be put back after «Волны на год»
+const DAYUI={t:['h','hint','note','bars','td','pv','nx'].map(i=>[i,el(i).textContent]), f:['pv','nx','td'].map(i=>[i,el(i).onclick])};
+function wavesUI(){ YW=windows(t0,-7,365).filter(o=>o.end>=-7&&o.start<=365); WI=Math.max(0,YW.findIndex(o=>o.end>=0));
   el('h').textContent=WMT.h; el('bars').textContent='Столбики и тёмная линия — общий фон дня'; el('note').textContent='⚠️ — переходный день'; el('yr').style.display='block'; el('wv').style.display='block'; el('pv').textContent=WMT.prev; el('nx').textContent=WMT.next;
   el('pv').onclick=()=>goWave(WI-1); el('nx').onclick=()=>goWave(WI+1); el('td').onclick=()=>goWave(Math.max(0,YW.findIndex(o=>o.end>=0)));
-  const _hint=()=>{el('hint').textContent=WMT.hint}; _hint(); }
-// switch between «Мой день» and «Волны на год» inside the same window
-if(!GROUP){ const b=document.createElement('button'); b.textContent=WM?WMT.toDay:WMT.toWaves; b.onclick=()=>{window.scrollTo(0,0);const h=location.hash.slice(1).replace(/&?w=1/,'');try{history.replaceState(null,'',location.pathname+location.search+'#'+h+(WM?'':'&w=1'))}catch(_){location.hash=h+(WM?'':'&w=1')} location.reload()}; if(!EMB){ const v=el('vsw'); v.appendChild(b); v.style.display=''; } }
+  el('hint').textContent=WMT.hint; el('tabs').style.display='none'; }
+function dayUI(){ DAYUI.t.forEach(([i,x])=>{el(i).textContent=x}); DAYUI.f.forEach(([i,f])=>{el(i).onclick=f}); el('pv').disabled=false; el('nx').disabled=false;
+  for(const i of ['yr','wv','ymap']) el(i).style.display='none'; }
+// switch between «Мой день» and «Волны на год» inside the same window — no reload, so nothing blinks
+function setMode(w){ const btn=el('vsw').querySelector('button'), was=btn?btn.getBoundingClientRect().top:0;
+  WM=w; try{history.replaceState(null,'',location.pathname+location.search+'#'+location.hash.slice(1).replace(/&?w=1(?=&|$)/,'').replace(/&?sd=[\d-]+/,'')+(w?'&w=1':''))}catch(_){}
+  { const b=el('swb'); if(b) b.style.display='none'; }
+  center=0; sel=0; PIN=false; if(w) wavesUI(); else dayUI();
+  if(btn) btn.textContent=w?WMT.toDay:WMT.toWaves; el('tabs').style.display=w?'none':''; el('cov').style.display=!w&&el('covt').textContent?'block':'none';
+  if(w) goWave(WI); else { tabs(); draw(); }
+  if(window.WHOSE) WHOSE.apply(document, window.PI_NOW>0&&SOLO?String(SOLO.n):'');
+  if(btn) window.scrollBy(0, btn.getBoundingClientRect().top-was); }   // the button stays under the finger
+if(WM) wavesUI();
+if(!GROUP){ const b=document.createElement('button'); b.textContent=WM?WMT.toDay:WMT.toWaves; b.onclick=()=>setMode(!WM); if(!EMB){ const v=el('vsw'); v.appendChild(b); v.style.display=''; } }
 
 // ---- person switcher: «Я» + favourites/recent chips + «Все» sheet with search and today's state (p=name~date~rank|…) ----
 if(!GROUP&&!SH&&q.get('b')){
@@ -823,8 +837,8 @@ if(!SH&&!EMB&&window._go&&(!GROUP||/^[0-9a-z]{1,12}$/.test(q.get('ci')||''))){ c
     if(GROUP) return window._go('shc_'+q.get('ci')+'_'+(sel!==0?d8(today+sel*DAY):'0'));
     window._go('sh_'+pi+'_'+String(SOLO.b).replace(/-/g,'')+'_'+(sel!==0?d8(today+sel*DAY):'0')); };
 }
-if(!GROUP&&!SH&&!WM&&!EMB){ const CV={ru:['Мой день','Луна, накшатра и ваши биоритмы'],en:['My day','The Moon, nakshatra and your biorhythms'],es:['Mi día','La Luna, el nakshatra y tus biorritmos'],pt:['Meu dia','A Lua, o nakshatra e seus biorritmos']}[LG]||['Мой день','Луна, накшатра и ваши биоритмы'];   // section cover: transparent watercolour on a theme-coloured card, title in the page's own fonts
-  el('covt').textContent=CV[0]; el('covs').textContent=CV[1]; el('cov').style.display='block'; }
+if(!GROUP&&!SH&&!EMB){ const CV={ru:['Мой день','Луна, накшатра и ваши биоритмы'],en:['My day','The Moon, nakshatra and your biorhythms'],es:['Mi día','La Luna, el nakshatra y tus biorritmos'],pt:['Meu dia','A Lua, o nakshatra e seus biorritmos']}[LG]||['Мой день','Луна, накшатра и ваши биоритмы'];   // section cover: transparent watercolour on a theme-coloured card, title in the page's own fonts
+  el('covt').textContent=CV[0]; el('covs').textContent=CV[1]; el('cov').style.display=WM?'none':'block'; }
 { const b=document.createElement('button'); b.id='fsb'; b.textContent=({ru:'A+ размер текста',en:'A+ text size',es:'A+ tamaño',pt:'A+ tamanho'})[LG]||'A+'; b.title='Размер текста';   // the same text size as the test's «A+», for every window
   b.style.cssText='font-size:15px;font-weight:bold;padding:6px 12px;margin-left:6px;border:1px solid #a8863a;border-radius:16px;background:#fffaf0;color:#1f2a4a';
   b.onclick=()=>{ if(window.rdFsNext) rdFsNext(); try{Telegram.WebApp.HapticFeedback.selectionChanged()}catch(e){} };
