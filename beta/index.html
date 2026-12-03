@@ -6,7 +6,7 @@
 <meta name="twitter:card" content="summary_large_image"><meta name="description" content="7 ритмов, совместимость, переходные дни и окна силы: посмотрите, что происходит с вами в выбранный день.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Soul Myst</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script><script src="backto.js?v=tpgvxj"></script><script src="legend.js?v=tpgyho"></script><script src="whose.js?v=tpgu2q"></script><script src="theme.js?v=tpenor"></script>
+<script src="https://telegram.org/js/telegram-web-app.js"></script><script src="backto.js?v=tpgvxj"></script><script src="legend.js?v=tpgyho"></script><script src="tuner.js?v=tphbrn"></script><script src="whose.js?v=tpgu2q"></script><script src="theme.js?v=tpenor"></script>
 <script src="astronomy.min.js?v=tp6e25"></script><script src="daydata.js?v=tp9vnu"></script><script src="help.js?v=tpcbbm"></script><script src="daytype.js?v=tp9wl5"></script><script src="dayvar.js?v=tp9vnr"></script><script src="pairday.js?v=tpcbbs"></script><script src="pairviz.js?v=tphagn"></script>
 <style>
 html,body{margin:0;background:#f8f4ea;color:#1f2a4a;font-family:"DejaVu Sans",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none}
@@ -24,6 +24,14 @@ h1{font-family:Georgia,"DejaVu Serif",serif;font-size:20px;text-align:center;mar
 #tabs button{font-size:14px;font-weight:600;padding:7px 14px;border:1px solid #c9a95a;background:linear-gradient(#fffdf6,#f1e2bd);color:#1f2a4a;border-radius:999px;box-shadow:0 2px 0 #c9a95a,0 3px 6px rgba(80,50,10,.18);transition:transform .08s,box-shadow .08s}
 #tabs button:active{transform:translateY(2px);box-shadow:0 0 0 #c9a95a}
 #tabs button.on{background:linear-gradient(#3a4785,#1f2a4a);color:#fff;border-color:#1f2a4a;box-shadow:inset 0 2px 4px rgba(0,0,0,.35)}
+#tabs .tun{width:100%;max-width:560px;border:1px solid #a8863a;border-radius:12px;padding:8px 8px 10px;text-align:center}
+#tabs .tl{font-size:15px;opacity:.8;margin:2px 0 6px}#tabs .tw{display:flex;flex-wrap:wrap;gap:8px 6px;justify-content:center;margin-bottom:10px}
+#tabs .tw button{display:inline-flex;align-items:center;gap:6px;padding:7px 12px}
+#tabs .tg{display:grid;grid-template-columns:3fr 2fr 3fr;gap:8px}#tabs .tz{width:100%;padding:7px 2px;border-radius:12px;font-size:15px}#tabs .tz b{display:block;font-size:17px;margin-top:2px;white-space:nowrap}
+#tabs .tz.part{border-style:dashed;border-width:2px;border-color:#1f2a4a}
+#tabs .td{display:flex;justify-content:center;gap:2px;margin-top:7px}#tabs .tk{flex:1;max-width:44px;min-height:46px;padding:2px 0;border:0;background:none;box-shadow:none;font-size:13px;line-height:1.2;opacity:.55}
+#tabs .tk i{display:block;width:22px;height:22px;border-radius:50%;margin:0 auto 3px;border:3px solid var(--c);box-sizing:border-box}#tabs .tk.on{background:none;color:#1f2a4a;box-shadow:none;opacity:1}#tabs .tk.on i{background:var(--c)}
+#tabs .ts{display:flex;justify-content:center;gap:6px;margin-top:8px}#tabs .ts button{min-width:96px}
 svg{width:100%;height:auto;display:block;touch-action:pan-y}
 #pvz svg,#svz svg{touch-action:pan-y;pointer-events:none}
 .pdbtn{width:100%;padding:13px 14px;margin:4px 0 8px;border:0;border-radius:12px;background:linear-gradient(180deg,#a052d6,#7d32b0);color:#fff;font-size:16px;font-weight:bold;box-shadow:0 3px 0 #5e2287,0 5px 12px rgba(94,34,135,.35);display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;cursor:pointer}
@@ -59,12 +67,13 @@ svg{width:100%;height:auto;display:block;touch-action:pan-y}
 .note{text-align:center;color:#7a7468;font-size:13px;margin-top:8px}
 #cyd.sc,#lun.sc,#bio.sc{background:none;border:0;padding:0;margin:0}.gm.sec>summary .gt>b{font-family:Georgia,"DejaVu Serif",serif}.gm.sec .gb{font-size:15px;line-height:1.45}
 #ymap .yg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 8px}#ymap .ym{cursor:pointer}#ymap .yh{text-align:center;font-size:13px;font-weight:bold;margin-bottom:3px}#ymap .yd{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}#ymap .yd i{display:block;aspect-ratio:1;border-radius:3px}#ymap .yd i.h{box-shadow:inset 0 0 0 2px #d4a017}#ymap .yd i.l{box-shadow:inset 0 0 0 2px #6a50a8}#ymap .yd i.t{outline:2px solid #1f2a4a;outline-offset:0}#ymap .lg{text-align:center;font-size:12px;color:#7a7468;margin-top:8px;line-height:1.5}
-#cal{margin:4px 0 10px;background:#fffaf0;border:1px solid #e3d3ad;border-radius:12px;padding:8px 6px 6px}#cal .ch{text-align:center;font-weight:bold;font-size:15px;margin:0 0 6px}#cal .g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}#cal .w{text-align:center;font-size:12px;color:#7a7468}#cal .w.su{color:#a23b22}#cal .c{position:relative;height:66px;background-origin:border-box!important;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;border:2px solid transparent;box-sizing:border-box}#cal .c b{font-size:17px;line-height:1.1}#cal .c i{font-style:normal;font-size:12px;line-height:1.2;min-height:14px}#cal .c.t b{text-decoration:underline}#cal .c.s{border:3px solid #1f2a4a;transform:scale(1.1);z-index:2;filter:brightness(1.12) saturate(1.3);box-shadow:0 0 0 2px #fff,0 3px 12px rgba(30,60,140,.55)}#cal.nt .c.s{border-color:#9cc8ff}#cal .c.su b{color:#a23b22}#cal .zz{display:inline-block;background:rgba(192,57,43,.55);border-radius:5px;padding:0 3px;margin:0 1px;line-height:15px;font-size:11px}#cal .zs{color:#b8860b;font-size:14px;font-weight:bold}#cal .sw{display:inline-block;width:16px;height:6px;border-radius:2px;vertical-align:middle;margin-right:3px}#cal .c.gp{height:76px}#cal .pd{display:flex;gap:2px;justify-content:center;text-decoration:none;margin-top:1px}#cal .pd em{width:6px;height:6px;border-radius:3px;display:block;box-shadow:0 0 0 1px rgba(255,255,255,.7)}#cal .c.pn:after{content:'📌';position:absolute;top:-4px;right:-3px;font-size:11px}#cal .tl{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0 2px}#cal .tl button{font-size:14px;padding:6px 12px;border:1px solid #a8863a;border-radius:16px;background:#fffdf6;color:#1f2a4a}#cal .nb{display:flex;gap:6px;margin:6px 2px 0}#cal .nb input{flex:1;min-width:0;font-size:15px;padding:7px 10px;border:1px solid #c9a95a;border-radius:10px;background:#fffdf6;color:#1f2a4a}#cal .nb button{font-size:14px;padding:6px 12px;border:1px solid #a8863a;border-radius:10px;background:#1f2a4a;color:#fff}#cal .nt0{font-size:14px;margin:6px 4px 0;text-align:center}
+#cal{margin:4px 0 10px;background:#fffaf0;border:1px solid #e3d3ad;border-radius:12px;padding:8px 6px 6px}#cal .ch{text-align:center;font-weight:bold;font-size:15px;margin:0 0 6px}#cal .g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}#cal .w{text-align:center;font-size:12px;color:#7a7468}#cal .w.su{color:#a23b22}#cal .c{position:relative;height:66px;background-origin:border-box!important;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;border:2px solid transparent;box-sizing:border-box}#cal .c b{font-size:17px;line-height:1.1}#cal .c i{font-style:normal;font-size:12px;line-height:1.2;min-height:14px}#cal .c.t b{text-decoration:underline}#cal .c.s{border:3px solid #1f2a4a;transform:scale(1.1);z-index:2;filter:brightness(1.12) saturate(1.3);box-shadow:0 0 0 2px #fff,0 3px 12px rgba(30,60,140,.55)}#cal.nt .c.s{border-color:#9cc8ff}#cal .c.su b{color:#a23b22}#cal .zz{display:inline-block;background:rgba(192,57,43,.55);border-radius:5px;padding:0 3px;margin:0 1px;line-height:15px;font-size:11px}#cal .zs{color:#b8860b;font-size:14px;font-weight:bold}#cal .sw{display:inline-block;width:16px;height:6px;border-radius:2px;vertical-align:middle;margin-right:3px}#cal .c.gp{height:auto;min-height:76px;padding:3px 0}#cal .pd{display:flex;gap:2px;justify-content:center;text-decoration:none;margin-top:1px}#cal .pd em{width:6px;height:6px;border-radius:3px;display:block;box-shadow:0 0 0 1px rgba(255,255,255,.7)}#cal .c.pn:after{content:'📌';position:absolute;top:-4px;right:-3px;font-size:11px}#cal .tl{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0 2px}#cal .tl button{font-size:14px;padding:6px 12px;border:1px solid #a8863a;border-radius:16px;background:#fffdf6;color:#1f2a4a}#cal .nb{display:flex;gap:6px;margin:6px 2px 0}#cal .nb input{flex:1;min-width:0;font-size:15px;padding:7px 10px;border:1px solid #c9a95a;border-radius:10px;background:#fffdf6;color:#1f2a4a}#cal .nb button{font-size:14px;padding:6px 12px;border:1px solid #a8863a;border-radius:10px;background:#1f2a4a;color:#fff}#cal .nt0{font-size:14px;margin:6px 4px 0;text-align:center}
 #cal .zc{font-size:13px;margin:0 1px}#cal .c i{display:flex;gap:2px;justify-content:center;align-items:center}
 #cal .lg{text-align:center;font-size:12px;color:#7a7468;margin-top:6px;line-height:1.5}
 #whopill{display:none;position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:900;max-width:80%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:5px 16px;border-radius:16px;background:#1f2a4a;color:#fff;border:1px solid #c9a95a;font-size:15px;font-weight:700;pointer-events:none}
 #cov{display:none;position:relative;aspect-ratio:2.6/1;border-radius:12px;overflow:hidden;background:#fffaf0;border:1px solid #e3d3ad;margin:0 0 8px}#cov img{position:absolute;right:-3%;top:50%;transform:translateY(-50%);height:122%}#cov .ct{position:absolute;left:16px;top:50%;transform:translateY(-50%);max-width:58%}#cov .ct b{display:block;font:bold 27px/1.15 Georgia,"DejaVu Serif",serif;color:#1f2a4a}#cov .ct small{display:block;margin-top:5px;font-size:13px;line-height:1.3;color:#7a7468}
 .upbtn{display:block;width:100%;margin:10px 0 4px;padding:9px;font-size:15px;font-weight:600;border:1px solid #c9a95a;border-radius:10px;background:linear-gradient(#fffdf6,#f1e2bd);color:#1f2a4a}
+#cal u.pd{flex-wrap:wrap;justify-content:center;max-width:100%}
 </style></head><body><div id="wrap">
 <div id="old"></div><div id="cov"><img src="ca_day.png" alt=""><div class="ct"><b id="covt"></b><small id="covs"></small></div></div><h1 id="h"></h1><div id="who"></div><div id="ppl"></div><div id="tzb" class="card" style="display:none;text-align:center"></div><div id="date"></div><div id="goto"><input type="text" id="gin" inputmode="decimal" maxlength="14" autocomplete="off"><button id="gok"></button><button id="gcal" class="l">📅</button><input type="date" id="gdt" style="position:absolute;opacity:0;width:1px;height:1px;pointer-events:none"><div id="gerr"></div></div><div id="tabs"></div><div id="hint"></div>
 <div id="yr" style="display:none;margin:2px 0 8px"></div><svg id="c" viewBox="0 0 1080 1215"></svg><div class="note" id="cyn" style="display:none;margin-top:0"></div><div class="note" id="bars" style="margin-top:0"></div>
@@ -209,7 +218,21 @@ const winAt=d=>wins().find(o=>o.start<=d&&d<=o.end), wName=o=>{const W=WVT||{hi:
 const TS=()=>GROUP?members.map(m=>m.t0):[t0];
 const WS=()=>GROUP?members.map(m=>m.w):[MYW];
 const dayScore=d=>score(TS().map(t=>t+d));
+// «Кого смотрим · Что смотрим» (tuner.js): пока только русский язык; на «Волнах» и в чужой ссылке прежний вид
+const TKEY='sm_tun_'+(GROUP?(q.get('ci')||'g'):'me'), TN=()=>(q.get('l')||'ru')==='ru'&&!SH&&!WM&&typeof TUNER!=='undefined', TNN=GROUP?members.length:1;
+let TST=null; const tst=()=>{ if(!TST){ let o=null; try{ o=JSON.parse(localStorage.getItem(TKEY)); }catch(e){} if(o&&GROUP&&o.m!==members.map(m=>m.n).join('|')) o={...o,who:TUNER.start(TNN).who}; TST=TUNER.load(o,TNN); } return TST; };
+const tval=(i,k,d)=>GROUP?val(members[i].t0+d,P[k]):k<2?cySoft(val(t0+d,P[k]),cyShift(d,k)):val(t0+d,P[k]);
+const tmean=(d,ks)=>TUNER.mean(tval,tst().who.length?tst().who:null,TNN,ks||tst().on,d);
+function tunerUI(){ const s=tst(), bx=el('tabs');
+  bx.innerHTML=TUNER.html(s,{names:GROUP?members.map(m=>m.n):[],all:members.length===2?'Пара целиком':'Круг целиком',pct:ks=>Math.round((tmean(sel,ks)+1)*50),up:ks=>tmean(sel+1,ks)>tmean(sel,ks),colors:COL,dashes:DASH,rhythms:X.n.map(a=>a[0])});
+  const set=o=>{ TST=o; try{ localStorage.setItem(TKEY,JSON.stringify({...o,m:GROUP?members.map(m=>m.n).join('|'):''})); }catch(e){} draw(); };
+  bx.querySelectorAll('button').forEach(b=>b.onclick=()=>{ const d=b.dataset; set(d.p!=null?TUNER.person(s,+d.p):d.z!=null?TUNER.zone(s,+d.z):d.k!=null?TUNER.chakra(s,+d.k):{...s,sep:d.s==='1'}); }); }
+function tunerSeries(){ return TUNER.lines(tst()).map(o=>{ const m=GROUP&&o.who!=null?members[o.who]:null, one=o.k!=null, nm=one?X.n[o.k][0]:TUNER.ZONES[o.z].n, t=GROUP?(m?m.t0:null):t0, part=!GROUP||m;
+  const f=d=>TUNER.mean(tval,o.who,TNN,o.ks,d), cy=!GROUP&&cyOn()&&o.ks.some(k=>k<2);
+  return {name:m&&tst().who.length>1?m.n+': '+nm.toLowerCase():nm,noLabel:tst().who.length>1,k:o.k,z:o.z,sub:one&&!GROUP?X.n[o.k][1]:'',col:COL[o.c],w:one&&part?(GROUP?m.w[o.k]:MYW[o.k]):1,dash:tst().who.length>1?DASH[o.who%DASH.length]:undefined,f,
+    f0:cy?d=>o.ks.reduce((a,k)=>a+val(t0+d,P[k]),0)/o.ks.length:null,noMark:!one||!part,crit:d=>!part?false:one?crit(t+d,P[o.k]):o.ks.filter(k=>crit(t+d,P[k])).length}; }); }
 function series(){
+  if(TN()) return tunerSeries();
   if(!GROUP){ if(ptab===-1) return [{name:X.all,sub:'',col:'#1f2a4a',w:1,f:d=>avg7(t0+d)+(cySoft(val(t0+d,P[0]),cyShift(d,0))-val(t0+d,P[0])+cySoft(val(t0+d,P[1]),cyShift(d,1))-val(t0+d,P[1]))/7,crit:d=>P.filter(p=>crit(t0+d,p)).length}];   // personal: chips like the circle chart
     return P.map((p,k)=>({name:X.n[k][0],sub:X.n[k][1],col:COL[k],w:MYW[k],f:k<2?d=>cySoft(val(t0+d,p),cyShift(d,k)):d=>val(t0+d,p),f0:k<2&&cyOn()?d=>val(t0+d,p):null,crit:d=>crit(t0+d,p)})).filter((_,k)=>ptab<0||k===ptab); }
   if(tab===-2){const out=[];members.forEach((m,i)=>P.forEach((p,k)=>out.push({name:members.length<=2?X.n[k][0]:m.n,noLabel:members.length>2,mi:i,k,col:COL[k],w:m.w[k],dash:DASH[i%DASH.length],f:d=>val(m.t0+d,p),crit:d=>crit(m.t0+d,p)})));return out;}
@@ -240,7 +263,7 @@ if(!GROUP&&!SH){const OLD={ru:['⚠️ Дата изменена — это ст
       o.innerHTML='';o.append(document.createTextNode(t[0]),document.createElement('br'));const btn=document.createElement('button');btn.textContent=t[1];
       btn.onclick=()=>{try{history.replaceState(null,'',location.pathname+location.search+'#'+c.h)}catch(_){location.hash=c.h} location.reload()};o.append(btn);o.style.display='block';window.scrollTo(0,0)}})}catch(e){}};
   check();try{Telegram.WebApp.onEvent('activated',check)}catch(e){}document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});} el('hint').textContent=X.hint; el('note').textContent=X.note; el('bars').textContent=X.bars; el('td').textContent=X.today;
-function tabs(){ if(!GROUP&&(WM||EMB)) return; const names=[X.every,X.all,...X.n.map(a=>a[0])], cur=GROUP?tab:ptab;
+function tabs(){ if(!GROUP&&(WM||EMB)) return; if(TN()) return tunerUI(); const names=[X.every,X.all,...X.n.map(a=>a[0])], cur=GROUP?tab:ptab;
   el('tabs').innerHTML=names.map((n,i)=>`<button data-t="${i-2}" class="${i-2===cur?'on':''}">${n}</button>`).join('');
   el('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(GROUP)tab=+b.dataset.t;else ptab=+b.dataset.t;tabs();draw()}); }
 // curve names on light themes: the line colour darkened until it reads on the light halo (yellow/orange were ~2:1; QA 2026-12-01)
@@ -250,7 +273,7 @@ function labels(S,avoid){ // names drawn along curves where they are farthest fr
   const FS=26,placed=[...(avoid||[])],dOf=xx=>(xx-L)/CW-BEFORE-0.5+center,tz0=x(sel)-CW*1.2,tz1=x(sel)+CW*1.2; let out='';
   LBOX=placed;
   S.forEach((sr,k)=>{ if(sr.noLabel) return; let best=null; const full=sr.name, short=full.length>7?full.slice(0,5)+'.':full;
-    for(const txt of [full,short]){ const len=txt.length*FS*0.62+10;
+    for(const txt of [full,short]){ const len=txt.length*FS*0.7+14;
       for(let d=center-BEFORE;d<=center-BEFORE+N-1;d+=0.25){
         const cx=x(d),cy=y(sr.f(d)),sl=(y(sr.f(d+.05))-y(sr.f(d-.05)))/(0.1*CW),ang=Math.atan(sl),half=len/2*Math.cos(ang);
         const x0=cx-half,x1=cx+half,y0=cy-half*sl,y1=cy+half*sl;
@@ -267,8 +290,9 @@ function labels(S,avoid){ // names drawn along curves where they are farthest fr
 function draw(){
   { const HH=cyOn()?1345:1215; el('c').setAttribute('viewBox','0 0 1080 '+HH); }   // 🌸 taller chart: room for a readable cycle-phase strip under the dates
   if(!WM&&!EMB){ const wd=(new Date(today+center*DAY).getUTCDay()+6)%7; center+=3-wd; }   // 📅 the chart = exactly 3 calendar weeks, Monday first (center is the Thursday of the middle week)
+  if(TN()){ if(GROUP) tab=-1; tunerUI(); }
   const S=series(); let s=`<rect width="1080" height="${cyOn()?1345:1215}" fill="#f9f5eb"/>`; CYL=[];
-  {const cn=el('cyn');if(cn){const on=cyOn()&&(ptab<2);cn.style.display=cyOn()&&CYI?'block':'none';const T=(CY&&CY.v2?CYN2:CYN)[q.get('l')]||(CY&&CY.v2?CYN2:CYN).ru;cn.textContent=cyOn()?T[0]+(on?' '+T[1](Math.round(CY.w*100)):'')+(CYIRR()&&T[2]?' '+T[2]:''):'';}}
+  {const cn=el('cyn');if(cn){const on=cyOn()&&(TN()?tst().on.some(k=>k<2):ptab<2);cn.style.display=cyOn()&&CYI?'block':'none';const T=(CY&&CY.v2?CYN2:CYN)[q.get('l')]||(CY&&CY.v2?CYN2:CYN).ru;cn.textContent=cyOn()?T[0]+(on?' '+T[1](Math.round(CY.w*100)):'')+(CYIRR()&&T[2]?' '+T[2]:''):'';}}
   const sx=L+(sel-center+BEFORE)*CW, GW=CW*0.7;
   s+=`<defs><linearGradient id="gl"><stop offset="0" stop-color="${PL.selGlow}" stop-opacity="0"/><stop offset="1" stop-color="${PL.selGlow}" stop-opacity="${PL.selGlowOp}"/></linearGradient><linearGradient id="gr"><stop offset="0" stop-color="${PL.selGlow}" stop-opacity="${PL.selGlowOp}"/><stop offset="1" stop-color="${PL.selGlow}" stop-opacity="0"/></linearGradient></defs>`;
   s+=`<rect x="${sx-GW}" y="${TT}" width="${GW}" height="${B-TT+80}" fill="url(#gl)"/><rect x="${sx+CW}" y="${TT}" width="${GW}" height="${B-TT+80}" fill="url(#gr)"/><rect x="${sx}" y="${TT}" width="${CW}" height="${B-TT+80}" fill="${PL.sel}" opacity="${PL.selOp}"/>`;
@@ -306,7 +330,7 @@ function draw(){
         if(pz!==cz||i===0) CYL.push([L+i*CW+6,(CYZ[q.get('l')]||CYZ.ru)[cz-1]]);}s+=fw?`<rect x="${L+i*CW+4}" y="1269" width="${CW-8}" height="68" rx="7" fill="${CYC[ph]}" fill-opacity="${c.fut?.45:.8}" stroke="${PL.cycOvul}" stroke-width="7" stroke-opacity="${c.fut?.6:1}"${CYIRR()?' stroke-dasharray="14 9"':''}/>`   // fertile days: a thick green frame (user 2026-12-02: the 3px one was hard to see)
           :`<rect x="${L+i*CW+1}" y="1266" width="${CW-2}" height="74" rx="8" fill="${CYC[ph]}" opacity="${c.fut?.45:.8}"/>`;
       }}
-    const avg=S.reduce((a,sr)=>a+sr.f(d),0)/S.length, h=Math.abs(avg)*AMP;
+    const avg=TN()?tmean(d):S.reduce((a,sr)=>a+sr.f(d),0)/S.length, h=Math.abs(avg)*AMP;
     s+=`<rect x="${L+i*CW+3}" y="${avg>=0?MID-h:MID}" width="${CW-6}" height="${h}" fill="${avg>=0?PL.barUp:PL.barDn}" opacity="${PL.barOp}"/>`;
   }
   // a label never runs into the next phase: full text → full text smaller → short text → just its emoji (user 2026-12-02: «окно зачатия» at the right edge was only 🥚)
@@ -321,7 +345,7 @@ function draw(){
     s+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${sr.col}" stroke-width="3" stroke-opacity=".45" stroke-dasharray="4 10" stroke-linecap="round"/>`;});   // 🌸 dashed = the same rhythm without the cycle
   S.forEach(sr=>{const pts=[];for(let d=center-BEFORE-.5;d<=center-BEFORE+N-.5+1e-9;d+=.125)pts.push(x(d).toFixed(1)+','+y(sr.f(d)).toFixed(1));
     const ww=sr.w??1;s+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${sr.col}" stroke-width="${(sr.dash!==undefined?4.5:6.5)*(ww<.3?.55:ww<.7?.8:1)}" stroke-opacity="${(ww<.3?.28:ww<.7?.6:1)*(WM?.4:1)}" stroke-linejoin="round"${sr.dash?` stroke-dasharray="${sr.dash}"`:''}/>`;});
-  if(!(GROUP&&tab===-1)) S.forEach(sr=>{for(let d=center-BEFORE;d<center-BEFORE+N;d++){const F=sr.f0||sr.f,v=(F(d)+1)*50,z=sr.crit&&sr.crit(d)===true?'mid':zoneOf(v,F(d+.02)>F(d));if(!z||(sr.w??1)<.3)continue;const X0=x(d),Y0=y(sr.f(d));
+  if(TN()||!(GROUP&&tab===-1)) S.forEach(sr=>{if(sr.noMark)return;for(let d=center-BEFORE;d<center-BEFORE+N;d++){const F=sr.f0||sr.f,v=(F(d)+1)*50,z=sr.crit&&sr.crit(d)===true?'mid':zoneOf(v,F(d+.02)>F(d));if(!z||(sr.w??1)<.3)continue;const X0=x(d),Y0=y(sr.f(d));
     s+=z==='mid'?`<path d="M${X0-9} ${Y0-9}L${X0+9} ${Y0+9}M${X0+9} ${Y0-9}L${X0-9} ${Y0+9}" stroke="${sr.col}" stroke-width="5" stroke-linecap="round"/>`
       :z==='hi'?`<path d="M${X0} ${Y0-13}L${X0+11} ${Y0+7}L${X0-11} ${Y0+7}Z" fill="${sr.col}" stroke="#fff" stroke-width="2"/>`:`<path d="M${X0} ${Y0+13}L${X0+11} ${Y0-7}L${X0-11} ${Y0-7}Z" fill="${sr.col}" stroke="#fff" stroke-width="2"/>`;}});
   if(WM) s+=wmOverlay(S);
@@ -344,9 +368,9 @@ function draw(){
   const pcs=[];
   el('leg').innerHTML='<table class="lg1" style="width:100%;border-collapse:collapse">'+S.map((sr,ix)=>{const v=sr.f(sel),pc=Math.round((v+1)*50),up=sr.f(sel+1)>v,cr=sr.crit(sel);pcs.push(pc);
     const cm=typeof cr==='number'?(cr?'⚠️'+cr:''):(cr?'⚠️':'');
-    return `<tr><td style="padding:8px 0 2px;font-size:18px"><span style="display:inline-block;width:14px;height:14px;border-radius:7px;background:${sr.col};margin-right:7px;vertical-align:-1px"></span>${GROUP?sr.name.replace(/</g,'&lt;'):hz('r'+ix,sr.name)}${sr.sub?` <span style="color:#7a7468;font-size:14px">(${sr.sub})</span>`:''}${!GROUP?`<div style="font-size:12px;color:${sr.w>=.7?'#2e7d5b':sr.w>=.3?'#8a6800':'#6f675a'};margin-left:21px">${hz('act',X.act(sr.w))}</div>`:''}</td>`
+    return `<tr><td style="padding:8px 0 2px;font-size:18px"><span style="display:inline-block;width:14px;height:14px;border-radius:7px;background:${sr.col};margin-right:7px;vertical-align:-1px"></span>${GROUP||sr.z!=null?sr.name.replace(/</g,'&lt;'):hz('r'+(sr.k??ix),sr.name)}${sr.sub?` <span style="color:#7a7468;font-size:14px">(${sr.sub})</span>`:''}${!GROUP&&sr.z==null?`<div style="font-size:12px;color:${sr.w>=.7?'#2e7d5b':sr.w>=.3?'#8a6800':'#6f675a'};margin-left:21px">${hz('act',X.act(sr.w))}</div>`:''}</td>`
       +`<td style="padding:8px 0 2px;text-align:right;white-space:nowrap;font-size:18px"><b>${pc}%</b> <span style="color:${up?PL.tone[0]:PL.tone[2]}">${up?'▲':'▼'}</span><span style="font-size:22px;vertical-align:-1px">${cm?' '+cm:''}</span></td></tr>`
-      +`<tr><td colspan="2" style="padding:0 0 6px;border-bottom:1px solid #eee3cc"><div style="height:12px;background:#e6dcc3;border-radius:6px;overflow:hidden"><div style="height:12px;width:${Math.max(3,pc)}%;background:${sr.col};border-radius:6px"></div></div>${!GROUP&&DL?`<div class="rt">${rText(ix,sel)}</div>`:''}</td></tr>`}).join('')+'</table>';
+      +`<tr><td colspan="2" style="padding:0 0 6px;border-bottom:1px solid #eee3cc"><div style="height:12px;background:#e6dcc3;border-radius:6px;overflow:hidden"><div style="height:12px;width:${Math.max(3,pc)}%;background:${sr.col};border-radius:6px"></div></div>${!GROUP&&DL&&sr.z==null?`<div class="rt">${rText(sr.k??ix,sel)}</div>`:''}</td></tr>`}).join('')+'</table>';
   { const sc=dayScore(sel), sup=sc>=thr(TS()), zl=(t,nm,w)=>states(t).filter(o=>w[o.k]>=.3).map(o=>`${nm?nm.replace(/</g,'&lt;')+': ':''}${hz('r'+o.k,X.n[o.k][0])} — ${hz(o.z,X.zn[o.z])} (${o.v}%)`);
     const lines=GROUP?members.flatMap(m=>zl(m.t0+sel,m.n,m.w)):zl(t0+sel,'',MYW);
     const W=WVT||{cv:{hi:n=>'↗ Порог силы',lo:n=>'↘ Порог тишины'},in:n=>`через ${n} дн.`,jt:''}, fm=d=>{const t=new Date(today+d*DAY);return t.getUTCDate()+' '+X.mon[t.getUTCMonth()]}, cw=winAt(sel), nw=wins().find(o=>o.start>sel&&o.start-sel<=30);
@@ -355,9 +379,9 @@ function draw(){
 ;
     el('sum').innerHTML=wl+(sup?(v=>`<div data-h="sup" style="background:${['#e07b1a','#c0392b','#7a1212'][v]};color:#fff;border-radius:8px;padding:8px;margin:6px 0;font-weight:bold">${(SUPL[LG]||SUPL.en)[v]}</div>`)(DAYTYPE.level(sc,ARR,thr(TS()))-3):'')
       +(GROUP?`<div><b>${hz('tension',X.cntG(DTL().lvl[DAYTYPE.level(sc,ARR,thr(TS()))].replace(/^.*?: /,'')))}</b></div>`+(lines.length?`<div style="font-size:14px;color:#5a4a2a;margin-top:4px">${lines.join('<br>')}</div>`:''):(r=>`<div style="font-size:17px"><b>${r.title}</b></div>`+(r.rhythms?`<div style="font-size:15px;margin-top:3px">${r.rhythms}</div>`:'')+`<div style="font-size:13px;color:#7a7468;margin-top:2px">${hz('phase',r.phase)}</div><div style="text-align:left;font-size:15px;line-height:1.45;margin-top:6px">${r.parts.map(t=>`<p style="margin:5px 0">${t}</p>`).join('')}</div>`)(DAYTYPE.describe(t0+sel,MYW,DAYTYPE.level(sc,ARR,thr(TS())),LG,hz)))
-      +(GROUP&&tab!==-2?`<div style="margin-top:6px">${X.spread}: ${Math.max(...pcs)-Math.min(...pcs)}%</div>`:''); }
+      +(GROUP&&!TN()&&tab!==-2?`<div style="margin-top:6px">${X.spread}: ${Math.max(...pcs)-Math.min(...pcs)}%</div>`:''); }
   dayCards();
-  if(GROUP&&window.LEGEND){ let k=el('lkey'); if(!k){ k=document.createElement('div'); k.id='lkey'; k.style.cssText='margin:4px 6px 8px;padding:7px 8px;border:1px solid #a8863a;border-radius:10px;text-align:center'; el('tabs').after(k); }
+  if(GROUP&&window.LEGEND&&!TN()){ let k=el('lkey'); if(!k){ k=document.createElement('div'); k.id='lkey'; k.style.cssText='margin:4px 6px 8px;padding:7px 8px;border:1px solid #a8863a;border-radius:10px;text-align:center'; el('tabs').after(k); }
     k.style.fontSize=(FSZ()>19?18:15)+'px';
     k.innerHTML=LEGEND.html({names:members.map(m=>m.n),all:tab===-2,dashes:DASH,colors:MCOL,lang:LG}); }
   if(tab===-2){ const sw=i=>`<svg width="46" height="12" style="display:block;width:46px;height:12px;margin:5px auto 0"><line x1="2" y1="6" x2="44" y2="6" stroke="#1f2a4a" stroke-width="4"${DASH[i%DASH.length]?` stroke-dasharray="${DASH[i%DASH.length].split(' ').map(v=>v/2).join(' ')}"`:''}/></svg>`;
@@ -586,7 +610,7 @@ function calDraw(){ const box=el('cal'); if(!box) return; if(WM||EMB){ box.style
     const w=winAt(d); if(w) top=w.type==='hi'?PL.calWinHi:PL.calWinLo;
     if(cyOn()){ const c=cyDay(today+d*DAY); if(c){ if(c.n<=c.P){ bot=PL.cycPeriod; cyc=1; ic.push('<span class="zc">🩸</span>'); } else if(c.n>=c.ov-5&&c.n<=c.ov){ bot=PL.cycOvul; cyc=1; ic.push('<span class="zc">🥚</span>'); } } }
     const bg=(top?`linear-gradient(to bottom,${top} 0 10px,transparent 10px),`:'')+(bot?`linear-gradient(to top,${bot} 0 10px,transparent 10px),`:'')+cols[pc>=60?0:pc>=40?1:2];
-    const md=GROUP?'<u class="pd">'+members.slice(0,8).map(m=>{const v=apc(m.t0+d);return `<em style="background:${PL.tone[v>=60?0:v>=40?1:2]}"></em>`}).join('')+'</u>':'', nt=NOTES[iso(d)]?' pn':'';   // 👥 one dot per member (their own tone) · 📌 corner mark for a note
+    const md=GROUP?'<u class="pd">'+members.map(m=>{const v=apc(m.t0+d);return `<em style="background:${PL.tone[v>=60?0:v>=40?1:2]}"></em>`}).join('')+'</u>':'', nt=NOTES[iso(d)]?' pn':'';   // 👥 one dot per member (their own tone) · 📌 corner mark for a note
     h+=`<div class="c${d===0?' t':''}${d===sel?' s':''}${dt.getUTCDay()===0?' su':''}${nt}${GROUP?' gp':''}" data-d="${d}" style="background:${bg}"><b>${dt.getUTCDate()}</b><i>${ic.join('')}</i>${md}</div>`; }
   if(NTH) box.classList.add("nt"); box.innerHTML=h+`</div>${calTools()}<div class="lg">${T.lg}${star?'<br>'+T.st:''}${cyc?'<br>'+T.cy:''}${GROUP?'<br>'+(CK5[LG]||CK5.ru).dots:''}<br>${T.tap}</div>`; box.style.display=''; calToolsWire();
 }
@@ -644,6 +668,7 @@ function embOverlay(){ let s=''; const lo=center-BEFORE, hi=lo+N-1, o=EBAND;
       s+=`<rect x="${x0}" y="${TT}" width="${x1-x0}" height="${B-TT}" fill="${o.best?PL.best:PL.quiet}" opacity=".13"/><rect x="${x0}" y="${TT}" width="${x1-x0}" height="12" fill="${o.best?PL.best:PL.quiet}"/>`;
       s+=`<text x="${(x0+x1)/2}" y="${TT+44}" font-size="26" font-weight="bold" fill="${o.best?PL.bestTxt:PL.quietTxt}" stroke="#f8f4ea" stroke-width="7" paint-order="stroke" text-anchor="middle">${o.best?'✨ ':'🌙 '}${o.nm||(o.best?'лучший период':'трудный период')}</text>`; } }
   for(const v of [.4,-.4]) s+=`<line x1="${L}" y1="${y(v)}" x2="${R}" y2="${y(v)}" stroke="${v>0?PL.lvHi:PL.lvLo}" stroke-width="2.5" stroke-dasharray="14 9"/><text x="${L+8}" y="${y(v)+(v>0?-8:26)}" font-size="22" font-weight="bold" fill="${v>0?PL.lvHiTxt:PL.lvLo}">${v>0?70:30}%</text>`;
+  if(TN()&&(tst().on.length<7||(tst().who.length&&tst().who.length<TNN))) return s;   // выбрана часть чакр или людей: линия всех семи ритмов всего круга лишняя
   if(tab>=0) return s;   // a single rhythm is shown: the 7-rhythm background line would only confuse
   const g=d=>members.reduce((a,m)=>a+avg7(m.t0+d),0)/members.length, pts=[];
   for(let d=lo-.5;d<=hi+.5+1e-9;d+=.125) pts.push(x(d).toFixed(1)+','+y(g(d)).toFixed(1));
