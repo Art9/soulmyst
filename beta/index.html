@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Soul Myst</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script><script src="backto.js?v=tpgvxj"></script><script src="legend.js?v=tpgyho"></script><script src="whose.js?v=tpgu2q"></script><script src="theme.js?v=tpenor"></script>
-<script src="astronomy.min.js?v=tp6e25"></script><script src="daydata.js?v=tp9vnu"></script><script src="help.js?v=tpcbbm"></script><script src="daytype.js?v=tp9wl5"></script><script src="dayvar.js?v=tp9vnr"></script><script src="pairday.js?v=tpcbbs"></script><script src="pairviz.js?v=tpe2b5"></script>
+<script src="astronomy.min.js?v=tp6e25"></script><script src="daydata.js?v=tp9vnu"></script><script src="help.js?v=tpcbbm"></script><script src="daytype.js?v=tp9wl5"></script><script src="dayvar.js?v=tp9vnr"></script><script src="pairday.js?v=tpcbbs"></script><script src="pairviz.js?v=tph3nk"></script>
 <style>
 html,body{margin:0;background:#f8f4ea;color:#1f2a4a;font-family:"DejaVu Sans",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none}
 #wrap{max-width:720px;margin:0 auto;padding:8px 8px 16px}
@@ -131,6 +131,8 @@ const X=T[q.get('l')]||T.ru;
 const pd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?Date.UTC(+m[1],m[2]-1,+m[3]):null};
 const now=new Date(), today=pd(q.get('d'))||Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()), DAY=864e5;
 // group mode: m=Name~YYYY-MM-DD|Name~YYYY-MM-DD ; single mode: b=YYYY-MM-DD
+const HR=(q.get('hr')||'').split('.').filter(Boolean).map(Number);   // members whose rank is not open to the viewer: used in the maths, never written
+const HD=(q.get('hd')||'').split('.').filter(Boolean).map(Number);   // members whose birth date is not open to the viewer
 const members=(q.get('m')||'').split('|').map(s=>s.split('~')).filter(a=>a.length>=2&&pd(a[1])!=null).map(([n,b,r,x])=>({n,b,r,x,t0:(today-pd(b))/DAY,w:cwOf(r)}));
 const GROUP=members.length>=2, EMB=GROUP&&q.get('emb')==='1';
 let WM=q.get('w')==='1'&&members.length<2;   // «Волны на год»; switched in place by setMode()
@@ -475,7 +477,7 @@ const GBH={ru:'Каждый в круге в этот день',en:'Everyone in 
 const PDB={ru:['💞 Как вы взаимодействуете в этот день','Свернуть описание'],en:['💞 How you interact this day','Hide'],es:['💞 Cómo interactúan este día','Ocultar'],pt:['💞 Como vocês interagem neste dia','Ocultar']};
 let PDOPEN=false; const PDH={ru:'Нажмите — нюансы обмена по каждой чакре',en:'Tap — chakra-by-chakra details',es:'Toque — detalles por cada chakra',pt:'Toque — detalhes por chakra'};
 function pdHtml(dd){ try{ const esc=x=>String(x).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]), mi=q.get('mi'), mn=q.get('mn');
-    const ps=members.map((m,i)=>({name:esc(mi!=null&&+mi===i&&mn?mn:m.n),date:m.b,rank:m.r})), day=today+dd*DAY, ct=q.get('ct')||'other';
+    const ps=members.map((m,i)=>({name:esc(mi!=null&&+mi===i&&mn?mn:m.n),date:m.b,rank:m.r,hr:HR.includes(i)})), day=today+dd*DAY, ct=q.get('ct')||'other';
     const FL={a:'a→b',b:'b→a',p:'both+',m:'both−'}, fl=(q.get('fl')||'').split('').map(c=>FL[c]||null);
     const t=ps.length===2?PD.pairDayText(ps[0],ps[1],fl.length===7?fl:null,ct,day):PD.groupDayText(ps,ct,day,esc(q.get('cn')||''));
     return '<div style="background:#faf5ff;border:1px solid #e3d3f0;border-radius:10px;padding:10px 12px;margin-bottom:8px;line-height:1.45">'+t.replace(/\n/g,'<br>')+'</div>'; }catch(e){ return ''; } }
@@ -500,7 +502,7 @@ function pvHtml(){ return typeof PV!=='undefined'&&members.length===2?`<h3>${(PV
 let PVT0=null; const PVME={ru:'Я',en:'Me',es:'Yo',pt:'Eu'};   // the user is always «Я» on the picture
 function pvTick(ts){ const box=document.getElementById('pvz');
   if(box&&!document.hidden){ try{ if(PVT0==null)PVT0=ts; const mi=q.get('mi'), mn=q.get('mn'), FL={a:'a→b',b:'b→a',p:'both+',m:'both−'}, fl=(q.get('fl')||'').split('').map(c=>FL[c]||null);
-      const ps=members.map((m,i)=>({name:mi!=null&&+mi===i?(PVME[LG]||PVME.en):m.n,date:m.b,rank:m.r,sex:m.x||''}));
+      const ps=members.map((m,i)=>({name:mi!=null&&+mi===i?(PVME[LG]||PVME.en):m.n,date:m.b,rank:m.r,hr:HR.includes(i),sex:m.x||''}));
       box.innerHTML=PV.pairVizSvg(ps[0],ps[1],fl.length===7?fl:null,today+sel*DAY,{lang:LG==='ru'?'ru':'en',t:(ts-PVT0)/1000}).replace(/ width="1080" height="\d+"/,' width="100%"'); }catch(e){ box.style.display='none'; } }
   setTimeout(()=>requestAnimationFrame(pvTick),66); }
 if(typeof PV!=='undefined'&&members.length===2) requestAnimationFrame(pvTick);
@@ -611,7 +613,7 @@ el('td').onclick=()=>{center=0;sel=0;PIN=false;draw()};
 // ---- jump to any date: from the birth date (circle: the youngest member's) but not before 15.10.1582, up to 31.12.2100 ----
 { const GT={ru:['Показать','Не понял дату. Например: 3.3 или 3.3.2027','Такой даты нет','Это раньше даты рождения ','Дата не может быть позже 31.12.2100','📌 выбранная дата'],en:['Show','Could not read the date. E.g. 3.3 or 3.3.2027','No such date','This is before the date of birth ','The date cannot be later than 31.12.2100','📌 chosen date'],es:['Mostrar','Escribe una fecha: DD.MM.AAAA','Esa fecha no existe','Es anterior a la fecha de nacimiento ','La fecha no puede ser posterior al 31.12.2100','📌 fecha elegida'],pt:['Mostrar','Digite uma data: DD.MM.AAAA','Essa data não existe','É anterior à data de nascimento ','A data não pode ser posterior a 31.12.2100','📌 data escolhida']}[q.get('l')]||0;
   const G=GT||['Показать','Не понял дату. Например: 3.3 или 3.3.2027','Такой даты нет','Это раньше даты рождения ','Дата не может быть позже 31.12.2100','📌 выбранная дата'];
-  const yg=GROUP?members.reduce((a,m)=>m.t0<a.t0?m:a):null, BT=()=>GROUP?today-yg.t0*DAY:pd((SOLO&&SOLO.b)||q.get('b')), LOf=()=>Math.max(BT()??-Infinity,Date.UTC(1582,9,15))   /* birth of the person shown NOW */, HI=Date.UTC(2100,11,31), iso=t=>new Date(t).toISOString().slice(0,10), dmy=t=>iso(t).split('-').reverse().join('.');
+  const yg=GROUP?members.reduce((a,m)=>m.t0<a.t0?m:a):null, BT=()=>GROUP?(HD.length?null:today-yg.t0*DAY):pd((SOLO&&SOLO.b)||q.get('b')), LOf=()=>Math.max(BT()??-Infinity,Date.UTC(1582,9,15))   /* birth of the person shown NOW */, HI=Date.UTC(2100,11,31), iso=t=>new Date(t).toISOString().slice(0,10), dmy=t=>iso(t).split('-').reverse().join('.');
   const dE=el('date'), box=el('goto'), inp=el('gin'), err=el('gerr'), cal=el('gdt');
   dE.classList.add('go'); el('gok').textContent=G[0]; inp.placeholder=({ru:'напр. 3.3 или 3.3.2027',en:'e.g. 3.3 or 3.3.2027',es:'p. ej. 3.3 o 3.3.2027',pt:'ex. 3.3 ou 3.3.2027'})[q.get('l')]||'напр. 3.3 или 3.3.2027'; cal.min=iso(LOf()); cal.max=iso(HI);
   const cur=()=>today+sel*DAY;
@@ -653,7 +655,7 @@ if(EMB){ const st=document.createElement('style'); st.textContent='html,body{bac
   window.addEventListener('message',ev=>{ const m=ev.data||{}; if(m.t!=='wv') return; center=m.center; sel=m.sel; EBAND=m.band||null; PIN=false; draw(); });
   const sendH=()=>{try{parent.postMessage({t:'h',h:document.getElementById('wrap').scrollHeight},'*')}catch(e){}};
   el('h').textContent=members.length===2?'Ежедневная активность чакр пары':'Ежедневная активность чакр круга';
-  el('who').textContent=(q.get('ct')==='pair'||members.length===2?'💞 ':'👥 ')+members.map(m=>m.n+' · '+m.b.split('-').reverse().join('.')).join('   ');
+  el('who').textContent=(q.get('ct')==='pair'||members.length===2?'💞 ':'👥 ')+members.map((m,i)=>m.n+(HD.includes(i)?'':' · '+m.b.split('-').reverse().join('.'))).join('   ');
   el('date').classList.remove('go'); el('date').onclick=null;
   try{new ResizeObserver(sendH).observe(document.getElementById('wrap'))}catch(e){} window.addEventListener('resize',sendH); setTimeout(sendH,300);
   try{parent.postMessage({t:'ready'},'*')}catch(e){} }
