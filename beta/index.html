@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Soul Myst</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script><script src="backto.js?v=tpgvxj"></script><script src="legend.js?v=tpgyho"></script><script src="tuner.js?v=tphbrn"></script><script src="whose.js?v=tpgu2q"></script><script src="theme.js?v=tpenor"></script>
-<script src="astronomy.min.js?v=tp6e25"></script><script src="daydata.js?v=tp9vnu"></script><script src="help.js?v=tpcbbm"></script><script src="daytype.js?v=tp9wl5"></script><script src="dayvar.js?v=tp9vnr"></script><script src="pairday.js?v=tpcbbs"></script><script src="pairviz.js?v=tphnhi"></script>
+<script src="astronomy.min.js?v=tp6e25"></script><script src="daydata.js?v=tp9vnu"></script><script src="help.js?v=tpcbbm"></script><script src="daytype.js?v=tp9wl5"></script><script src="dayvar.js?v=tp9vnr"></script><script src="pairday.js?v=tpjkrn"></script><script src="pairviz.js?v=tphnhi"></script>
 <style>
 html,body{margin:0;background:#f8f4ea;color:#1f2a4a;font-family:"DejaVu Sans",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none}
 #wrap{max-width:720px;margin:0 auto;padding:8px 8px 16px}
@@ -243,11 +243,11 @@ function series(){
     crit:tab<0?d=>P.filter(p=>crit(m.t0+d,p)).length:d=>crit(m.t0+d,P[tab])}));
 }
 const x=d=>L+(d-center+BEFORE+0.5)*CW, y=v=>MID-v*AMP, el=id=>document.getElementById(id);
-const BIO={ru:{pair:'Биоритмы пары',family:'Биоритмы семьи',work:'Биоритмы команды',other:'Биоритмы круга'},en:{pair:'Couple biorhythms',family:'Family biorhythms',work:'Team biorhythms',other:'Circle biorhythms'},es:{pair:'Biorritmos de la pareja',family:'Biorritmos de la familia',work:'Biorritmos del equipo',other:'Biorritmos del círculo'},pt:{pair:'Biorritmos do casal',family:'Biorritmos da família',work:'Biorritmos da equipe',other:'Biorritmos do círculo'}};
+const BIO={ru:{pair:'Биоритмы пары',family:'Биоритмы семьи',work:'Биоритмы команды',pals:'Биоритмы друзей',other:'Биоритмы круга'},en:{pair:'Couple biorhythms',family:'Family biorhythms',work:'Team biorhythms',other:'Circle biorhythms'},es:{pair:'Biorritmos de la pareja',family:'Biorritmos de la familia',work:'Biorritmos del equipo',other:'Biorritmos del círculo'},pt:{pair:'Biorritmos do casal',family:'Biorritmos da família',work:'Biorritmos da equipe',other:'Biorritmos do círculo'}};
 el('h').textContent=GROUP?((BIO[q.get('l')||'ru']||BIO.en)[q.get('ct')]||X.hg):X.h;
 // whose chart: name + birth date under the title (the minimized-window title is the bot name and can't be changed)
 // circle chart: «💞 Пара «Мы»: Артём, Катя» — first 5 names, then «и ещё N»
-if(GROUP){const CT={ru:{pair:'💞 Пара',family:'👨‍👩‍👧 Семья',work:'💼 Работа',other:'👥 Круг',more:n=>' и ещё '+n},en:{pair:'💞 Couple',family:'👨‍👩‍👧 Family',work:'💼 Work',other:'👥 Circle',more:n=>' and '+n+' more'},es:{pair:'💞 Pareja',family:'👨‍👩‍👧 Familia',work:'💼 Trabajo',other:'👥 Círculo',more:n=>' y '+n+' más'},pt:{pair:'💞 Casal',family:'👨‍👩‍👧 Família',work:'💼 Trabalho',other:'👥 Círculo',more:n=>' e mais '+n}};
+if(GROUP){const CT={ru:{pair:'💞 Пара',family:'👨‍👩‍👧 Семья',work:'💼 Работа',pals:'👋 Друзья',other:'👥 Круг',more:n=>' и ещё '+n},en:{pair:'💞 Couple',family:'👨‍👩‍👧 Family',work:'💼 Work',other:'👥 Circle',more:n=>' and '+n+' more'},es:{pair:'💞 Pareja',family:'👨‍👩‍👧 Familia',work:'💼 Trabajo',other:'👥 Círculo',more:n=>' y '+n+' más'},pt:{pair:'💞 Casal',family:'👨‍👩‍👧 Família',work:'💼 Trabalho',other:'👥 Círculo',more:n=>' e mais '+n}};
   const T=CT[q.get('l')||'ru']||CT.en, cn=(q.get('cn')||'').trim(), ns=members.map(m=>m.n);
   const tl=T[q.get('ct')]||T.other; el('who').textContent=tl+(cn&&cn.toLowerCase()!==tl.replace(/^\S+\s/,'').toLowerCase()?' «'+cn+'»':'')+': '+ns.slice(0,5).join(', ')+(ns.length>5?T.more(ns.length-5):'');}
 if(!GROUP&&q.get('b')){const b=q.get('b').split('-').reverse().join('.'),n=(q.get('n')||'').trim();el('who').textContent=(n?'👤 '+n+' · ':'🎂 ')+b;}
