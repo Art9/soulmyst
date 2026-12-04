@@ -134,7 +134,8 @@ if(APP){ const h0=location.hash.slice(1), W=window.Telegram&&Telegram.WebApp, l0
 }catch(e){} })();
 const q=new URLSearchParams(location.hash.slice(1)), SH=q.get('sh')==='1';   // SH: a chart someone shared — no name, no birth date, no person switcher
 // back from «Добавить человека» with nobody added: same person, mode, day and place (backto.js)
-const BACK=window.BACKTO&&!SH&&!q.get('m')?BACKTO.take(Date.now(),q):null;
+const SQ=new URLSearchParams(location.search), FB=SQ.get('fb')==='1';   // открыто из «Лучшего времени» на нужном дне; в адресе, а не в #hash: hash запоминается для значка
+const BACK=window.BACKTO&&!SH&&!FB&&!q.get('m')?BACKTO.take(Date.now(),q):null;
 if(BACK){ if(BACK.pi) q.set('pi',BACK.pi); if(BACK.w) q.set('w','1'); }
 const X=T[q.get('l')]||T.ru;
 const pd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?Date.UTC(+m[1],m[2]-1,+m[3]):null};
@@ -869,7 +870,11 @@ if(SH){ const t=pd(q.get('sd')); if(t!=null&&!WM){ sel=center=Math.round((t-toda
   if(!(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData)){ const b=document.createElement('button'), ru=(q.get('l')||'ru')==='ru';
     b.textContent=ru?'🧭 Узнать свой ранг души в Telegram':'🧭 Find your soul rank in Telegram'; b.onclick=()=>{location.href='https://t.me/'+(q.get('bn')||'SoulMystBot')+'?start=from_share'}; el('bb').append(b); } }
 // own chart reopened from the bot («◂ Назад к графику» after sharing): same day as before
-else { const t=pd(q.get('rb')==='1'?q.get('rd'):q.get('sd')); if(t!=null&&!WM){ sel=center=Math.round((t-today)/DAY); PIN=sel!==0; } }
+else { const t=pd(FB?SQ.get('sd'):q.get('rb')==='1'?q.get('rd'):q.get('sd')); if(t!=null&&!WM){ sel=center=Math.round((t-today)/DAY); PIN=sel!==0; } }
+// «↩ Назад» к «Лучшему времени»; после «Волн на год» (другая страница) возвращает туда же
+if(!SH&&!EMB&&q.get('rb')!=='1'){ let k=0; try{ if(FB){ if(performance.getEntriesByType('navigation')[0].type==='navigate') sessionStorage.setItem('sm_fb',history.length); } else k=+sessionStorage.getItem('sm_fb')||0; }catch(e){}
+  if(FB||k&&history.length>k){ const b=document.createElement('div'); b.id='rbar'; b.innerHTML='<button>↩ Назад</button>'; document.body.appendChild(b); document.body.style.paddingBottom='76px';
+    b.firstChild.onclick=()=>{ try{sessionStorage.removeItem('sm_fb')}catch(e){} FB?history.back():history.go(k-1-history.length); }; } }
 // «📤 Поделиться графиком»: the person and the day now on screen go to the bot (sh_<index>_<birth>_<day>), the bot makes the link and the ways to send it
 if(!SH&&!EMB&&window._go&&(!GROUP||/^[0-9a-z]{1,12}$/.test(q.get('ci')||''))){ const wrap=document.createElement('div'); wrap.style.cssText='text-align:center;margin:2px 0 6px';
   wrap.innerHTML=`<button id="shb" style="font-size:15px;padding:6px 14px;border:1px solid #a8863a;border-radius:16px;background:#fffaf0;color:#1f2a4a">${{ru:'📤 Поделиться графиком',en:'📤 Share the chart',es:'📤 Compartir el gráfico',pt:'📤 Compartilhar o gráfico'}[LG]||'📤 Share the chart'}</button>`;
