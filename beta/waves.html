@@ -99,7 +99,7 @@ const dt=d=>new Date(base+d*DAY), fd=d=>{const x=dt(d);return x.getUTCDate()+' '
 const rng=o=>{const a=dt(o.s),b=dt(o.e);return a.getUTCMonth()===b.getUTCMonth()?`${a.getUTCDate()}–${b.getUTCDate()} ${MON[a.getUTCMonth()]}`:`${fd(o.s)} – ${fd(o.e)}`};
 const bgOf=(m,d)=>{const t=(base+d*DAY-pd(m.b))/DAY;let s=0,w=0;P.forEach((p,k)=>{s+=(Math.sin(2*Math.PI*t/p)+1)*50*m.w[k];w+=m.w[k]});return s/w};
 const cn=q.get('cn')||'', ct=q.get('ct')||'pair';
-el('who').innerHTML=(ct==='pair'?'💞 ':ct==='family'?'🏡 ':ct==='work'?'💼 ':'◆ ')+(cn?`«${esc(cn)}»: `:'')+members.map(m=>esc(m.n)).join(', ');
+el('who').innerHTML=(ct==='pair'?'💞 ':ct==='family'?'🏡 ':ct==='work'?'💼 ':ct==='pals'?'👋 ':'◆ ')+(cn?`«${esc(cn)}»: `:'')+members.map(m=>esc(m.n)).join(', ');
 el('span').textContent=`${fdy(0)} – ${fdy(N-1)} · ${members.length===2?'когда вам двоим легче всего вместе, а когда стоит быть бережнее':'когда вашему кругу легче всего вместе, а когда стоит быть бережнее'}`;
 el('meth').textContent='Индекс взаимодействия показывает место дня среди всех дней года: 0 — самый трудный, 100 — самый лёгкий. Он складывается из общего фона ритмов каждого (с учётом активности чакр по рангу), созвучия ритмов между людьми и дней напряжения ⚡. Лучшие периоды — 10 % самых лёгких дней года для именно этого состава круга, трудные — 10 % самых трудных.';
 let FLT='a', VIS=PER.slice(), PI=0, sel=0, LO=0, HI=30;
@@ -252,7 +252,7 @@ const bn=q.get('bn')||'SoulMystBot', go=p=>{try{if(W.initData&&!W.initDataUnsafe
   if(p==='menu'&&W.initData){fetch('https://rank.51-20-86-87.sslip.io/ta',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:W.initData,pl:p})}).then(r=>{if(!r.ok)throw 0;W.close()}).catch(vl);return} vl()}catch(e){location.href=`https://t.me/${bn}?start=${p}`}};
 el('bb').innerHTML=`<button class="btn" id="gc2"></button><button class="btn" id="bm">◂ Главное меню</button>`;
 el('bm').onclick=()=>go('menu');
-{ const ct=new URLSearchParams(location.hash.slice(1)).get('ct'), BN={pair:'Биоритмы пары',family:'Биоритмы семьи',work:'Биоритмы команды'}; if(BN[ct]) el('gc').textContent='📈 '+BN[ct]; }
+{ const ct=new URLSearchParams(location.hash.slice(1)).get('ct'), BN={pair:'Биоритмы пары',family:'Биоритмы семьи',work:'Биоритмы команды',pals:'Биоритмы друзей'}; if(BN[ct]) el('gc').textContent='📈 '+BN[ct]; }
 el('gc').onclick=()=>{ location.href='index.html?v='+(q.get('iv')||'1')+'#'+location.hash.slice(1); };
 el('gc2').textContent=el('gc').textContent; el('gc2').onclick=el('gc').onclick;   // the same «📈 Биоритмы …» at the bottom too
 months(); setF(); goP(Math.max(0,VIS.findIndex(o=>o.e>=TOD))); if(members.length>2&&!RG) el('pic').style.display=el('pich').style.display='none';   // старая копия файлов в памяти телефона
