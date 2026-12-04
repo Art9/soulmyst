@@ -79,3 +79,14 @@ window.RD_PALS={
   ap(); window.rdFsNext=()=>{ const ST=[17,19,22,25], f=ST[(ST.indexOf(get())+1)%ST.length]||19; try{localStorage.setItem('rd_fs',f)}catch(e){} ap(); return f; };
   window.addEventListener('storage',e=>{ if(e.key==='rd_fs') ap(); });
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden) ap(); }); })();   // another window changed the size → this one follows when shown again
+
+// «Одно окно» (tb=1..3 в адресе): нижние вкладки на страницах графиков. Без tb страница прежняя
+(()=>{ let t=0,ss={}; try{ if(window!==top&&parent.location.origin===location.origin) return }catch(e){}   // страница внутри страницы: вкладки уже есть
+  try{ ss=sessionStorage; t=+new URLSearchParams(location.search).get('tb')||+ss.getItem('sm_tb')||0; if(t) ss.setItem('sm_tb',t) }catch(e){} if(!(t>=1&&t<=3)) return;
+  const th=()=>{ try{return JSON.parse(localStorage.getItem('rd_ui')||'{}').th||'auto'}catch(e){return 'auto'} }, dark=()=>{ const h=th(); return h==='night'||h==='auto'&&!!(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.colorScheme==='dark') };
+  const open=x=>{ const P=(window.Telegram&&Telegram.WebView&&Telegram.WebView.initParams)||{}; location.href='https://rank.51-20-86-87.sslip.io/app?p=win&th='+th()+x+'#'+Object.keys(P).filter(k=>/^tgWebApp/.test(k)&&P[k]!=null).map(k=>k+'='+encodeURIComponent(P[k])).join('&') };
+  window.rdTab=p=>p==='addperson'?(open('&t=3&add=1'),true):p==='menu'?(open('&t=3'),true):false;
+  const draw=()=>{ const d=dark(), n=document.createElement('nav'), s=document.createElement('style'), ac=d?'#e0bd62':th()==='lav'?'#5b3f99':'#1f3f7a';
+    s.textContent='body{padding-bottom:calc(84px + env(safe-area-inset-bottom))!important}#rbar{display:none!important}#swb{bottom:calc(74px + env(safe-area-inset-bottom))!important}#rdtabs{position:fixed;left:0;right:0;bottom:0;z-index:48;display:flex;padding-bottom:env(safe-area-inset-bottom);background:'+(d?'#1b2340':'#fff')+';border-top:1px solid '+(d?'#313c63':'#ddd7c8')+'}#rdtabs button{flex:1 1 auto;margin:0;border:0;border-radius:0;box-shadow:none;background:none;min-height:58px;padding:6px 4px;font:16px system-ui,Roboto,sans-serif;color:'+(d?'#a9b2cf':'#5d6270')+';border-top:3px solid transparent}#rdtabs button.o{color:'+ac+';font-weight:700;border-top-color:'+ac+'}';
+    n.id='rdtabs'; ['Мой день','Совместимость','Я'].forEach((x,i)=>{ const b=document.createElement('button'); b.textContent=x; if(t===i+1) b.className='o'; b.onclick=()=>i?open('&t='+(i+1)):t===1?window.scrollTo(0,0):open('&t=1'); n.append(b) }); document.head.append(s); document.body.append(n) };
+  document.body?draw():document.addEventListener('DOMContentLoaded',draw); })();
