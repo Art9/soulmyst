@@ -145,12 +145,14 @@ function fill0(t, x, y, d = '') {
 
 
 const PER = [23.6884, 28.426125, 33.163812, 37.901499, 42.6392, 47.3769, 52.1146];   // same as webapp P
+const CHW = ['у основания позвоночника', 'внизу живота', 'в солнечном сплетении', 'в центре груди', 'в области горла', 'между бровями', 'на макушке'];
 const CH = ['Муладхара', 'Свадхистана', 'Манипура', 'Анахата', 'Вишуддха', 'Аджна', 'Сахасрара'];
 const DOT = ['🔴', '🟠', '🟡', '🟢', '🔵', '🔷', '🟣'];
-const ty = t => (t === 'pair' || t === 'work') ? t : 'family';   // other → family wording, as in examples.mjs
+const ty = t => (t === 'pair' || t === 'work') ? t : t === 'pals' ? 'pair' : 'family';   // other → family wording, as in examples.mjs
 
 const SPH = {
   pair: ['Телесная близость, быт и отдых', 'Эмоции, нежность, романтика', 'Общие планы и решения', 'Любовь и забота друг о друге', 'Разговоры по душам и совместное творчество', 'Понимание без слов', 'Общие ценности и смысл'],
+  pals: ['Прогулки, спорт и отдых', 'Веселье и настроение', 'Общие планы и решения', 'Поддержка и доверие', 'Разговоры и общие увлечения', 'Понимание без слов', 'Общие ценности и смысл'],
   family: ['Домашние дела, здоровье, общий быт', 'Настроение в доме', 'Семейные решения и дела', 'Тепло и поддержка', 'Общение и совместные занятия', 'Чуткость друг к другу', 'Семейные традиции и ценности'],
   work: ['Нагрузка, темп, рабочие условия', 'Настроение и мотивация', 'Инициатива, решения, ответственность', 'Доверие и взаимная поддержка', 'Переговоры, идеи, презентации', 'Стратегия и чутьё', 'Смысл общего дела'],
 };
@@ -205,7 +207,7 @@ function pairDay(a, b, flows, type, day) {
   const T = ty(type), dl = d => Math.round((day - Date.UTC(...String(d).slice(0, 10).split('-').map((x, i) => i === 1 ? x - 1 : +x))) / 864e5);
   const ta = dl(a.date), tb = dl(b.date), wa = chakraWeights(a.rank), wb = chakraWeights(b.rank), N = { a: a.name, b: b.name };
   const rows = PER.map((p, k) => {
-    const sa = st(ta, p), sb = st(tb, p), c = combo(sa, sb), S = SPH[T][k];
+    const sa = st(ta, p), sb = st(tb, p), c = combo(sa, sb), S = SPH[type === 'pals' ? type : T][k];
     const V = TX[c.s][T]; let t = V[k % V.length];
     if (c.C) t = t.replace('{C}', c.C === 'both' ? 'У обоих' : c.C === 'a' ? 'У {X:g}' : 'У {Y:g}');
     for (const r of ['H', 'L', 'M']) if (c[r]) t = t.replace(new RegExp(`\\{${r}(:[ngdaip])?\\}`, 'g'), (m, cs) => `{${c[r] === 'a' ? 'X' : 'Y'}${cs || ''}}`);
@@ -221,14 +223,14 @@ function pairDay(a, b, flows, type, day) {
     } else if (f === 'both+' || f === 'both−') {
       const give = f === 'both+', hi = sa === 'hi' && sb === 'hi', lo = sa === 'lo' && sb === 'lo';
       fl = give ? (hi ? 'Здесь вы оба «отдающие», и оба на подъёме — вести хотят оба. Договоритесь, кто сегодня главный.' : lo ? 'Здесь вы оба «отдающие», но оба в спаде — отдавать сегодня нечем, и это не повод для обид.' : 'Здесь вы оба «отдающие» — точка синхронизации: хорошо делать одно дело вместе.')
-        : (lo ? `Здесь вы оба «берущие», и оба в спаде — подпитка нужна обоим. Ищите её ${OUT[T]}: отдых, природа, друзья.` : hi ? 'Здесь вы оба «берущие», но сегодня на подъёме — хороший день вместе набраться новых впечатлений.' : 'Здесь вы оба «берущие» — точка синхронизации: подпитывайтесь вместе.');
+        : (lo ? `Здесь вы оба «берущие», и оба в спаде — подпитка нужна обоим. Ищите её ${type === 'pals' ? 'и вне вашей дружбы' : OUT[T]}: отдых, природа, друзья.` : hi ? 'Здесь вы оба «берущие», но сегодня на подъёме — хороший день вместе набраться новых впечатлений.' : 'Здесь вы оба «берущие» — точка синхронизации: подпитывайтесь вместе.');
     }
     // активность центра по рангу: слабо раскрытый центр может не почувствовать состояние другого
     let pe = '';
     const loud = s => s === 'hi' || s === 'cr' || s === 'lo';
     if (wa[k] < 0.3 && wb[k] >= 0.45 && loud(sb)) pe = fillNames('{X:n} может не почувствовать этого состояния у {Y:g}: этот центр у {X:g} пока раскрыт слабо.', a.name, b.name);
     else if (wb[k] < 0.3 && wa[k] >= 0.45 && loud(sa)) pe = fillNames('{X:n} может не почувствовать этого состояния у {Y:g}: этот центр у {X:g} пока раскрыт слабо.', b.name, a.name);
-    return { k, s: c.s, sa, sb, head: `${DOT[k]} <b>${CH[k]}</b> · ${S.toLowerCase()} — ${ICO[c.s]} <b>${lab}</b>`, text: t, flow: fl, perc: pe };
+    return { k, s: c.s, sa, sb, head: `${DOT[k]} <b>${CH[k]}</b> <i>(${CHW[k]})</i> · ${S.toLowerCase()} — ${ICO[c.s]} <b>${lab}</b>`, text: t, flow: fl, perc: pe };
   });
   return rows;
 }
@@ -256,7 +258,7 @@ function groupDayText(ms, type, day, title) {
     const hi = by('hi'), lo = by('lo'), cr = by('cr'), n = ms.length;
     const s = hi.length > n / 2 ? 'res' : lo.length > n / 2 ? 'quiet' : hi.length && lo.length ? 'gap' : 'even';
     const who = [hi.length && `на подъёме: ${hi.join(', ')}`, lo.length && `в спаде: ${lo.join(', ')}`].filter(Boolean).join(' · ');
-    return `${DOT[k]} <b>${CH[k]}</b> · ${SPH[T][k].toLowerCase()} — ${ICO[s]} <b>${LAB[s]}</b>\n${who ? who[0].toUpperCase() + who.slice(1) + '\n' : ''}${GX[s][T]}` + (cr.length ? `\n⚠️ У ${andList(cr.map(x => fillNames('{X:g}', x, '')))} переходный день — в этой сфере сегодня бережнее друг к другу.` : '');
+    return `${DOT[k]} <b>${CH[k]}</b> <i>(${CHW[k]})</i> · ${SPH[type === 'pals' ? type : T][k].toLowerCase()} — ${ICO[s]} <b>${LAB[s]}</b>\n${who ? who[0].toUpperCase() + who.slice(1) + '\n' : ''}${GX[s][T]}` + (cr.length ? `\n⚠️ У ${andList(cr.map(x => fillNames('{X:g}', x, '')))} переходный день — в этой сфере сегодня бережнее друг к другу.` : '');
   });
   return meOut(`<b>${title}: как вы взаимодействуете в этот день</b>\n\n` + rows.join('\n\n'));
 }
