@@ -136,11 +136,12 @@ hDrag(el('c'),ev=>{const r=el('c').getBoundingClientRect(),xx=(ev.clientX-r.left
 let BIOREADY=false;
 function postBio(){ if(!BIOREADY) return; const o=VIS[PI]; let c=o?Math.round((o.s+o.e)/2):sel; if(Math.abs(sel-c)>9) c=sel;
   try{ el('bio').contentWindow.postMessage({t:'wv',center:c-TOD,sel:sel-TOD,band:o?{s:o.s-TOD,e:o.e-TOD,best:o.best,nm:pName(o)}:null},'*'); }catch(e){} }
+let SELF=0, SELT=0;
 window.addEventListener('message',ev=>{ const m=ev.data||{}; if(ev.source!==el('bio').contentWindow) return;
   if(m.t==='ready'){ BIOREADY=true; postBio(); }
   if(m.t==='tun'&&m.s) tunSet(m.s,true);
   if(m.t==='h'&&m.h>100) el('bio').style.height=m.h+'px';
-  if(m.t==='sel'){ const nd=m.sel+TOD; if(nd!==sel){ sel=nd; if(sel<LO||sel>HI){ LO=sel-10; HI=sel+10; } const keep=BIOREADY; BIOREADY=false; chart(); dayCard(); BIOREADY=keep; } } });
+  if(m.t==='sel'){ const nd=m.sel+TOD; if(nd!==sel){ sel=nd; if(sel<LO||sel>HI){ LO=sel-10; HI=sel+10; } if(!SELF) SELF=requestAnimationFrame(()=>{ SELF=0; const keep=BIOREADY; BIOREADY=false; chart(); BIOREADY=keep; }); clearTimeout(SELT); SELT=setTimeout(()=>{ const keep=BIOREADY; BIOREADY=false; dayCard(); BIOREADY=keep; },120); } } });   // палец на графике: шкала — раз в кадр, фигурки — когда палец остановился
 if(members.length>=2){ const h=location.hash.slice(1).replace(/&?wz=[^&]*/,''); el('bio').src='index.html?v='+(q.get('iv')||'1')+'#'+h+'&emb=1'; }
 
 // ---- period name: «ближайший» for the nearest upcoming one of its kind, «текущий» if it is going on now ----
