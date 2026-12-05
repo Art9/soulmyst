@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Rhythm Me — Волны на год</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script><script src="theme.js?v=tpkhmy"></script>
-<script src="pairviz.js?v=tpkl5q"></script><script src="ring.js?v=tphpfs"></script><script src="ringview.js?v=tpl8gl"></script><script src="tuner.js?v=tplalm"></script>
+<script src="pairviz.js?v=tpkl5q"></script><script src="ring.js?v=tphpfs"></script><script src="ringview.js?v=tpl8gl"></script><script src="tuner.js?v=tplcae"></script>
 <style>
 html,body{margin:0;background:#f8f4ea;color:#1f2a4a;font-family:"DejaVu Sans",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none}
 #wrap{max-width:720px;margin:0 auto;padding:8px 8px 16px}
@@ -181,7 +181,9 @@ function openDay(i){ const u=dayLink(i); if(!u) return; try{ sessionStorage.setI
 let TS=null; const TU=()=>RV&&LG==='ru'&&typeof TUNER!=='undefined'&&RING.field&&PV.figState&&TS;
 function tunSet(s,from){ if(!RG||typeof TUNER==='undefined') return; TS=TUNER.load(s,members.length); if(!from) try{ el('bio').contentWindow.postMessage({t:'tun',s:TS},'*'); }catch(e){} if(RV) RV.redraw(); }
 function tunPanel(day,open){ const bx=el('tabs'); if(!TU()||open){ bx.innerHTML=''; return; } const who=TS.who.length?TS.who:members.map((_,i)=>i), at=(ks,d)=>{ let a=0; for(const i of who){ const f=PV.figState(RV.pOf(i),d); for(const k of ks) a+=f[k].pc; } return a/who.length/ks.length; };
-  bx.innerHTML=TUNER.html(TS,{names:[],all:'',pct:ks=>Math.round(at(ks,day)),up:ks=>at(ks,day+DAY)>at(ks,day),colors:PV.COL,dashes:[''],rhythms:PV.NM.ru});
+  const rk=r=>r!=null&&r!==''&&!isNaN(+r), wk=k=>{ const ws=who.filter(i=>rk(members[i].r)).map(i=>members[i].w[k]); return ws.length?ws.reduce((x,y)=>x+y,0)/ws.length:.5; };
+  const head=who.length===members.length?'Средний фон каждой чакры у членов круга':who.length===1?'Фон каждой чакры: '+members[who[0]].n:'Средний фон каждой чакры у выбранных людей';
+  bx.innerHTML=TUNER.html(TS,{head,per:P,crit:k=>who.some(i=>PV.figState(RV.pOf(i),day)[k].cr),size:k=>TUNER.size(Math.round(at([k],day)),wk(k)),names:[],all:'',pct:ks=>Math.round(at(ks,day)),up:ks=>at(ks,day+DAY)>at(ks,day),colors:PV.COL,dashes:[''],rhythms:PV.NM.ru});
   bx.querySelectorAll('button').forEach(b=>b.onclick=()=>{ const d=b.dataset; tunSet(d.z!=null?TUNER.zone(TS,+d.z):TUNER.chakra(TS,+d.k)); }); }
 function tick(ts){ if(!document.hidden&&hasPV){ try{ if(T0==null)T0=ts; const t=(ts-T0)/1000, day=base+sel*DAY;
     if(members.length===2){ const ps=members.map((m,i)=>({name:m.pic,date:m.b,rank:m.r,hr:HR.includes(i),sex:m.x||''})); el('pic').innerHTML=PV.pairVizSvg(ps[0],ps[1],flows.length===7?flows:null,day,{lang:'ru',t}).replace(/ width="1080" height="\d+"/,' width="100%"'); }
