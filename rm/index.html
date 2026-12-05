@@ -918,4 +918,12 @@ if(APP){ const TD={ru:[['📈','Мой день'],['💞','Пары'],['🌊','�
   on=()=>{ const away=hid?Date.now()-hid:0; hid=0; if(away>=30*60e3||new Date().toDateString()!==d0){ try{window.scrollTo(0,0)}catch(e){} if(APP) try{history.replaceState(null,'',location.pathname+location.search)}catch(e){} location.reload(); } };
   document.addEventListener('visibilitychange',()=>{ document.hidden?off():on(); });
   try{ Telegram.WebApp.onEvent('deactivated',off); Telegram.WebApp.onEvent('activated',on); }catch(e){} })();
-</script><script src="report.js?v=tpkhmy"></script></body></html>
+</script><script src="report.js?v=tpkhmy"></script><!-- плавающая «Назад»: только если страница длиннее экрана; у самого низа прячется; закрывает окно → человек снова в меню, откуда пришёл (владелец 05.12.2026, пока тестовые) -->
+<button id="fbk" type="button" hidden style="position:fixed;left:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:60;margin:0;min-height:44px;padding:10px 18px;font-size:16px;font-weight:600;border-radius:999px;box-shadow:0 3px 12px rgba(0,0,0,.35);transition:opacity .2s"></button>
+<script>(function(){var h=new URLSearchParams(location.hash.slice(1));try{if(h.get('ft')==='1')localStorage.setItem('rd_ft','1');if(localStorage.getItem('rd_ft')!=='1')return}catch(e){return}
+var b=document.getElementById('fbk'),l=(h.get('l')||'ru').slice(0,2);b.textContent='↩ '+({en:'Back',es:'Atrás',pt:'Voltar'}[l]||'Назад');
+function upd(){var d=document.documentElement,H=Math.max(d.scrollHeight,document.body.scrollHeight),v=window.innerHeight;b.hidden=H<=v+40;var end=window.scrollY+v>=H-48;b.style.opacity=end?'0':'1';b.style.pointerEvents=end?'none':'auto'}
+function look(){var r=document.getElementById('bm')||document.querySelector('#bb button')||document.querySelector('button:not(#fbk)');if(!r)return;var c=getComputedStyle(r);b.style.background=c.backgroundImage!=='none'?c.backgroundImage:c.backgroundColor;b.style.color=c.color;b.style.border=c.borderTopWidth+' solid '+c.borderTopColor}
+setTimeout(look,350);addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);if(window.ResizeObserver)new ResizeObserver(upd).observe(document.body);setTimeout(upd,300);upd();
+b.onclick=function(){try{var W=Telegram.WebApp;if(W&&W.initData){W.close();return}}catch(e){}if(history.length>1)history.back()};})();</script>
+</body></html>
