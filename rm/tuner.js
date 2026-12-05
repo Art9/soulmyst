@@ -24,5 +24,9 @@ function html(s,{names,pct,up,colors,dashes,rhythms,all}){
     +`<div class="tl">Что смотрим</div><div class="tg">${ZONES.map((z,i)=>{ const on=z.k.filter(k=>s.on.includes(k)), st=on.length===z.k.length?'on':on.length?'part':'';
       return `<div class="tc"><button data-z="${i}" class="tz ${st}">${z.n}<b>${arrow(on.length?on:z.k)}</b></button><div class="td">${z.k.map(k=>`<button data-k="${k}" class="tk ${s.on.includes(k)?'on':''}" aria-label="${esc(rhythms[k])}" style="--c:${colors[k]}"><i></i>${pct([k])}</button>`).join('')}</div></div>`; }).join('')}</div>`
     +`<div class="ts"><button data-s="0" class="${s.sep?'':'on'}">Зоны</button><button data-s="1" class="${s.sep?'on':''}">Чакры</button></div></div>`; }
-g.TUNER={ZONES,start,load,chakra,zone,person,lines,mean,html};
+// круг: подпись над средними столбиками; при 2–4 людях под каждым столбиком — строка на человека
+const avgHead=n=>n>=2?'Средний уровень биоритмов всех членов круга:':'';
+const split=n=>n>=2&&n<=4;
+const perPerson=(rows,tone)=>rows.map(r=>`<div class="pp" style="display:flex;justify-content:space-between;font-size:14px;opacity:.85;margin:3px 0 0 21px"><span>${esc(r.n)}</span><span><b>${r.pc}%</b> <span style="color:${r.up?tone[0]:tone[1]}">${r.up?'▲':'▼'}</span></span></div>`).join('');
+g.TUNER={ZONES,start,load,chakra,zone,person,lines,mean,html,avgHead,split,perPerson};
 })(globalThis);
