@@ -41,7 +41,7 @@ function render(){ const c=cur(), app=el('app'); { const cv=el('cov'); if(cv){ c
     el('go').onclick=()=>send(pl); return; }
   const n=c.num,tot=14;
   app.innerHTML=`<div class="top"><span>${T.q(n,tot)}</span><div class="bar"><i style="width:${(n-1)/tot*100}%"></i></div><button class="fsb" id="fs">A+</button></div>`
-   +(n===9?`<div class="st">${T.st2}</div>`:'')+`<h2>${esc(c.qq.q)}</h2>`
+   +`<h2>${esc(c.qq.q)}</h2>`
    +shuf(c.qq.a).map(x=>`<button class="a" data-c="${x[0]}">${esc(x[1])}</button>`).join('')+`<div style="color:#6f675a;font-size:.75em;text-align:center">${T.hint}</div>`;
   app.querySelectorAll('.a').forEach(b=>b.onclick=()=>{ b.classList.add('on'); try{Telegram.WebApp.HapticFeedback.selectionChanged()}catch(e){}
     setTimeout(()=>{S.a.push(+b.dataset.c);save();render();window.scrollTo(0,0)},220); });
