@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Rhythm Me — Волны на год</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script><script src="theme.js?v=tpkhmy"></script>
-<script src="pairviz.js?v=tpkl5q"></script><script src="ring.js?v=tphpfs"></script><script src="tuner.js?v=tphbrn"></script>
+<script src="pairviz.js?v=tpkl5q"></script><script src="ring.js?v=tphpfs"></script><script src="ringview.js?v=tpl8gl"></script><script src="tuner.js?v=tphbrn"></script>
 <style>
 html,body{margin:0;background:#f8f4ea;color:#1f2a4a;font-family:"DejaVu Sans",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none}
 #wrap{max-width:720px;margin:0 auto;padding:8px 8px 16px}
@@ -24,15 +24,7 @@ svg{width:100%;height:auto;display:block;touch-action:pan-y}
 #tabs .tk i{display:block;width:22px;height:22px;border-radius:50%;margin:0 auto 3px;border:3px solid var(--c);box-sizing:border-box}#tabs .tk.on{background:none;color:#1f2a4a;box-shadow:none;opacity:1}#tabs .tk.on i{background:var(--c)}
 #tabs .ts{display:none}#tabs:empty{display:none}
 #pic svg{pointer-events:none}
-#pic.g [id^=pt] text{paint-order:stroke;stroke:#2e3036;stroke-width:14px}#pic.g .nm,#pic.g [id^=pf]{paint-order:stroke;stroke:#2e3036;stroke-width:3px}
 #pic{border-radius:12px;overflow:hidden;line-height:0;margin:4px -2px 6px}
-#pic.g{background:#2e3036;position:relative}
-#pic.g .in{animation:rgi .32s ease-out}@keyframes rgi{from{transform:scale(.25);opacity:.2}to{transform:none;opacity:1}}
-#pic.g [id^=pt] text{stroke:#2e3036;stroke-width:16;paint-order:stroke;stroke-linejoin:round}
-@media (prefers-reduced-motion:reduce){#pic.g .in{animation:none}}
-#pic.g .hit{position:absolute;padding:0;border:0;background:none;border-radius:12px;-webkit-tap-highlight-color:rgba(255,255,255,.15)}
-#pic.g .bar{display:flex;gap:8px;padding:10px;line-height:1.2}
-#pic.g .bar button{font-size:16px;font-weight:600;padding:10px 16px;border:1px solid #c9a95a;border-radius:999px;background:#fffdf6;color:#1f2a4a}#pic.g .bar .bk{flex:1}
 .tabs{display:flex;gap:7px;justify-content:center;margin:8px 0}
 .tabs button,.nav button,.btn{font-size:15px;font-weight:600;padding:8px 14px;border:1px solid #c9a95a;background:linear-gradient(#fffdf6,#f1e2bd);color:#1f2a4a;border-radius:999px;box-shadow:0 2px 0 #c9a95a}
 .tabs button.on{background:linear-gradient(#3a4785,#1f2a4a);color:#fff;border-color:#1f2a4a;box-shadow:inset 0 2px 4px rgba(0,0,0,.35)}
@@ -177,60 +169,23 @@ function months(){ const ms=[]; for(let d=0;d<N;d++){const x=dt(d),k=x.getUTCFul
 // ---- pictures: pair = chakra exchange; group = one figure per member ----
 const FL={a:'a→b',b:'b→a',p:'both+',m:'both−'}, flows=(q.get('fl')||'').split('').map(c=>FL[c]||null);
 function pich(){ if(RG){ if(S0==null) S0=sel; else if(sel!==S0) MV=true; const d=rday(), x=dt(d); el('pich').innerHTML=`<h2>Чакры каждого${d===TOD?' сегодня':''}, ${x.getUTCDate()} ${MON[x.getUTCMonth()]}</h2>`+(d===TOD?'':'<div style="text-align:center;margin:0 0 8px"><button class="btn" id="rtd">↩ Сегодня</button></div>');
-    const b=el('rtd'); if(b) b.onclick=()=>{MV=false;S0=sel;pich();ringTick(0)}; return; }
+    const b=el('rtd'); if(b) b.onclick=()=>{MV=false;S0=sel;pich();if(RV) RV.redraw()}; return; }
   const x=dt(sel); el('pich').innerHTML=`<h2>${members.length===2?'Обмен энергией чакр в паре':'Чакры каждого'} — ${x.getUTCDate()} ${MON[x.getUTCMonth()]}</h2>`; }
 let T0=null; const hasPV=typeof PV!=='undefined';
-// три человека и больше: все стоят в кругу (ring.js) и выглядят точно как в «Моём дне»; нажатие открывает «Мой день» этого человека
-const RG=hasPV&&members.length>2&&typeof RING!=='undefined'&&PV.miniPct?RING.layout(members.length):null; let OPEN=-1, RY=0, S0=null, MV=false, DRAWN=null;
+// три человека и больше: все стоят в кругу (ringview.js — тот же код, что под календарём круга); нажатие увеличивает человека, там же кнопка в его «Мой день»
+const RG=hasPV&&members.length>2&&typeof RING!=='undefined'&&typeof RINGV!=='undefined'&&!!PV.miniPct; let RV=null, S0=null, MV=false;
 const HD=(q.get('hd')||'').split('.').filter(Boolean).map(Number), rday=()=>MV?sel:TOD;   // пока день не выбран — сегодня, как в «Моём дне»
-const pOf=(m,i)=>({name:m.n,date:m.b,rank:HR.includes(i)?'':m.r,sex:m.x||''}), short=(s,n)=>{const a=[...s];return a.length>n?a.slice(0,n-1).join('')+'…':s};
-function openDay(i){ const u=RING.dayUrl(q,members,i,HR,HD,rday()===TOD?null:dt(rday()).toISOString().slice(0,10)); if(!u) return false;
-  try{ sessionStorage.setItem('sm_ring',JSON.stringify({u:location.href,d:MV?sel:null})); }catch(e){ return false; }
-  location.href=u; return true; }
+const dayLink=i=>RING.dayUrl(q,members,i,HR,HD,rday()===TOD?null:dt(rday()).toISOString().slice(0,10));
+function openDay(i){ const u=dayLink(i); if(!u) return; try{ sessionStorage.setItem('sm_ring',JSON.stringify({u:location.href,d:MV?sel:null})); }catch(e){} location.href=u; }
 // «Что смотрим»: общий выбор с панелью над графиком (его хранит график); фигурки всегда полные, выбранное показывает общее поле
-let TS=null; const TU=()=>RG&&LG==='ru'&&typeof TUNER!=='undefined'&&RING.field&&PV.figState&&TS;
-function tunSet(s,from){ if(!RG||typeof TUNER==='undefined') return; TS=TUNER.load(s,members.length); DRAWN=null; if(!from) try{ el('bio').contentWindow.postMessage({t:'tun',s:TS},'*'); }catch(e){} if(OPEN<0&&el('pgc')) ringTick(0); }
-function tunPanel(day){ const bx=el('tabs'); if(!TU()||OPEN>=0){ bx.innerHTML=''; return; } const who=TS.who.length?TS.who:members.map((_,i)=>i), at=(ks,d)=>{ let a=0; for(const i of who){ const f=PV.figState(pOf(members[i],i),d); for(const k of ks) a+=f[k].pc; } return a/who.length/ks.length; };
+let TS=null; const TU=()=>RV&&LG==='ru'&&typeof TUNER!=='undefined'&&RING.field&&PV.figState&&TS;
+function tunSet(s,from){ if(!RG||typeof TUNER==='undefined') return; TS=TUNER.load(s,members.length); if(!from) try{ el('bio').contentWindow.postMessage({t:'tun',s:TS},'*'); }catch(e){} if(RV) RV.redraw(); }
+function tunPanel(day,open){ const bx=el('tabs'); if(!TU()||open){ bx.innerHTML=''; return; } const who=TS.who.length?TS.who:members.map((_,i)=>i), at=(ks,d)=>{ let a=0; for(const i of who){ const f=PV.figState(RV.pOf(i),d); for(const k of ks) a+=f[k].pc; } return a/who.length/ks.length; };
   bx.innerHTML=TUNER.html(TS,{names:[],all:'',pct:ks=>Math.round(at(ks,day)),up:ks=>at(ks,day+DAY)>at(ks,day),colors:PV.COL,dashes:[''],rhythms:PV.NM.ru});
   bx.querySelectorAll('button').forEach(b=>b.onclick=()=>{ const d=b.dataset; tunSet(d.z!=null?TUNER.zone(TS,+d.z):TUNER.chakra(TS,+d.k)); }); }
-let FLD=null;   // что светится сейчас: потоки людей и семь групповых чакр; рисует fieldTick в том же ритме, что одна фигурка и пара
-function fieldDraw(day){ const st=members.map((m,i)=>PV.figState(pOf(m,i),day).map(r=>r.pc)), F=RING.field(TU()?TS:{who:[],on:[0,1,2,3,4,5,6]},st,typeof TUNER!=='undefined'?TUNER.ZONES:[],PV.NM.ru), n=F.on.length*F.who.length, act=v=>Math.pow(v/100,1.6), f1=v=>v.toFixed(1), th=n>40?.45:n>20?.6:1; let s=''; FLD={F,run:[],act};
-  for(const i of F.who) for(const k of F.on){ const p=RING.flow(RG,i,k,PV.CHP[k][1]); if(!p) continue; const pc=st[i][k], v=act(pc);
-    s+=`<path d="M${p[0].map(f1)}C${p.slice(1).map(a=>a.map(f1)).join(' ')}" fill="none" stroke="${PV.COL[k]}" stroke-width="${f1((1.2+2.4*v)*th)}" stroke-opacity="${((.28+.4*v)*th).toFixed(2)}" stroke-linecap="round"/>`; FLD.run.push({p,pc,r:f1((1.2+1.3*v)*(n>20?.8:1))}); }
-  el('fzt').innerHTML=F.by.map((v,k)=>{ const [x,y]=RING.zone(RG,k), on=F.on.includes(k); const f=Math.max(9.5,Math.min(13.5,RING.orbs(RG).r*.68)); return `<text x="${f1(x)}" y="${f1(y+f*.36)}" font-size="${f1(f)}" font-weight="bold" fill="#fff" fill-opacity="${on?1:.5}" stroke="#2e3036" stroke-width="2.5" paint-order="stroke" text-anchor="middle">${Math.round(v)}%</text>`; }).join('');
-  el('fl').innerHTML=s; const all=F.full;
-  members.forEach((m,i)=>{ const on=!all&&F.who.includes(i); el('pm'+i).innerHTML=on?F.on.map(k=>`<circle cx="540" cy="${PV.CHP[k][1]}" r="34" fill="none" stroke="${PV.COL[k]}" stroke-width="6"/>`).join(''):'';
-    [...el('pt'+i).children].forEach((x,k)=>x.setAttribute('opacity',all||on&&F.on.includes(k)?1:.45)); });
-  el('pgl').textContent=F.name; el('pgc').textContent=Math.round(F.pc)+'%';
-  const h=el('flh'); if(h) h.innerHTML=`${RG.mid?'В середине':'Вверху'} — семь чакр ${F.who.length<members.length?'выбранных людей: '+F.who.map(i=>esc(members[i].n)).join(', '):'круга'}. Процент — среднее на этот день.<br>`; }
-function fieldTick(t){ if(!FLD) return; const {F,run,act}=FLD, f1=v=>v.toFixed(1), R=RING.orbs(RG).r;
-  el('fr').innerHTML=run.map(l=>PV.runAt(l.pc,t).map(q=>{ const [x,y]=RING.at(l.p,q); return `<circle cx="${f1(x)}" cy="${f1(y)}" r="${l.r}" fill="white" fill-opacity="${(.9*Math.sin(Math.PI*q)).toFixed(2)}"/>`; }).join('')).join('');
-  el('fz').innerHTML=F.by.map((pc,k)=>{ const [x,y]=RING.zone(RG,k), on=F.on.includes(k), v=act(pc), b=on?PV.beatAt(k,t):0, r=R*(.74+.26*v*b), c=(q,a)=>`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(q)}" fill="${PV.COL[k]}" fill-opacity="${a.toFixed(2)}"/>`;   // бьётся как чакры фигурок: активная — сильно, тихая стоит
-    return `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(R*.8)}" fill="#2e3036"/>`+(on?`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r*(1.25+.45*v)*(1+.2*b*v))}" fill="url(#fh${k})" opacity="${(.45+.55*v).toFixed(2)}"/>`:'')+c(r,on?.35+.5*v:.16)+(on?c(r*.6,.25+.5*v*b):''); }).join(''); }
-const VB=i=>RING.left(RG,i)?PV.MINIVBL:PV.MINIVB;
-function ringDraw(o){ const M=members.length, p=el('pic'), from=o>=0?o:OPEN, c=RG.p[Math.max(0,from)], org=`${((c.x+c.w/2)/RG.W*100).toFixed(1)}% ${((c.y+c.h/2)/RG.H*100).toFixed(1)}%`, an=OPEN<0&&o<0?'':' class="in"'; OPEN=o; DRAWN=null;
-  if(o<0){ p.innerHTML=`<div${an} style="transform-origin:${org};position:relative"><svg viewBox="0 0 ${RG.W} ${RG.H}">${PV.miniDefs()}${PV.COL.map((c,k)=>`<radialGradient id="fh${k}"><stop offset=".45" stop-color="${c}" stop-opacity=".7"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join('')}`
-      +RG.o.filter(o=>RG.oy+o[1]<RG.H).map(([x,y,r,t])=>`<rect x="${180-x}" y="${RG.oy-y}" width="${2*x}" height="${2*y}" rx="${r}" ry="${t}" fill="none" stroke="#e8b866" stroke-opacity=".16" stroke-width="1.5"/>`).join('')
-      +members.map((m,i)=>{const b=RG.p[i];return `<svg x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h-RING.NAME}" viewBox="${VB(i)}">${PV.miniBody(m.x||'')}</svg>`}).join('')+'<g id="fl"></g><g id="fr"></g>'   // свет идёт поверх тела и под чакрами
-      +members.map((m,i)=>{const b=RG.p[i],h=b.h-RING.NAME;return `<svg x="${b.x}" y="${b.y}" width="${b.w}" height="${h}" viewBox="${VB(i)}" overflow="visible"><g id="pg${i}"></g><g id="pt${i}"></g><g id="pm${i}"></g></svg><text class="nm" x="${b.x+b.w/2}" y="${b.y+h+12}" font-size="12.5" font-weight="bold" fill="#f1ecdf" text-anchor="middle">${esc(m.n)}</text><text id="pf${i}" x="${b.x+b.w/2}" y="${b.y+h+26}" font-size="11" fill="#cfc8b8" text-anchor="middle"></text>`}).join('')
-      +`<g id="fz"></g><g id="fzt"></g><text id="pgl" x="180" y="${RING.label(RG)-5}" font-size="13" fill="#f1ecdf" stroke="#2e3036" stroke-width="3" paint-order="stroke" text-anchor="middle">Общий фон</text><text id="pgc" x="180" y="${RING.label(RG)+17}" font-size="20" font-weight="bold" fill="#fff" stroke="#2e3036" stroke-width="3" paint-order="stroke" text-anchor="middle"></text></svg>`
-      +members.map((m,i)=>{const b=RG.p[i];return `<button class="hit" data-i="${i}" aria-label="${esc(m.n).replace(/"/g,'&quot;')}" style="left:${b.x/RG.W*100}%;top:${b.y/RG.H*100}%;width:${b.w/RG.W*100}%;height:${b.h/RG.H*100}%"></button>`}).join('')+'</div>';
-    p.querySelectorAll('.nm').forEach((x,i)=>{const w=RG.p[i].w, fits=()=>x.getComputedTextLength()<=w; if(!fits()) x.setAttribute('font-size','11'); for(let k=[...members[i].n].length;k>3&&!fits();k--) x.textContent=short(members[i].n,k-1);});   // имя не шире своей фигурки
-    p.querySelectorAll('.hit').forEach(b=>b.onclick=()=>{ const i=+b.dataset.i; if(openDay(i)) return; RY=window.scrollY; ringDraw(i); el('pich').scrollIntoView({block:'start'}); }); }
-  else { if(el('flh')) el('flh').innerHTML=''; p.innerHTML=`<div class="bar"><button id="rgp" aria-label="Предыдущий">◂</button><button class="bk" id="rgb">↩ К кругу</button><button id="rgn" aria-label="Следующий">▸</button></div><div${an} id="pgb" style="transform-origin:${org}"></div>`;
-    el('rgb').onclick=()=>{ringDraw(-1);window.scrollTo(0,RY)}; el('rgp').onclick=()=>ringDraw((o+M-1)%M); el('rgn').onclick=()=>ringDraw((o+1)%M); }
-  ringTick(0); }
-function ringTick(t){ const d=rday(), day=base+d*DAY;
-  if(OPEN>=0){ if(DRAWN!==-9){ DRAWN=-9; tunPanel(day); } el('pgb').innerHTML=PV.soloGlowSvg(pOf(members[OPEN],OPEN),day,{lang:'ru',t}).replace(/ width="1080" height="\d+"/,' width="100%"'); return; }
-  const top=el('pic').getBoundingClientRect(), z=top.width/RG.W;
-  members.forEach((m,i)=>{ const b=RG.p[i], y=top.top+b.y*z; if(d===DRAWN&&(y+b.h*z<0||y>innerHeight)) return; el('pg'+i).innerHTML=PV.miniDots(pOf(m,i),day,t); });   // за краем экрана не рисуем
-  if(d===DRAWN) return fieldTick(t); DRAWN=d;
-  members.forEach((m,i)=>{ const p=pOf(m,i), f=PV.figTone(p,day); el('pt'+i).innerHTML=PV.miniPct(p,day,RING.left(RG,i)); el('pf'+i).textContent=`фон ${f.tone}% ${f.up?'↑':'↓'}`; });
-  fieldDraw(day); fieldTick(t); tunPanel(day); }
-const seen=()=>{const r=el('pic').getBoundingClientRect();return r.bottom>0&&r.top<innerHeight};
 function tick(ts){ if(!document.hidden&&hasPV){ try{ if(T0==null)T0=ts; const t=(ts-T0)/1000, day=base+sel*DAY;
     if(members.length===2){ const ps=members.map((m,i)=>({name:m.pic,date:m.b,rank:m.r,hr:HR.includes(i),sex:m.x||''})); el('pic').innerHTML=PV.pairVizSvg(ps[0],ps[1],flows.length===7?flows:null,day,{lang:'ru',t}).replace(/ width="1080" height="\d+"/,' width="100%"'); }
-    else if(RG&&seen()) try{ ringTick(t); }catch(e){ if(OPEN<0) throw e; ringDraw(-1); }   // ошибка у одного человека возвращает к кругу
+    else if(RV) RV.tick(t);
   }catch(e){ el('pic').style.display='none'; } }
   setTimeout(()=>requestAnimationFrame(tick),66); }   // один шаг с «Моим днём» и парой: реже — быстрые верхние чакры мигают не в своём ритме
 // ---- navigation ----
@@ -259,7 +214,8 @@ months(); setF(); goP(Math.max(0,VIS.findIndex(o=>o.e>=TOD))); if(members.length
 if(RG) try{ const r=JSON.parse(sessionStorage.getItem('sm_ringb')||'null'); sessionStorage.removeItem('sm_ringb');   // вернулись от человека: тот же день и то же место
   if(r){ if(r.d!=null&&r.d>=0&&r.d<N){ sel=r.d; LO=sel-10; HI=sel+10; MV=true; chart(); dayCard(); }
     let stop=false; addEventListener('touchstart',()=>stop=true,{once:true}); for(const ms of [50,500,1200,2200]) setTimeout(()=>{ if(!stop) el('pich').scrollIntoView({block:'start'}); },ms); } }catch(e){}
-if(RG) try{ el('pic').className='g'; ringDraw(-1); el('pic').insertAdjacentHTML('afterend','<div class="sub"><span id="flh"></span>Нажмите на человека — откроется его «Мой день»</div>'); }catch(e){ el('pic').style.display='none'; } if(hasPV) requestAnimationFrame(tick);
+if(RG) try{ el('pic').insertAdjacentHTML('afterend','<div class="sub"><span id="flh"></span>Нажмите на человека — он увеличится, внизу будут его данные</div>');
+  const mi=q.get('mi'); RV=RINGV.mount({box:el('pic'),members,hr:HR,hd:HD,me:mi==null?-1:+mi,day:()=>base+rday()*DAY,url:dayLink,go:openDay,ts:()=>TU()?TS:null,flh:el('flh'),top:el('pich'),after:tunPanel}); }catch(e){ el('pic').style.display='none'; } if(hasPV) requestAnimationFrame(tick);
 })();
 // back after a long pause (window minimized ≥30 min) or on a new day: start fresh on today — stale «today», open lists and the picked day are dropped
 (()=>{ let hid=0; const d0=new Date().toDateString(), off=()=>{ if(!hid) hid=Date.now(); },
