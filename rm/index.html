@@ -869,7 +869,7 @@ if(!GROUP) tab=-1;   // personal chart: never the circle table view
 // shared chart: open on the day the sender chose; outside Telegram offer the bot
 if(SH){ const t=pd(q.get('sd')); if(t!=null&&!WM){ sel=center=Math.round((t-today)/DAY); }
   if(!(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData)){ const b=document.createElement('button'), ru=(q.get('l')||'ru')==='ru';
-    b.textContent=ru?'🧭 Узнать свой ранг души в Telegram':'🧭 Find your soul rank in Telegram'; b.onclick=()=>{location.href='https://t.me/'+(q.get('bn')||'RhythmMeBot')+'?start=from_share'}; el('bb').append(b); } }
+    b.textContent=ru?'🧭 Узнать свой Ранг Души в Telegram':'🧭 Find your soul rank in Telegram'; b.onclick=()=>{location.href='https://t.me/'+(q.get('bn')||'RhythmMeBot')+'?start=from_share'}; el('bb').append(b); } }
 // own chart reopened from the bot («◂ Назад к графику» after sharing): same day as before
 else { const t=pd(FB?SQ.get('sd'):q.get('rb')==='1'?q.get('rd'):q.get('sd')); if(t!=null&&!WM){ sel=center=Math.round((t-today)/DAY); PIN=sel!==0; } }
 // «↩ Назад» к «Лучшему времени»; после «Волн на год» (другая страница) возвращает туда же
@@ -901,7 +901,7 @@ if(BACK){ const wr=el('wrap'); wr.style.visibility='hidden';   // no glimpse of 
   const told=()=>{ try{const W=Telegram.WebApp; if(W.initData) fetch('https://rhythm.51-20-86-87.sslip.io/ta',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:W.initData,pl:'back_'+Math.round(BACK.y)+'_'+Math.round(window.scrollY)+'_'+(q.get('bk')?1:0)})}).catch(()=>{})}catch(e){} };
   setTimeout(()=>{ wr.style.visibility=''; },900); }
 // the tabbed app: bottom tab bar (stage 1 — only «Мой день» works, the other tabs show what is coming)
-if(APP){ const TD={ru:[['📈','Мой день'],['💞','Пары'],['🌊','Волны'],['👤','Я'],'Скоро здесь',['Ваши пары и круги из бота — с их графиками.','Волны на год для выбранной пары.','Ваш ранг, ссылки, настройки, справка и язык.'],'Пока это можно открыть в боте:','◂ Открыть бот'],
+if(APP){ const TD={ru:[['📈','Мой день'],['💞','Пары'],['🌊','Волны'],['👤','Я'],'Скоро здесь',['Ваши пары и круги из бота — с их графиками.','Волны на год для выбранной пары.','Ваш Ранг Души, ссылки, настройки, справка и язык.'],'Пока это можно открыть в боте:','◂ Открыть бот'],
    en:[['📈','My day'],['💞','Pairs'],['🌊','Waves'],['👤','Me'],'Coming soon',['Your pairs and circles from the bot, with their charts.','Year waves for the chosen pair.','Your rank, links, settings, help and language.'],'For now you can open this in the bot:','◂ Open the bot'],
    es:[['📈','Mi día'],['💞','Parejas'],['🌊','Ondas'],['👤','Yo'],'Muy pronto',['Tus parejas y círculos del bot, con sus gráficos.','Ondas del año para la pareja elegida.','Tu rango, enlaces, ajustes, ayuda e idioma.'],'Por ahora puedes abrirlo en el bot:','◂ Abrir el bot'],
    pt:[['📈','Meu dia'],['💞','Pares'],['🌊','Ondas'],['👤','Eu'],'Em breve',['Seus pares e círculos do bot, com seus gráficos.','Ondas do ano para o par escolhido.','Seu rank, links, ajustes, ajuda e idioma.'],'Por enquanto você pode abrir isso no bot:','◂ Abrir o bot']}, TB=TD[q.get('l')]||TD.ru, st=document.createElement('style');
