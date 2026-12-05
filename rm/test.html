@@ -1,0 +1,58 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Тест</title><script src="https://telegram.org/js/telegram-web-app.js"></script><script src="theme.js?v=tpkhmy"></script><script src="testdata.js?v=tpc9ya"></script>
+<style>
+:root{--fs:19px}
+body{margin:0;background:#f8f4ea;color:#2b2a26;font:var(--fs)/1.45 -apple-system,Roboto,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
+.w{max-width:620px;margin:0 auto;padding:14px 14px 90px}
+.top{display:flex;align-items:center;gap:10px;font-size:.8em;color:#7a7468}
+.bar{flex:1;height:8px;background:#e6dfcf;border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:#1f2a4a;border-radius:4px;transition:width .3s}
+.fsb{border:1px solid #cfc6b2;background:#fff;border-radius:8px;padding:2px 10px;font-weight:bold;color:#1f2a4a;font-size:.9em}
+h2{font-size:1.15em;margin:18px 2px 14px;color:#1f2a4a;line-height:1.35}
+.a{display:block;width:100%;text-align:left;background:#fff;border:2px solid #e2d9c6;border-radius:14px;padding:14px 16px;margin:0 0 12px;font:inherit;color:inherit;box-shadow:0 1px 2px #0000000d;transition:background .15s,border-color .15s}
+.a:active,.a.on{background:#e9eefc;border-color:#1f2a4a}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#f8f4eaee;border-top:1px solid #e2d9c6;display:flex;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.nav button{flex:1;font:inherit;font-size:.85em;padding:12px 6px;border-radius:12px;border:1px solid #cfc6b2;background:#fff;color:#1f2a4a}
+.nav button:disabled{opacity:.35}
+.done{text-align:center;margin-top:40px}.done button{font:inherit;font-weight:bold;background:#1f2a4a;color:#fff;border:0;border-radius:14px;padding:16px 22px;margin-top:16px}
+.st{background:#fff3d6;border-radius:12px;padding:12px 14px;margin:16px 0 0;font-size:.9em}
+</style></head><body><div id="covw" style="max-width:620px;margin:0 auto;padding:10px 14px 0"><img id="cov" src="cv_test.jpg" alt="" style="display:none;width:100%;height:64px;object-fit:cover;object-position:0 50%;border-radius:10px;margin:0 0 4px"></div><div class="w" id="app"></div>
+<div class="nav"><button id="bk"></button><button id="ex"></button></div>
+<script>
+// if the questions file did not load (e.g. a cached error), fetch it again; any error is shown on the page instead of a blank screen
+window.onerror=(m)=>{const a=document.getElementById('app');if(a&&!a.innerHTML)a.innerHTML='<div style="margin-top:40px;text-align:center">⚠️ '+String(m).replace(/</g,'&lt;')+'<br><br><button onclick="location.reload()" style="font:inherit;padding:10px 18px;border-radius:10px">⟳</button></div>'};
+if(typeof TD==='undefined'){const s=document.createElement('script');s.src='testdata.js?r='+Date.now();s.onload=()=>start();s.onerror=()=>window.onerror('Нет связи / no connection');document.head.appendChild(s);}else setTimeout(()=>start(),0);
+function start(){
+const q=new URLSearchParams(location.hash.slice(1)), LG=TD[q.get('l')]?q.get('l'):'ru', D=TD[LG==='ru'&&q.get('x')==='f'&&TD.ruf?'ruf':LG], bn=q.get('bn')||'RhythmMeBot';
+const T={ru:{q:(n,t)=>`Вопрос ${n} из ${t}`,back:'⬅ Предыдущий',exit:'✕ Выйти',st2:'Первая часть пройдена. Ещё 6 вопросов — они уточнят ваш ранг.',done:'Все ответы готовы',send:'Узнать мой ранг',sending:'Открываю результат в чате…',hint:'Нажмите на ответ, который ближе всего'},
+ en:{q:(n,t)=>`Question ${n} of ${t}`,back:'⬅ Previous',exit:'✕ Exit',st2:'Part one done. 6 more questions will refine your rank.',done:'All answers are ready',send:'See my rank',sending:'Opening your result in the chat…',hint:'Tap the answer closest to you'},
+ es:{q:(n,t)=>`Pregunta ${n} de ${t}`,back:'⬅ Anterior',exit:'✕ Salir',st2:'Primera parte lista. 6 preguntas más afinarán tu rango.',done:'Todas las respuestas listas',send:'Ver mi rango',sending:'Abriendo tu resultado en el chat…',hint:'Toca la respuesta más cercana a ti'},
+ pt:{q:(n,t)=>`Pergunta ${n} de ${t}`,back:'⬅ Anterior',exit:'✕ Sair',st2:'Primeira parte concluída. Mais 6 perguntas vão afinar seu nível.',done:'Todas as respostas prontas',send:'Ver meu nível',sending:'Abrindo seu resultado no chat…',hint:'Toque na resposta mais próxima de você'}}[LG];
+const K=['P','S','V','K','B'], el=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);
+const shuf=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+const top=(o,p)=>Object.keys(o).sort((a,b)=>(o[b]-o[a])||(p.indexOf(a)-p.indexOf(b)))[0];
+let S=(()=>{try{const s=JSON.parse(localStorage.getItem('rd_test_'+LG)||'null');return s&&s.a?s:null}catch(e){return null}})()||{a:[]};   // a = codes in answer order
+let FS=+(localStorage.getItem('rd_fs')||19); document.documentElement.style.setProperty('--fs',FS+'px');
+const save=()=>{try{localStorage.setItem('rd_test_'+LG,JSON.stringify(S))}catch(e){}};
+function varna(){const c={};S.a.slice(0,8).forEach((code,i)=>{const m=D.s1[i].a.find(x=>x[0]===code)[2],k=K[((m-2*i-code)%5+10)%5];c[k]=(c[k]||0)+1});return top(c,['S','V','K','B','P']);}
+function cur(){ const n=S.a.length; if(n<8)return {qq:D.s1[n],num:n+1}; const v=varna(); if(v==='P')return null; if(n<14)return {qq:D.s2[v][n-8],num:n+1}; return null; }
+function render(){ const c=cur(), app=el('app'); { const cv=el('cov'); if(cv){ const on=false;   // cover removed from the test: questions need the whole screen (user 2026-12-01)
+ cv.style.display=on?'block':'none'; el('covw').style.display=on?'':'none'; app.style.paddingTop=on?'2px':''; } }   // temporary cover only before the first answer el('bk').disabled=!S.a.length;
+  if(!c){ const pl='ta_'+S.a.join(''); app.innerHTML=`<div class="done"><div style="font-size:2em">✅</div><h2>${T.done}</h2><button id="go">${T.send}</button><div id="sn" style="margin-top:12px;color:#7a7468;font-size:.85em"></div></div>`;
+    el('go').onclick=()=>send(pl); return; }
+  const n=c.num,tot=14;
+  app.innerHTML=`<div class="top"><span>${T.q(n,tot)}</span><div class="bar"><i style="width:${(n-1)/tot*100}%"></i></div><button class="fsb" id="fs">A+</button></div>`
+   +(n===9?`<div class="st">${T.st2}</div>`:'')+`<h2>${esc(c.qq.q)}</h2>`
+   +shuf(c.qq.a).map(x=>`<button class="a" data-c="${x[0]}">${esc(x[1])}</button>`).join('')+`<div style="color:#6f675a;font-size:.75em;text-align:center">${T.hint}</div>`;
+  app.querySelectorAll('.a').forEach(b=>b.onclick=()=>{ b.classList.add('on'); try{Telegram.WebApp.HapticFeedback.selectionChanged()}catch(e){}
+    setTimeout(()=>{S.a.push(+b.dataset.c);save();render();window.scrollTo(0,0)},220); });
+  el('fs').onclick=()=>{ if(window.rdFsNext) FS=rdFsNext(); else {FS=FS>=25?17:FS+3;try{localStorage.setItem('rd_fs',FS)}catch(e){}} document.documentElement.style.setProperty('--fs',FS+'px'); }; }   // one size for every window (theme.js)
+function send(pl){ try{localStorage.removeItem('rd_test_'+LG)}catch(e){} const s=el('sn'); if(s)s.textContent=T.sending;
+  try{const W=Telegram.WebApp; if(W.initData&&!W.initDataUnsafe.query_id){W.sendData(pl);return} const viaLink=()=>W.openTelegramLink(`https://t.me/${bn}?start=${pl}`); const ac=new AbortController(); setTimeout(()=>ac.abort(),5000); fetch('https://rhythm.51-20-86-87.sslip.io/ta',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:W.initData,pl}),signal:ac.signal}).then(r=>{if(!r.ok)throw 0; document.body.style.visibility='hidden'; W.close()}).catch(viaLink);}catch(e){location.href=`https://t.me/${bn}?start=${pl}`} }
+el('bk').textContent=T.back; el('ex').textContent=T.exit;
+el('bk').onclick=()=>{S.a.pop();save();render()}; el('ex').onclick=()=>{try{Telegram.WebApp.close()}catch(e){history.back()}};
+try{const W=Telegram.WebApp;W.ready();W.expand();W.setHeaderColor('#f8f4ea');W.setBackgroundColor('#f8f4ea')}catch(e){}
+render();
+}
+</script><script>/* self-update: Telegram may reopen a cached old page → compare script versions with the live file, reload once if newer */
+(function(){const v=h=>(h.match(/(theme|testdata)\.js\?v=\w+/g)||[]).join();const cur=v(document.documentElement.innerHTML);
+fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(h=>{const n=v(h);try{if(n&&cur&&n!==cur&&sessionStorage.rdUp!==n){sessionStorage.rdUp=n;location.replace(location.pathname+'?v='+Date.now().toString(36)+location.hash)}}catch(e){}}).catch(()=>{})})();</script></body></html>
