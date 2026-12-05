@@ -6,7 +6,7 @@
 <meta name="twitter:card" content="summary_large_image"><meta name="description" content="7 ритмов, совместимость, переходные дни и окна силы: посмотрите, что происходит с вами в выбранный день.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Rhythm Me</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script><script src="backto.js?v=tpgvxj"></script><script src="legend.js?v=tpgyho"></script><script src="tuner.js?v=tplcae"></script><script src="whose.js?v=tpgu2q"></script><script src="theme.js?v=tpkhmy"></script>
+<script src="https://telegram.org/js/telegram-web-app.js"></script><script src="backto.js?v=tpgvxj"></script><script src="legend.js?v=tpgyho"></script><script src="tuner.js?v=tplclv"></script><script src="whose.js?v=tpgu2q"></script><script src="theme.js?v=tpkhmy"></script>
 <script src="astronomy.min.js?v=tp6e25"></script><script src="daydata.js?v=tpkl5q"></script><script src="help.js?v=tpcbbm"></script><script src="daytype.js?v=tp9wl5"></script><script src="dayvar.js?v=tp9vnr"></script><script src="pairday.js?v=tpkl5q"></script><script src="ring.js?v=tphpfs"></script><script src="ringview.js?v=tpl8gl"></script><script src="pairviz.js?v=tpkl5q"></script>
 <style>
 html,body{margin:0;background:#f8f4ea;color:#1f2a4a;font-family:"DejaVu Sans",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none}
@@ -224,13 +224,13 @@ const TKEY='sm_tun_'+(GROUP?(q.get('ci')||'g'):'me'), TN=()=>(q.get('l')||'ru')=
 let TST=null; const tst=()=>{ if(!TST){ let o=null; try{ o=JSON.parse(localStorage.getItem(TKEY)); }catch(e){} if(o&&GROUP&&o.m!==members.map(m=>m.n).join('|')) o={...o,who:TUNER.start(TNN).who}; TST=TUNER.load(o,TNN); } return TST; };
 const tval=(i,k,d)=>GROUP?val(members[i].t0+d,P[k]):k<2?cySoft(val(t0+d,P[k]),cyShift(d,k)):val(t0+d,P[k]);
 const tmean=(d,ks)=>TUNER.mean(tval,tst().who.length?tst().who:null,TNN,ks||tst().on,d);
-const tunKeep=()=>{ if(TST&&TST.ts) try{ localStorage.setItem(TKEY,JSON.stringify({...TST,ts:Date.now(),m:GROUP?members.map(m=>m.n).join('|'):''})); }catch(e){} }; addEventListener('pagehide',tunKeep); document.addEventListener('visibilitychange',()=>{ if(document.hidden) tunKeep(); });   // 30 минут считаем от ухода со страницы
+const tunKeep=()=>{ if(TST&&TST.ts) try{ localStorage.setItem(TKEY,JSON.stringify({...TST,ts:Date.now(),m:GROUP?members.map(m=>m.n).join('|'):''})); }catch(e){} }; addEventListener('pagehide',tunKeep); document.addEventListener('visibilitychange',()=>{ if(document.hidden) tunKeep(); });   // 15 минут считаем от ухода со страницы
 const tunSend=()=>{ if(EMB&&TN()) try{ parent.postMessage({t:'tun',s:tst()},'*'); }catch(e){} };   // круг людей под графиком показывает тот же выбор
 function tunerUI(){ const s=tst(), bx=el('tabs');
   const sc=s.who.length?s.who:Array.from({length:TNN},(_,i)=>i), tOf=i=>GROUP?members[i].t0:t0, rk=r=>r!=null&&r!==''&&!isNaN(+r);
-  const head=!GROUP?'Фон каждой Вашей чакры':sc.length===TNN?(TNN===2?'Средний фон каждой чакры у пары':'Средний фон каждой чакры у членов круга'):sc.length===1?'Фон каждой чакры: '+members[sc[0]].n:'Средний фон каждой чакры у выбранных людей';
+  const head=TUNER.head(TNN,sc.length,GROUP?members[sc[0]].n:'',sel===0);
   const wk=k=>{ const ws=GROUP?sc.filter(i=>rk(members[i].r)).map(i=>members[i].w[k]):rk(q.get('r'))?[MYW[k]]:[]; return ws.length?ws.reduce((a,b)=>a+b,0)/ws.length:.5; };
-  bx.innerHTML=TUNER.html(s,{head,per:P,crit:k=>sc.some(i=>crit(tOf(i)+sel,P[k])),size:k=>TUNER.size(Math.round((tmean(sel,[k])+1)*50),wk(k)),names:GROUP?members.map(m=>m.n):[],all:members.length===2?'Пара целиком':'Круг целиком',pct:ks=>Math.round((tmean(sel,ks)+1)*50),up:ks=>tmean(sel+1,ks)>tmean(sel,ks),colors:COL,dashes:DASH,rhythms:X.n.map(a=>a[0])});
+  bx.innerHTML=TUNER.html(s,{head,per:P,total:sc.length,crit:k=>sc.filter(i=>crit(tOf(i)+sel,P[k])).length,size:k=>TUNER.size(Math.round((tmean(sel,[k])+1)*50),wk(k)),names:GROUP?members.map(m=>m.n):[],all:members.length===2?'Пара целиком':'Круг целиком',pct:ks=>Math.round((tmean(sel,ks)+1)*50),up:ks=>tmean(sel+1,ks)>tmean(sel,ks),colors:COL,dashes:DASH,rhythms:X.n.map(a=>a[0])});
   const set=o=>{ TST=o={...o,ts:Date.now()}; try{ localStorage.setItem(TKEY,JSON.stringify({...o,m:GROUP?members.map(m=>m.n).join('|'):''})); }catch(e){} tunSend(); draw(); };
   bx.querySelectorAll('button').forEach(b=>b.onclick=()=>{ const d=b.dataset; set(d.p!=null?TUNER.person(s,+d.p):d.z!=null?TUNER.zone(s,+d.z):d.k!=null?TUNER.chakra(s,+d.k):{...s,sep:d.s==='1'}); }); }
 function tunerSeries(){ return TUNER.lines(tst()).map(o=>{ const m=GROUP&&o.who!=null?members[o.who]:null, one=o.k!=null, nm=one?X.n[o.k][0]:TUNER.ZONES[o.z].n, t=GROUP?(m?m.t0:null):t0, part=!GROUP||m;
