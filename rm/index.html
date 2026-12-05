@@ -279,17 +279,20 @@ const txtCol=c=>{ if(NTH||!/^#[0-9a-f]{6}$/i.test(c)) return c; let a=[1,3,5].ma
 function labels(S,avoid){ // names drawn along curves where they are farthest from other curves; avoid = boxes of fixed texts (zone names)
   const FS=26,placed=[...(avoid||[])],dOf=xx=>(xx-L)/CW-BEFORE-0.5+center,tz0=x(sel)-CW*1.2,tz1=x(sel)+CW*1.2; let out='';
   LBOX=placed;
+  // каждую линию считаем один раз на сетке в 1 px (раньше — тысячи пересчётов на каждый сдвиг пальца: тормозило в кругу)
+  const M=Math.ceil(R-L), YS=S.map(sr=>{ const a=new Float64Array(M+1); for(let i=0;i<=M;i++) a[i]=y(sr.f(dOf(L+i))); return a; }),
+    yx=(k,xx)=>{ const p=Math.max(0,Math.min(M,xx-L)), i=Math.min(M-1,Math.floor(p)), t=p-i, a=YS[k]; return a[i]+(a[i+1]-a[i])*t; };
   S.forEach((sr,k)=>{ if(sr.noLabel) return; let best=null; const full=sr.name, short=full.length>7?full.slice(0,5)+'.':full;
     for(const txt of [full,short]){ const len=txt.length*FS*0.7+14;
       for(let d=center-BEFORE;d<=center-BEFORE+N-1;d+=0.25){
-        const cx=x(d),cy=y(sr.f(d)),sl=(y(sr.f(d+.05))-y(sr.f(d-.05)))/(0.1*CW),ang=Math.atan(sl),half=len/2*Math.cos(ang);
+        const cx=x(d),cy=yx(k,cx),sl=(yx(k,cx+.05*CW)-yx(k,cx-.05*CW))/(0.1*CW),ang=Math.atan(sl),half=len/2*Math.cos(ang);
         const x0=cx-half,x1=cx+half,y0=cy-half*sl,y1=cy+half*sl;
         if(x0<L+6||x1>R-6||Math.min(y0,y1)-FS<TT+2||Math.max(y0,y1)+FS>B-2) continue;
         if(x1>tz0&&x0<tz1) continue;
         const ymin=Math.min(y0,y1)-FS*.7,ymax=Math.max(y0,y1)+FS*.7;
         if(placed.some(b=>x0<b[2]+6&&x1>b[0]-6&&ymin+(sr.dy||0)<b[3]&&ymax+(sr.dy||0)>b[1])) continue;
         let sep=1e9,dev=0;
-        for(let xx=x0;xx<=x1;xx+=5){const line=cy+(xx-cx)*sl;dev=Math.max(dev,Math.abs(y(sr.f(dOf(xx)))-line));S.forEach((o,j)=>{if(j!==k)sep=Math.min(sep,Math.abs(y(o.f(dOf(xx)))-line))});}
+        for(let xx=x0;xx<=x1;xx+=5){const line=cy+(xx-cx)*sl;dev=Math.max(dev,Math.abs(yx(k,xx)-line));for(let j=0;j<YS.length;j++) if(j!==k) sep=Math.min(sep,Math.abs(yx(j,xx)-line));}
         if(dev>FS*.45) continue; const score=sep-dev; if(!best||score>best.score) best={score,cx,cy,ang,txt,box:[x0,ymin,x1,ymax]};
       } if(best&&best.score>FS*.8) break; }
     if(best&&best.score>FS*.5){const dy=sr.dy||0;placed.push([best.box[0],best.box[1]+dy,best.box[2],best.box[3]+dy]);out+=`<text x="${best.cx}" y="${best.cy+FS*.36+(sr.dy||0)}" transform="rotate(${best.ang*180/Math.PI} ${best.cx} ${best.cy})" font-size="${FS}" font-weight="bold" fill="${txtCol(sr.col)}" stroke="#f8f4ea" stroke-width="7" paint-order="stroke" text-anchor="middle">${best.txt.replace(/</g,'&lt;')}</text>`;}
@@ -566,7 +569,8 @@ function secWrap(k,html){ const m=/<h3[^>]*>([\s\S]*?)<\/h3>/.exec(html); if(!m)
 document.addEventListener('toggle',e=>{ const d=e.target; if(!d.classList||!d.classList.contains('sec')) return; SOPEN[d.dataset.k]=d.open?1:0; try{localStorage.setItem('sm_sopen',JSON.stringify(SOPEN))}catch(_){} },true);
 function figDraw(){ const fh=GROUP?pvHtml():svHtml(), fg=el('fig'), box=fg.querySelector('#svz,#pvz'), h3=fg.querySelector('h3');   // keep the picture box: only the heading changes, the next frame redraws the chakras (no white flash)
     if(fh&&box&&h3){ const t=(/<h3>([\s\S]*?)<\/h3>/.exec(fh)||[,''])[1]; if(h3.innerHTML!==t) h3.innerHTML=t; } else fg.innerHTML=fh; fg.style.display=fh?'':'none'; }
-function dayCards(){ const ok=DL&&!WM; if(window.RVX) try{ el('rgc').style.display=ok?'':'none'; rgHead(); RVX.redraw(); }catch(e){} { const cd=el('cyd'), hh=ok&&!GROUP?cyHtml(sel):''; cd.style.display=hh?'':'none'; cd.innerHTML=hh?secWrap('cy',hh):''; } el('lun').style.display=ok&&AS?'':'none'; el('bio').style.display=ok?'':'none'; if(!ok){ if(WM&&!GROUP) figDraw(); else el('fig').style.display='none'; return; }
+let RVT=0;   // круг фигурок перерисовываем, когда палец остановился (не на каждый день под пальцем)
+function dayCards(){ const ok=DL&&!WM; if(window.RVX) try{ el('rgc').style.display=ok?'':'none'; rgHead(); clearTimeout(RVT); RVT=setTimeout(()=>{ try{ RVX.redraw(); }catch(e){} },120); }catch(e){} { const cd=el('cyd'), hh=ok&&!GROUP?cyHtml(sel):''; cd.style.display=hh?'':'none'; cd.innerHTML=hh?secWrap('cy',hh):''; } el('lun').style.display=ok&&AS?'':'none'; el('bio').style.display=ok?'':'none'; if(!ok){ if(WM&&!GROUP) figDraw(); else el('fig').style.display='none'; return; }
   try{el('lun').innerHTML=secWrap('lun',lunarHtml(sel));}catch(e){el('lun').style.display='none';} figDraw();   // pictures first: chart → calendar → chakra figure, then the texts
   el('bio').classList.toggle('sc',!GROUP); el('bio').innerHTML=GROUP?groupBioHtml(sel):secWrap('bio',bioHtml(sel)); if(GROUP) armGW(); }
 function rememberPlace(){ if(GROUP||SH||!window.BACKTO) return ''; const s={t:Date.now(), b:q.get('b'), p:q.get('p')||'', pi:window.PI_NOW||0, w:WM?1:0, wi:WM?WI:0, sel, center, pin:PIN, y:window.scrollY}; BACKTO.save(s); return BACKTO.pack(s); }
@@ -626,8 +630,9 @@ function calDraw(){ const box=el('cal'); if(!box) return; if(WM||EMB){ box.style
 const svg=el('c');
 function pick(ev){ if(ev.target&&ev.target.closest&&ev.target.closest('#cyi')){ if(ev.type==='pointerup'||ev.type==='pointerdown'&&ev.pointerType==='mouse'){ CYI=!CYI; draw(); } return; }
   const r=svg.getBoundingClientRect(),px=(ev.clientX-r.left)/r.width*W,i=Math.max(0,Math.min(N-1,Math.floor((px-L)/CW))),ns=center-BEFORE+i;
-  if(ns!==sel){sel=ns;draw();if(EMB)try{parent.postMessage({t:'sel',sel},'*')}catch(e){}try{Telegram.WebApp.HapticFeedback.selectionChanged()}catch(e){}}}
+  if(ns!==sel){sel=ns;if(!RAFD) RAFD=requestAnimationFrame(()=>{RAFD=0;draw();});if(EMB)try{parent.postMessage({t:'sel',sel},'*')}catch(e){}try{Telegram.WebApp.HapticFeedback.selectionChanged()}catch(e){}}}
 // gesture: horizontal drag moves the selected day, vertical swipe scrolls the page (touch-action:pan-y), a tap selects the day
+let RAFD=0;   // не больше одной перерисовки графика за кадр экрана
 function hDrag(node,act){ let g=null;
   node.addEventListener('pointerdown',e=>{g={x:e.clientX,y:e.clientY,m:e.pointerType==='mouse'?'h':''}; if(g.m) act(e);});
   node.addEventListener('pointermove',e=>{ if(!g) return; if(!g.m){ const dx=Math.abs(e.clientX-g.x),dy=Math.abs(e.clientY-g.y); if(dx<8&&dy<8) return;
