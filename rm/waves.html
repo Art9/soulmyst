@@ -55,7 +55,7 @@ svg{width:100%;height:auto;display:block;touch-action:pan-y}
 <div class="nav"><button id="pv">◀</button><button id="td" style="flex:1"></button><button id="nx">▶</button></div><div class="nav" id="vsw" style="justify-content:center"><button id="gc">📈 Биоритмы круга</button></div>
 <div class="card" id="per"></div>
 <div id="pich"></div><div id="tabs"></div><div id="pic"></div>
-<svg id="c" viewBox="0 0 1080 760"></svg>
+<svg id="c" viewBox="0 0 1080 800"></svg>
 <div class="sub">Ведите пальцем по графику, чтобы выбрать день</div>
 <div class="card" id="day"></div>
 <h2>По месяцам</h2><div id="mons"></div>
@@ -113,7 +113,7 @@ function ribbon(){ let s=`<rect width="1080" height="150" fill="#f8f4ea"/>`;
   sv.innerHTML=s; }
 // ---- chart around the period ----
 const CL=70,CR=1066,CT=40,CB=640, cx=d=>CL+(d-LO+.5)*(CR-CL)/(HI-LO+1), cy=v=>CB-(v/100)*(CB-CT);
-function chart(){ const o=VIS[PI]; let s=`<rect width="1080" height="760" fill="#f8f4ea"/>`;
+function chart(){ const o=VIS[PI]; let s=`<rect width="1080" height="800" fill="#f8f4ea"/>`;
   if(o) s+=`<rect x="${cx(o.s-.5)}" y="${CT}" width="${cx(o.e+.5)-cx(o.s-.5)}" height="${CB-CT}" fill="${o.best?'#d6ecd9':'#e4ddf0'}"/><text x="${(cx(o.s-.5)+cx(o.e+.5))/2}" y="${o.best?CB-16:CT+34}" font-size="26" font-weight="bold" text-anchor="middle" fill="${o.best?'#2d6e41':'#4a3880'}" stroke="#f8f4ea" stroke-width="6" paint-order="stroke">${o.best?'✨ ':'🌙 '}${pName(o)}</text>`;
   for(const v of [90,10]) s+=`<line x1="${CL}" y1="${cy(v)}" x2="${CR}" y2="${cy(v)}" stroke="${v>50?'#3d9a5a':'#6a50a8'}" stroke-width="2.5" stroke-dasharray="14 9"/>`;
   for(const v of [0,25,50,75,100]) s+=`<line x1="${CL}" y1="${cy(v)}" x2="${CR}" y2="${cy(v)}" stroke="#e2d6bb" stroke-width="1.5"/><text x="${CL-8}" y="${cy(v)+8}" font-size="22" fill="#8a7a5a" text-anchor="end">${v}</text>`;
@@ -122,13 +122,20 @@ function chart(){ const o=VIS[PI]; let s=`<rect width="1080" height="760" fill="
   if(TOD>=LO&&TOD<=HI) s+=`<line x1="${cx(TOD)}" y1="${CT}" x2="${cx(TOD)}" y2="${CB}" stroke="#c0392b" stroke-width="3" stroke-dasharray="8 6"/>`;
   members.forEach((m,i)=>{ const pts=[]; for(let d=LO-.5;d<=HI+.5;d+=.25) pts.push(cx(d).toFixed(1)+','+cy(bgOf(m,d)).toFixed(1));
     s+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${MCOL[i%MCOL.length]}" stroke-width="5" stroke-dasharray="${DASH[i%DASH.length]}" opacity=".8"/>`; });
+  // общий фон пары/семьи/компании — среднее по людям и чакрам, которые выбраны вверху (владелец 06.12.2026); линия «взаимодействие» остаётся
+  let GW=null; try{ GW=TU()?TS:null; }catch(e){}
+  const gi=GW&&GW.who.length?GW.who:members.map((_,i)=>i), gk=GW?GW.on:[0,1,2,3,4,5,6], gn=members.length===2?'общий фон пары':ct==='family'?'общий фон семьи':'общий фон компании';
+  const gbg=d=>{ let a=0,n=0; for(const i of gi){ const t=(base+d*DAY-pd(members[i].b))/DAY; for(const k of gk){ a+=(Math.sin(2*Math.PI*t/P[k])+1)*50; n++; } } return n?a/n:50; };
+  { const gp=[]; for(let d=LO-.5;d<=HI+.5;d+=.25) gp.push(cx(d).toFixed(1)+','+cy(gbg(d)).toFixed(1));
+    s+=`<polyline points="${gp.join(' ')}" fill="none" stroke="#f8f4ea" stroke-width="14" stroke-linejoin="round"/><polyline points="${gp.join(' ')}" fill="none" stroke="#b8860b" stroke-width="7" stroke-linejoin="round"/>`; }
   const ip=[]; for(let d=Math.max(0,LO);d<=Math.min(N-1,HI);d++) ip.push(cx(d).toFixed(1)+','+cy(PR[d]).toFixed(1));
   s+=`<polyline points="${ip.join(' ')}" fill="none" stroke="#f8f4ea" stroke-width="17" stroke-linejoin="round"/><polyline points="${ip.join(' ')}" fill="none" stroke="#1f2a4a" stroke-width="9" stroke-linejoin="round"/>`;
   s+=`<line x1="${cx(sel)}" y1="${CT}" x2="${cx(sel)}" y2="${CB}" stroke="#1f2a4a" stroke-width="3"/>`; if(ix(sel)!=null) s+=`<circle cx="${cx(sel)}" cy="${cy(PR[sel])}" r="13" fill="#1f2a4a" stroke="#fff" stroke-width="4"/>`;
   // legend
   let lx=CL; s+=`<line x1="${lx}" y1="${CB+90}" x2="${lx+44}" y2="${CB+90}" stroke="#1f2a4a" stroke-width="9"/><text x="${lx+52}" y="${CB+98}" font-size="22" fill="#1f2a4a">взаимодействие</text>`; lx+=260;
-  members.forEach((m,i)=>{ if(lx>980) return; s+=`<line x1="${lx}" y1="${CB+90}" x2="${lx+40}" y2="${CB+90}" stroke="${MCOL[i%MCOL.length]}" stroke-width="5" stroke-dasharray="${DASH[i%DASH.length]}"/><text x="${lx+46}" y="${CB+98}" font-size="22" fill="#1f2a4a">${esc(m.n).slice(0,10)}</text>`; lx+=70+Math.min(10,m.n.length)*13; });
-  const sv=el('c'); sv.innerHTML=s; postBio(); }
+  s+=`<line x1="${lx}" y1="${CB+90}" x2="${lx+44}" y2="${CB+90}" stroke="#b8860b" stroke-width="7"/><text x="${lx+52}" y="${CB+98}" font-size="22" fill="#1f2a4a">${gn}</text>`; lx=CL; let LY=CB+132;   // люди — второй строкой легенды, чтобы все поместились
+  members.forEach((m,i)=>{ if(lx>980){ lx=CL; LY+=36; } s+=`<line x1="${lx}" y1="${LY}" x2="${lx+40}" y2="${LY}" stroke="${MCOL[i%MCOL.length]}" stroke-width="5" stroke-dasharray="${DASH[i%DASH.length]}"/><text x="${lx+46}" y="${LY+8}" font-size="22" fill="#1f2a4a">${esc(m.n).slice(0,14)}</text>`; lx+=70+Math.min(14,m.n.length)*13; });
+  const sv=el('c'), HH=Math.max(800,LY+30); s=s.replace('height="800" fill="#f8f4ea"',`height="${HH}" fill="#f8f4ea"`); sv.setAttribute('viewBox',`0 0 1080 ${HH}`); sv.innerHTML=s; postBio(); }
 hDrag(el('c'),ev=>{const r=el('c').getBoundingClientRect(),xx=(ev.clientX-r.left)/r.width*1080,d=Math.round(LO+(xx-CL)/((CR-CL)/(HI-LO+1))-.5); const nd=Math.max(LO,Math.min(HI,d)); if(nd!==sel){sel=nd;chart();dayCard();try{W.HapticFeedback.selectionChanged()}catch(e){}}});
 
 
@@ -181,7 +188,7 @@ const dayLink=i=>RING.dayUrl(q,members,i,HR,HD,rday()===TOD?null:dt(rday()).toIS
 function openDay(i){ const u=dayLink(i); if(!u) return; try{ sessionStorage.setItem('sm_ring',JSON.stringify({u:location.href,d:MV?sel:null})); }catch(e){} location.href=u; }
 // «Что смотрим»: общий выбор с панелью над графиком (его хранит график); фигурки всегда полные, выбранное показывает общее поле
 let TS=null; const TU=()=>RV&&LG==='ru'&&typeof TUNER!=='undefined'&&RING.field&&PV.figState&&TS;
-function tunSet(s,from){ if(!RG||typeof TUNER==='undefined') return; TS=TUNER.load(s,members.length); if(!from) try{ el('bio').contentWindow.postMessage({t:'tun',s:TS},'*'); }catch(e){} if(RV) RV.redraw(); }
+function tunSet(s,from){ if(!RG||typeof TUNER==='undefined') return; TS=TUNER.load(s,members.length); if(!from) try{ el('bio').contentWindow.postMessage({t:'tun',s:TS},'*'); }catch(e){} if(RV) RV.redraw(); try{ chart(); }catch(e){} }
 function tunPanel(day,open){ const bx=el('tabs'); if(!TU()||open){ bx.innerHTML=''; return; } const who=TS.who.length?TS.who:members.map((_,i)=>i), at=(ks,d)=>{ let a=0; for(const i of who){ const f=PV.figState(RV.pOf(i),d); for(const k of ks) a+=f[k].pc; } return a/who.length/ks.length; };
   const rk=r=>r!=null&&r!==''&&!isNaN(+r), wk=k=>{ const ws=who.filter(i=>rk(members[i].r)).map(i=>members[i].w[k]); return ws.length?ws.reduce((x,y)=>x+y,0)/ws.length:.5; };
   const head=TUNER.head(members.length,who.length,members[who[0]].n,day===TOD);
