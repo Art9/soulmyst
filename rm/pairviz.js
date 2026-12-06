@@ -32,13 +32,57 @@ const ageBand = (date, day) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
 const AGE = [{ s: .6, h: 1.45, w: 1.14 }, { s: .76, h: 1.2, w: 1 }, { s: .92, h: 1.03, w: .93 }, { s: 1, h: 1, w: 1 }, { s: 1, h: 1, w: 1 }];
 const GND = 772, NCK = 300, GRAY = '#b9b5ad', GRAYD = '#8e9097';
 // где на фигурке этого возраста стоит чакра: [смещение от позвоночника, высота]
-const chp = (k, band = 3) => { const a = AGE[band] || AGE[3], [x, y] = CHP[k]; if (a.s === 1) return [x, y];
+// малыш (владелец 06.12: «малыш должен выглядеть как малыш») — свой рисунок, а не уменьшенный взрослый: голова ~1/3 роста сидя, без шеи, круглый живот, короткие пухлые ручки и ножки вперёд
+const CHP0 = [[0, 752], [40, 694], [40, 648], [28, 600], [18, 542], [40, 438], [6, 406]];
+const chp = (k, band = 3) => { if (band === 0) return CHP0[k].slice(); const a = AGE[band] || AGE[3], [x, y] = CHP[k]; if (a.s === 1) return [x, y];
   return y < NCK ? [x * a.s * a.h, GND - (GND - NCK) * a.s + (y - NCK) * a.s * a.h] : [x * a.s * a.w, GND - (GND - y) * a.s]; };
 function ageWrap(cx, band, back, main, head, top) { const a = AGE[band] || AGE[3];
   if (a.s === 1) return `<g>${back}${main}${head}${top}</g>`;
   const bt = ` transform="translate(${cx},${GND}) scale(${+(a.s * a.w).toFixed(3)},${a.s}) translate(${-cx},${-GND})"`, ht = ` transform="translate(${cx},${+(GND - (GND - NCK) * a.s).toFixed(1)}) scale(${+(a.s * a.h).toFixed(3)}) translate(${-cx},${-NCK})"`;
   return `<g>${back ? `<g${ht}>${back}</g>` : ''}<g${bt}>${main}</g><g${ht}>${head}</g>${top ? `<g${bt}>${top}</g>` : ''}</g>`; }
+function babyBody(cx, sex) {   // в профиль, лицом вправо, сидит с ножками вперёд
+  const f = sex === 'f', sk = SKIN[sex] || SKIN.x, hr = HAIR[sex] || HAIR.x, sh = '#00000018';
+  let s = '<g>';
+  // ножки вперёд, стопы чуть вверх; складочка на бедре
+  s += `<path d="M${cx - 34},704 C${cx + 40},690 ${cx + 128},698 ${cx + 168},710 C${cx + 184},714 ${cx + 194},698 ${cx + 206},702 C${cx + 224},708 ${cx + 226},744 ${cx + 206},756 C${cx + 172},772 ${cx + 92},774 ${cx - 20},772 C${cx - 52},768 ${cx - 60},722 ${cx - 34},704 Z" fill="${sk}"/>
+    <path d="M${cx + 70},736 C${cx + 80},744 ${cx + 96},746 ${cx + 108},740 M${cx + 176},714 C${cx + 172},730 ${cx + 174},746 ${cx + 182},758" fill="none" stroke="${sh}" stroke-width="3"/>`;
+  // круглое тельце с животиком
+  s += `<path d="M${cx - 38},526 C${cx - 70},544 ${cx - 76},600 ${cx - 72},652 C${cx - 70},704 ${cx - 60},742 ${cx - 36},754 L${cx + 62},754 C${cx + 100},732 ${cx + 106},680 ${cx + 98},630 C${cx + 90},578 ${cx + 66},536 ${cx + 30},526 Z" fill="${sk}"/>
+    <path d="M${cx + 74},620 C${cx + 90},640 ${cx + 92},676 ${cx + 80},700" fill="none" stroke="${sh}" stroke-width="3"/>`;
+  // большая круглая голова: высокий лоб, маленький носик, пухлая щёчка, маленький подбородок
+  s += `<path d="M${cx + 6},402 C${cx + 50},402 ${cx + 76},430 ${cx + 76},466 C${cx + 76},474 ${cx + 82},482 ${cx + 84},488 C${cx + 82},494 ${cx + 76},494 ${cx + 74},496 C${cx + 76},504 ${cx + 74},512 ${cx + 68},516 C${cx + 58},534 ${cx + 38},542 ${cx + 14},542 C${cx - 32},542 ${cx - 64},512 ${cx - 64},470 C${cx - 64},428 ${cx - 34},402 ${cx + 6},402 Z" fill="${sk}"/>
+    <ellipse cx="${cx + 46}" cy="476" rx="6.5" ry="8" fill="#2b2520"/><circle cx="${cx + 48}" cy="473" r="2" fill="#fff"/>
+    <path d="M${cx + 38},458 C${cx + 44},455 ${cx + 52},455 ${cx + 56},458" fill="none" stroke="${hr}" stroke-width="2"/>
+    <path d="M${cx + 66},507 C${cx + 69},509 ${cx + 71},509 ${cx + 74},506" fill="none" stroke="#9a5a50" stroke-width="2.5"/>
+    <path d="M${cx + 30},492 C${cx + 36},500 ${cx + 46},501 ${cx + 50},494" fill="none" stroke="${sh}" stroke-width="2.5"/>
+    <ellipse cx="${cx - 4}" cy="482" rx="9" ry="12" fill="none" stroke="${sh}" stroke-width="2.5"/>`;
+  // волосы: короткий пушок и завиток; у девочки — хвостик-фонтанчик
+  s += `<path d="M${cx - 58},448 C${cx - 50},404 ${cx + 6},392 ${cx + 46},414 C${cx + 30},412 ${cx + 8},416 ${cx - 6},426 C${cx - 24},436 ${cx - 42},444 ${cx - 58},448 Z" fill="${hr}"/>
+    <path d="M${cx + 4},404 C${cx + 2},388 ${cx + 20},386 ${cx + 18},398" fill="none" stroke="${hr}" stroke-width="4" stroke-linecap="round"/>`;
+  if (f) s += `<path d="M${cx - 18},404 C${cx - 30},380 ${cx - 12},370 ${cx - 4},388 C${cx + 2},370 ${cx + 20},378 ${cx + 6},402 Z" fill="${hr}"/>`;
+  const i1 = s.length;
+  // короткая пухлая ручка, ладошка на ножке
+  s += `<path d="M${cx - 6},556 C${cx + 28},544 ${cx + 52},564 ${cx + 56},598 C${cx + 60},632 ${cx + 76},666 ${cx + 96},688 C${cx + 112},704 ${cx + 98},724 ${cx + 80},718 C${cx + 56},704 ${cx + 34},668 ${cx + 24},630 C${cx + 16},604 ${cx - 8},588 ${cx - 6},556 Z" fill="${sk}" stroke="${sh}" stroke-width="2"/>
+    <path d="M${cx + 70},672 C${cx + 78},674 ${cx + 86},672 ${cx + 90},666" fill="none" stroke="${sh}" stroke-width="2.5"/>`;
+  return `<g>${s.slice(3)}</g>`;
+}
+function babyFront(cx, sex) {   // анфас, тёмный силуэт (как frontBody): ножки разведены вперёд, ладошки на коленках
+  const f = sex === 'f', B = '#4a4d55', H = '#3a3c43', L = '#5d6069';
+  let s = '';
+  for (const d of [-1, 1]) s += `<path d="M${cx + d * 30},700 C${cx + d * 90},690 ${cx + d * 150},704 ${cx + d * 186},724" fill="none" stroke="${B}" stroke-width="62" stroke-linecap="round"/><ellipse cx="${cx + d * 204}" cy="730" rx="26" ry="30" fill="${L}"/>`;
+  s += `<path d="M${cx - 60},530 C${cx - 86},560 ${cx - 96},640 ${cx - 90},700 C${cx - 86},742 ${cx - 50},760 ${cx},760 C${cx + 50},760 ${cx + 86},742 ${cx + 90},700 C${cx + 96},640 ${cx + 86},560 ${cx + 60},530 Z" fill="${B}"/>
+    <path d="M${cx - 40},664 C${cx - 20},690 ${cx + 20},690 ${cx + 40},664" fill="none" stroke="#ffffff14" stroke-width="3"/>`;
+  for (const d of [-1, 1]) s += `<path d="M${cx + d * 64},552 C${cx + d * 96},590 ${cx + d * 104},640 ${cx + d * 118},678" fill="none" stroke="${B}" stroke-width="36" stroke-linecap="round"/><circle cx="${cx + d * 122}" cy="690" r="18" fill="${L}"/>`;
+  s += `<circle cx="${cx - 64}" cy="478" r="13" fill="${B}"/><circle cx="${cx + 64}" cy="478" r="13" fill="${B}"/>
+    <ellipse cx="${cx}" cy="468" rx="68" ry="66" fill="${B}"/>
+    <path d="M${cx - 34},482 C${cx - 28},488 ${cx - 18},488 ${cx - 12},482 M${cx + 12},482 C${cx + 18},488 ${cx + 28},488 ${cx + 34},482" fill="none" stroke="${L}" stroke-width="3"/>
+    <path d="M${cx - 8},510 C${cx - 3},514 ${cx + 3},514 ${cx + 8},510" fill="none" stroke="${L}" stroke-width="3"/>
+    <path d="M${cx - 52},440 C${cx - 40},406 ${cx + 40},406 ${cx + 52},440 C${cx + 30},424 ${cx - 30},424 ${cx - 52},440 Z M${cx - 4},404 C${cx - 8},388 ${cx + 14},386 ${cx + 12},400" fill="${H}"/>`;
+  if (f) s += `<path d="M${cx - 10},404 C${cx - 26},378 ${cx - 6},366 ${cx},386 C${cx + 6},366 ${cx + 26},378 ${cx + 10},404 Z" fill="${H}"/>`;
+  return `<g>${s}</g>`;
+}
 function body(cx, sex, band = 3) {
+  if (band === 0) return babyBody(cx, sex);
   const f = sex === 'f', m = sex === 'm', old = band === 4, sk = SKIN[sex] || SKIN.x, hr = old ? GRAY : HAIR[sex] || HAIR.x, sh = '#00000018';
   let s = '<g>';
   if (f && !old) s += `<path d="M${cx - 20},160 C${cx - 70},180 ${cx - 78},300 ${cx - 66},420 C${cx - 60},470 ${cx - 34},470 ${cx - 30},430 C${cx - 36},330 ${cx - 26},250 ${cx + 4},214 Z" fill="${hr}"/>`;   // long hair down the back
@@ -137,6 +181,7 @@ const G = '#3fbf7f', IC = {
 
 // seated lotus figure facing the viewer, spine at cx; chakras lie on the midline (same heights as CHP)
 function frontBody(cx, sex, band = 3) {
+  if (band === 0) return babyFront(cx, sex);
   const f = sex === 'f', m = sex === 'm', old = band === 4, B = '#4a4d55', H = old ? GRAYD : '#3a3c43', L = '#5d6069', sh = m ? 122 : f ? 100 : 110;
   let s = '<g>';
   if (f && !old) s += `<path d="M${cx - 56},170 C${cx - 82},250 ${cx - 86},360 ${cx - 70},430 L${cx + 70},430 C${cx + 86},360 ${cx + 82},250 ${cx + 56},170 Z" fill="${H}"/>`;   // long hair behind
@@ -338,7 +383,9 @@ function soloGlowSvg(p, day, { lang = 'ru', t = 0 } = {}) {
   const words = (k, y) => { const ls = FIGW[lang]?.[k] || [L[k]]; return ls.map((x, i) => `<text x="36" y="${y + 10 + (i - (ls.length - 1) / 2) * 33}" font-size="30" fill="${MUTE}" text-anchor="start">${x}</text>`).join(''); };
   st.forEach((r, k) => {
     const c = COL[k], x = CX, y = CHP[k][1] + OY;   // подписи стоят ровными строками, точка — на своей фигурке (у детей ниже)
-    s += glowDot(x, chp(k, band)[1] + OY, k, r.pc, r.wt, r.cr, t);
+    const dy = chp(k, band)[1] + OY;   // у детей точка ниже строки подписи — тонкая линия ведёт от процента к точке
+    if (Math.abs(dy - y) > 20) s += `<path d="M${W - 190},${y} L${x + 150},${y} L${x + 30},${dy}" fill="none" stroke="${c}" stroke-opacity=".45" stroke-width="2.5"/>`;
+    s += glowDot(x, dy, k, r.pc, r.wt, r.cr, t);
     s += `${words(k, y)}<text x="${W - 36}" y="${y + 10}" font-size="30" font-weight="bold" fill="${c}" text-anchor="end">${pctText(r)}</text>`;
   });
   const { tone, up: tup } = figTone(p, day);
