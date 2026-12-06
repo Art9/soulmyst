@@ -161,7 +161,7 @@ function dayCard(){ const v=ix(sel), x=dt(sel), ymd=x.toISOString().slice(0,10).
     +(v!=null?`<div>Индекс взаимодействия: <b>${v}</b> из 100 — ${lab}</div>`:'')
     +members.map((m,i)=>{const b=Math.round(bgOf(m,sel));return `<div class="row"><span class="dot" style="background:${MCOL[i%MCOL.length]}"></span><span class="n">${esc(m.n)} — общий фон</span><span class="v">${b>=60?'🟢':b>=40?'🟡':'🔴'} ${b}%</span></div>`}).join('')
     +(q.get('ci')?`<button class="pdbtn" id="pdg">💬 Как вы взаимодействуете в этот день</button>`:'');
-  const b=el('pdg'); if(b) b.onclick=()=>go(`pd_${q.get('ci')}_${ymd}`);
+  const b=el('pdg'); if(b) b.onclick=()=>go(`pd_${q.get('ci')}_${ymd}${TU()&&TS.who.length?'_'+TS.who.join('-'):''}`);   // выбранные вверху люди едут вместе с запросом
   pich(); }
 function months(){ const ms=[]; for(let d=0;d<N;d++){const x=dt(d),k=x.getUTCFullYear()*12+x.getUTCMonth();let m=ms[ms.length-1];if(!m||m.k!==k)ms.push(m={k,mo:x.getUTCMonth(),y:x.getUTCFullYear(),s:d,sum:0,n:0});m.sum+=IX[d];m.n++;m.e=d}
   const full=ms.filter(m=>m.n>=10), vs=full.map(m=>m.sum/m.n).sort((a,b)=>a-b), q1=vs[Math.floor(vs.length/4)], q3=vs[Math.floor(vs.length*3/4)];
