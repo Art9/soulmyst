@@ -171,13 +171,18 @@ function pairState(a, b, flows, day) {
     return { k, pa, pb, ca: crit(ta, p), cb: crit(tb, p), f: flows?.[k] || null, mis: (pa >= 60 && pb <= 40) || (pb >= 60 && pa <= 40) }; }) };
 }
 
-function pairVizSvg(a, b, flows, day, { lang = 'ru', t = 0, title = '' } = {}) {
+// подписи центров (владелец 06.12: «Интуиция» и «Общение» наезжали на ≠ и линию): подпись стоит НАД своей линией,
+// сбоку от середины (там ≠ и кольца), со стороны фигурки, у которой центры дальше друг от друга, и повёрнута вдоль линии
+const LBL = { off: 125, gap: 9, fs: 25 };
+function labelAt(mid, side, ly, hw) { const x = mid + side * LBL.off, ang = Math.atan2(ly(x + 1) - ly(x - 1), 2) * 180 / Math.PI; return { x, base: ly(x) - hw - LBL.gap, ang }; }
+function pairVizSvg(a, b, flows, day, { lang = 'ru', t = 0, title = '', dbg = null } = {}) {
   const OY = 160, W = 1080, H = 1600 + OY, LX = 250, RX = W - 250, mid = W / 2, L = NM[lang] || NM.en, st = pairState(a, b, flows, day), { wa, wb } = st, ba = ageBand(a.date, day), bb = ageBand(b.date, day);
   let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="DejaVu Sans, Arial, sans-serif">
   <defs>${GDEFS}<filter id="fog"><feGaussianBlur stdDeviation="14"/></filter></defs>
   <rect width="${W}" height="${H}" fill="${BGD}"/>`;
   if (title) s += `<text x="${mid}" y="-60" font-size="34" font-weight="bold" fill="#1f2a4a" text-anchor="middle">${esc(title)}</text>`;
   s += `<g transform="translate(0,${OY})">${sil(LX, a.sex, ba)}</g><g transform="translate(${W},${OY}) scale(-1,1)">${sil(W - RX, b.sex, bb)}</g>`;
+  const LS = (AGE[ba] || AGE[3]).s >= (AGE[bb] || AGE[3]).s ? -1 : 1;   // сторона подписей — у фигурки крупнее (центры дальше друг от друга)
   for (const r of st.rows) {
     // у людей разного возраста чакры на разной высоте: поток рисуется по прямой и наклоняется от чакры одного к чакре другого
     const { k, pa, pb, ca, cb, f, mis } = r, [oa, ya] = chp(k, ba), [ob, yb] = chp(k, bb), y = ya + OY, yB = yb + OY, ym = (y + yB) / 2, xa0 = LX + oa, xb0 = RX - ob, x0 = xa0 + 30, x1 = xb0 - 30, c = COL[k], sk = (yB - y) / (xb0 - xa0), pre = s;
@@ -209,8 +214,10 @@ function pairVizSvg(a, b, flows, day, { lang = 'ru', t = 0, title = '' } = {}) {
     // pulsing chakra points: size = openness × today's level; a mismatch makes the two beat in antiphase
     for (const [x, yy, pc, wt, cr, ph, side] of [[xa0, y, pa, wa[k], ca, 0, -1], [xb0, yB, pb, wb[k], cb, mis ? .5 : 0, 1]]) s += glowDot(x, yy, k, pc, wt, cr, t, ph)
       + `<text x="${side < 0 ? 30 : W - 30}" y="${yy + 10}" font-size="30" font-weight="bold" fill="${c}" text-anchor="${side < 0 ? 'start' : 'end'}" stroke="${BGD}" stroke-width="6" paint-order="stroke">${Math.round(pc)}%</text>`;
-    const big = gap || f === 'both−' || !f, side = big && k === 4;   // throat: right of the big symbol (above would hit «Интуиция»)
-    s += `<text x="${side ? mid + 60 : mid}" y="${side ? ym - 14 : k === 5 ? ym + 40 : ym - (big ? 46 : 24)}" font-size="25" font-weight="bold" fill="${c}" text-anchor="${side ? 'start' : 'middle'}" stroke="${BGD}" stroke-width="6" paint-order="stroke">${L[k]}</text>`;
+    const ly = x => y + sk * (x - xa0), hw = Math.max(W_(wa[k]), W_(wb[k]), f === 'a→b' || f === 'b→a' ? W_(dev) : 0) / 2 + (ca || cb ? 10 : 0);   // + зигзаг переходного дня
+    const { x: lx, base, ang } = labelAt(mid, LS, ly, hw + (k === 6 ? 14 : 0)), tw = L[k].length * LBL.fs * .64;
+    if (dbg) dbg.push({ k, ly, hw, x0: lx - tw / 2, x1: lx + tw / 2, base });
+    s += `<text x="${lx.toFixed(1)}" y="${base.toFixed(1)}" font-size="${LBL.fs}" font-weight="bold" fill="${c}" text-anchor="middle" stroke="${BGD}" stroke-width="6" paint-order="stroke"${Math.abs(ang) > .2 ? ` transform="rotate(${ang.toFixed(2)} ${lx.toFixed(1)} ${base.toFixed(1)})"` : ''}>${L[k]}</text>`;
   }
   const tone = tt => Math.round(PER.reduce((q, p) => q + pcOf(tt, p), 0) / 7);
   for (const [x, p, tt] of [[LX, a, st.ta], [RX, b, st.tb]]) {
