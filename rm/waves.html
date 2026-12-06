@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Rhythm Me — Волны на год</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script><script src="theme.js?v=tpkhmy"></script>
-<script src="pairviz.js?v=tpmacd"></script><script src="ring.js?v=tphpfs"></script><script src="ringview.js?v=tpmacd"></script><script src="tuner.js?v=tpn7fc"></script><script src="pyidx.js?v=tpn7eb"></script>
+<script src="pairviz.js?v=tpmacd"></script><script src="ring.js?v=tphpfs"></script><script src="ringview.js?v=tpmacd"></script><script src="tuner.js?v=tpn7fc"></script><script src="pairday.js?v=tpkl5q"></script><script src="pyidx.js?v=tpn7eb"></script>
 <style>
 html,body{margin:0;background:#f8f4ea;color:#1f2a4a;font-family:"DejaVu Sans",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none}
 #wrap{max-width:720px;margin:0 auto;padding:8px 8px 16px}
@@ -39,6 +39,7 @@ svg{width:100%;height:auto;display:block;touch-action:pan-y}
 .card .m{color:#7a7468;font-size:14px}.card .w{margin-top:8px}.card .p{margin-top:6px;font-style:italic;color:#4a4030}.card .t{margin-top:8px;padding:8px 10px;background:#f3ead2;border-radius:8px}
 .card.best{border-left:6px solid #3d9a5a}.card.worst{border-left:6px solid #6a50a8}
 .row{display:flex;align-items:center;margin:6px 0;font-size:15px}.dot{width:12px;height:12px;border-radius:50%;margin-right:8px;flex:none}.row .n{flex:1}.row .v{font-weight:bold}
+.pdtx{background:#faf5ff;border:1px solid #e3d3f0;border-radius:10px;padding:10px 12px;margin:6px 0 8px;line-height:1.45;color:#2a2438}
 .pdbtn{width:100%;padding:12px 14px;margin:8px 0 2px;border:0;border-radius:12px;background:linear-gradient(180deg,#a052d6,#7d32b0);color:#fff;font-size:15px;font-weight:bold;box-shadow:0 3px 0 #5e2287}
 .note{text-align:center;color:#7a7468;font-size:12.5px;margin:8px 4px;line-height:1.4}
 #bb{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0 6px}
@@ -170,13 +171,20 @@ function perCard(){ const o=VIS[PI]; if(!o){el('per').className='card';el('per')
   el('per').className='card '+(o.best?'best':'worst');
   el('per').innerHTML=`<h3>${o.best?'✨ ':'🌙 '}${pName(o,1)}</h3><b>${rng(o)}</b> · ${o.e-o.s+1} дн. · <span class="m">${when}</span>`
     +`<div class="m">${o.best?'Самый лёгкий день':'Самый трудный день'}: <b>${fd(o.pk)}</b></div>`+(o.sel?`<div class="p">${esc(o.who)}</div><div class="m">Период рассчитан для выбранных людей и чакр. Пояснение и совет — для всего круга: включите всех на панели над графиком.</div>`:`<div class="w">${esc(o.why)}</div><div class="p">${esc(o.who)}</div><div class="t">💬 ${esc(o.tip)}</div>`); }
+let PDWO=false;
+function pdwHtml(x){ try{ const si=SWHO(), mi=q.get('mi'), ct=q.get('ct')||'other', HRL=(q.get('hr')||'').split('.').filter(Boolean).map(Number), day=x.getTime();
+    const ps=members.map((m,i)=>({name:esc(m.n),date:m.b,rank:m.r,hr:HRL.includes(i)})).filter((_,i)=>si.includes(i));
+    if(ps.length<2) return '<div class="pdtx">Выберите вверху хотя бы двоих — тогда здесь будет описание, как они взаимодействуют.</div>';
+    const FL={a:'a→b',b:'b→a',p:'both+',m:'both−'}, fl=(q.get('fl')||'').split('').map(c=>FL[c]||null);
+    const t=ps.length===2?PD.pairDayText(ps[0],ps[1],fl.length===7&&members.length===2?fl:null,ct,day):PD.groupDayText(ps,ct,day,esc(q.get('cn')||''));
+    return '<div class="pdtx">'+t.replace(/\n/g,'<br>')+'</div>'; }catch(e){ return ''; } }
 function dayCard(){ const v=ix(sel), x=dt(sel), ymd=x.toISOString().slice(0,10).replace(/-/g,'');
   const lab=v==null?'':v>=90?'🟢 один из самых лёгких дней года для общения':v>=70?'🟢 лёгкий день для общения':v<=10?'🟠 один из самых трудных дней года — больше бережности':v<=30?'🟠 непростой день — больше бережности':'⚪ обычный день';
   el('day').innerHTML=`<h3>${x.getUTCDate()} ${MON[x.getUTCMonth()]} ${x.getUTCFullYear()}, ${WD[x.getUTCDay()]}${sel===TOD?' · сегодня':''}</h3>`
     +(v!=null?`<div>Индекс взаимодействия${SEL()?' (для выбранных людей и чакр)':''}: <b>${v}</b> из 100 — ${lab}</div>`:'')
     +members.map((m,i)=>{if(!SWHO().includes(i)) return ''; const b=Math.round(bgOf(m,sel,SKS()));return `<div class="row"><span class="dot" style="background:${MCOL[i%MCOL.length]}"></span><span class="n">${esc(m.n)} — общий фон</span><span class="v">${b>=60?'🟢':b>=40?'🟡':'🔴'} ${b}%</span></div>`}).join('')
-    +(q.get('ci')?`<button class="pdbtn" id="pdg">💬 Как вы взаимодействуете в этот день</button>`:'');
-  const b=el('pdg'); if(b) b.onclick=()=>go(`pd_${q.get('ci')}_${ymd}${TU()&&TS.who.length?'_'+TS.who.join('-'):''}`);   // выбранные вверху люди едут вместе с запросом
+    +(q.get('ci')?`<button class="pdbtn" id="pdg">💬 Как вы взаимодействуете в этот день ${PDWO?'▲':'▼'}</button>${PDWO?pdwHtml(x):''}`:'');
+  const b=el('pdg'); if(b) b.onclick=()=>{ PDWO=!PDWO; dayCard(); };   // описание открывается тут же, в этом окне (владелец 06.12); выбранные вверху люди учитываются
   pich(); }
 function months(){ const ms=[]; for(let d=0;d<N;d++){const x=dt(d),k=x.getUTCFullYear()*12+x.getUTCMonth();let m=ms[ms.length-1];if(!m||m.k!==k)ms.push(m={k,mo:x.getUTCMonth(),y:x.getUTCFullYear(),s:d,sum:0,n:0});m.sum+=IX[d];m.n++;m.e=d}
   const full=ms.filter(m=>m.n>=10), vs=full.map(m=>m.sum/m.n).sort((a,b)=>a-b), q1=vs[Math.floor(vs.length/4)], q3=vs[Math.floor(vs.length*3/4)];
