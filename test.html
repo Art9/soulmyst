@@ -1,5 +1,5 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>Тест</title><script src="https://telegram.org/js/telegram-web-app.js"></script><script src="theme.js?v=tpenor"></script><script src="testdata.js?v=tpc9ya"></script>
+<title>Тест</title><script src="https://telegram.org/js/telegram-web-app.js"></script><script src="theme.js?v=tpkhmy"></script><script src="testdata.js?v=tpkl5q"></script>
 <style>
 :root{--fs:19px}
 body{margin:0;background:#f8f4ea;color:#2b2a26;font:var(--fs)/1.45 -apple-system,Roboto,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
@@ -22,7 +22,7 @@ h2{font-size:1.15em;margin:18px 2px 14px;color:#1f2a4a;line-height:1.35}
 window.onerror=(m)=>{const a=document.getElementById('app');if(a&&!a.innerHTML)a.innerHTML='<div style="margin-top:40px;text-align:center">⚠️ '+String(m).replace(/</g,'&lt;')+'<br><br><button onclick="location.reload()" style="font:inherit;padding:10px 18px;border-radius:10px">⟳</button></div>'};
 if(typeof TD==='undefined'){const s=document.createElement('script');s.src='testdata.js?r='+Date.now();s.onload=()=>start();s.onerror=()=>window.onerror('Нет связи / no connection');document.head.appendChild(s);}else setTimeout(()=>start(),0);
 function start(){
-const q=new URLSearchParams(location.hash.slice(1)), LG=TD[q.get('l')]?q.get('l'):'ru', D=TD[LG==='ru'&&q.get('x')==='f'&&TD.ruf?'ruf':LG], bn=q.get('bn')||'SoulMystBot';
+const q=new URLSearchParams(location.hash.slice(1)), LG=TD[q.get('l')]?q.get('l'):'ru', D=TD[LG==='ru'&&q.get('x')==='f'&&TD.ruf?'ruf':LG], bn=q.get('bn')||'RhythmMeBot';
 const T={ru:{q:(n,t)=>`Вопрос ${n} из ${t}`,back:'⬅ Предыдущий',exit:'✕ Выйти',st2:'Первая часть пройдена. Ещё 6 вопросов — они уточнят ваш ранг.',done:'Все ответы готовы',send:'Узнать мой ранг',sending:'Открываю результат в чате…',hint:'Нажмите на ответ, который ближе всего'},
  en:{q:(n,t)=>`Question ${n} of ${t}`,back:'⬅ Previous',exit:'✕ Exit',st2:'Part one done. 6 more questions will refine your rank.',done:'All answers are ready',send:'See my rank',sending:'Opening your result in the chat…',hint:'Tap the answer closest to you'},
  es:{q:(n,t)=>`Pregunta ${n} de ${t}`,back:'⬅ Anterior',exit:'✕ Salir',st2:'Primera parte lista. 6 preguntas más afinarán tu rango.',done:'Todas las respuestas listas',send:'Ver mi rango',sending:'Abriendo tu resultado en el chat…',hint:'Toca la respuesta más cercana a ti'},
@@ -41,13 +41,13 @@ function render(){ const c=cur(), app=el('app'); { const cv=el('cov'); if(cv){ c
     el('go').onclick=()=>send(pl); return; }
   const n=c.num,tot=14;
   app.innerHTML=`<div class="top"><span>${T.q(n,tot)}</span><div class="bar"><i style="width:${(n-1)/tot*100}%"></i></div><button class="fsb" id="fs">A+</button></div>`
-   +(n===9?`<div class="st">${T.st2}</div>`:'')+`<h2>${esc(c.qq.q)}</h2>`
+   +`<h2>${esc(c.qq.q)}</h2>`
    +shuf(c.qq.a).map(x=>`<button class="a" data-c="${x[0]}">${esc(x[1])}</button>`).join('')+`<div style="color:#6f675a;font-size:.75em;text-align:center">${T.hint}</div>`;
   app.querySelectorAll('.a').forEach(b=>b.onclick=()=>{ b.classList.add('on'); try{Telegram.WebApp.HapticFeedback.selectionChanged()}catch(e){}
     setTimeout(()=>{S.a.push(+b.dataset.c);save();render();window.scrollTo(0,0)},220); });
   el('fs').onclick=()=>{ if(window.rdFsNext) FS=rdFsNext(); else {FS=FS>=25?17:FS+3;try{localStorage.setItem('rd_fs',FS)}catch(e){}} document.documentElement.style.setProperty('--fs',FS+'px'); }; }   // one size for every window (theme.js)
 function send(pl){ try{localStorage.removeItem('rd_test_'+LG)}catch(e){} const s=el('sn'); if(s)s.textContent=T.sending;
-  try{const W=Telegram.WebApp; if(W.initData&&!W.initDataUnsafe.query_id){W.sendData(pl);return} const viaLink=()=>W.openTelegramLink(`https://t.me/${bn}?start=${pl}`); const ac=new AbortController(); setTimeout(()=>ac.abort(),5000); fetch('https://rank.51-20-86-87.sslip.io/ta',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:W.initData,pl}),signal:ac.signal}).then(r=>{if(!r.ok)throw 0; document.body.style.visibility='hidden'; W.close()}).catch(viaLink);}catch(e){location.href=`https://t.me/${bn}?start=${pl}`} }
+  try{const W=Telegram.WebApp; if(W.initData&&!W.initDataUnsafe.query_id){W.sendData(pl);return} const viaLink=()=>W.openTelegramLink(`https://t.me/${bn}?start=${pl}`); const ac=new AbortController(); setTimeout(()=>ac.abort(),5000); fetch('https://rhythm.51-20-86-87.sslip.io/ta',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:W.initData,pl}),signal:ac.signal}).then(r=>{if(!r.ok)throw 0; document.body.style.visibility='hidden'; W.close()}).catch(viaLink);}catch(e){location.href=`https://t.me/${bn}?start=${pl}`} }
 el('bk').textContent=T.back; el('ex').textContent=T.exit;
 el('bk').onclick=()=>{S.a.pop();save();render()}; el('ex').onclick=()=>{try{Telegram.WebApp.close()}catch(e){history.back()}};
 try{const W=Telegram.WebApp;W.ready();W.expand();W.setHeaderColor('#f8f4ea');W.setBackgroundColor('#f8f4ea')}catch(e){}
