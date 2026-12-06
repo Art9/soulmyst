@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Rhythm Me</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script><script src="backto.js?v=tpgvxj"></script><script src="legend.js?v=tpgyho"></script><script src="tuner.js?v=tplcwm"></script><script src="whose.js?v=tpgu2q"></script><script src="theme.js?v=tpkhmy"></script>
-<script src="astronomy.min.js?v=tp6e25"></script><script src="daydata.js?v=tpkl5q"></script><script src="help.js?v=tpcbbm"></script><script src="daytype.js?v=tp9wl5"></script><script src="dayvar.js?v=tp9vnr"></script><script src="pairday.js?v=tpkl5q"></script><script src="ring.js?v=tphpfs"></script><script src="ringview.js?v=tpl8gl"></script><script src="pairviz.js?v=tpkl5q"></script>
+<script src="astronomy.min.js?v=tp6e25"></script><script src="daydata.js?v=tpkl5q"></script><script src="help.js?v=tpcbbm"></script><script src="daytype.js?v=tp9wl5"></script><script src="dayvar.js?v=tp9vnr"></script><script src="pairday.js?v=tpkl5q"></script><script src="ring.js?v=tphpfs"></script><script src="ringview.js?v=tpleq9"></script><script src="pairviz.js?v=tpleq9"></script>
 <style>
 html,body{margin:0;background:#f8f4ea;color:#1f2a4a;font-family:"DejaVu Sans",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none}
 #wrap{max-width:720px;margin:0 auto;padding:8px 8px 16px}
@@ -567,7 +567,8 @@ function secWrap(k,html){ const m=/<h3[^>]*>([\s\S]*?)<\/h3>/.exec(html); if(!m)
   const tz=(/<b>([\s\S]*?)<\/b>/.exec(rest)||[,''])[1].replace(/<[^>]+>/g,'').trim(), tz2=tz.length>70?tz.slice(0,68)+'…':tz;
   return `<details class="gm sec" data-k="${k}"${SOPEN[k]?' open':''}><summary><span class="gt"><b>${m[1]}</b>${tz2?`<small>${tz2}</small>`:''}</span><span class="gi">▼</span></summary><div class="gb">${rest}${upBtn('gmUp(this)')}</div></details>`; }
 document.addEventListener('toggle',e=>{ const d=e.target; if(!d.classList||!d.classList.contains('sec')) return; SOPEN[d.dataset.k]=d.open?1:0; try{localStorage.setItem('sm_sopen',JSON.stringify(SOPEN))}catch(_){} },true);
-function figDraw(){ const fh=GROUP?pvHtml():svHtml(), fg=el('fig'), box=fg.querySelector('#svz,#pvz'), h3=fg.querySelector('h3');   // keep the picture box: only the heading changes, the next frame redraws the chakras (no white flash)
+const BDT={ru:'лучший день',en:'best day',es:'mejor día',pt:'melhor dia'}, bdz=()=>{ try{ return isStar(sel,thr(TS()))?` <span class="bdz" style="white-space:nowrap">${DZ} ${BDT[LG]||BDT.en}</span>`:''; }catch(e){ return ''; } };   // ромашка и у фигурки
+function figDraw(){ const fh=(GROUP?pvHtml():svHtml()).replace('</h3>',bdz()+'</h3>'), fg=el('fig'), box=fg.querySelector('#svz,#pvz'), h3=fg.querySelector('h3');   // keep the picture box: only the heading changes, the next frame redraws the chakras (no white flash)
     if(fh&&box&&h3){ const t=(/<h3>([\s\S]*?)<\/h3>/.exec(fh)||[,''])[1]; if(h3.innerHTML!==t) h3.innerHTML=t; } else fg.innerHTML=fh; fg.style.display=fh?'':'none'; }
 let RVT=0;   // круг фигурок перерисовываем, когда палец остановился (не на каждый день под пальцем)
 function dayCards(){ const ok=DL&&!WM; if(window.RVX) try{ el('rgc').style.display=ok?'':'none'; rgHead(); clearTimeout(RVT); RVT=setTimeout(()=>{ try{ RVX.redraw(); }catch(e){} },120); }catch(e){} { const cd=el('cyd'), hh=ok&&!GROUP?cyHtml(sel):''; cd.style.display=hh?'':'none'; cd.innerHTML=hh?secWrap('cy',hh):''; } el('lun').style.display=ok&&AS?'':'none'; el('bio').style.display=ok?'':'none'; if(!ok){ if(WM&&!GROUP) figDraw(); else el('fig').style.display='none'; return; }
@@ -580,25 +581,29 @@ function rememberPlace(){ if(GROUP||SH||!window.BACKTO) return ''; const s={t:Da
   if(!GROUP&&!SH) el('bd').onclick=()=>go('addperson'); window._go=go;
   if(GROUP&&!EMB&&q.get('wz')){ const b=document.createElement('button'); b.textContent='🌊 Волны на год'; b.onclick=()=>{ location.href='waves.html?v='+(q.get('wv')||'1')+'#'+location.hash.slice(1); }; const v=el('vsw'); v.appendChild(b); v.style.display=''; } }
 // ---- 📅 calendar under the chart: exactly the chart's 21 days, weeks from Monday; cell colour = tone of the day (same as the ▲ marker) ----
-const CALT={ru:{lg:'🟩 подъём · 🟨 середина · 🟥 спад · <span class="zz">⚡</span> напряжённый день · <span class="sw" style="background:var(--rd-calWinHi)"></span> сверху — окно силы · <span class="sw" style="background:var(--rd-calWinLo)"></span> сверху — тишина',st:'<span class="zs">★</span> лучший день для вас вместе — самый высокий общий фон за 2 недели',cy:'<span class="sw" style="background:var(--rd-cycPeriod)"></span> 🩸 снизу — месячные · <span class="sw" style="background:var(--rd-cycOvul)"></span> 🥚 снизу — окно зачатия',tap:'Нажмите на день — он откроется на графике'},
-  en:{lg:'🟩 rising · 🟨 middle · 🟥 low · <span class="zz">⚡</span> tense day · <span class="sw" style="background:var(--rd-calWinHi)"></span> on top — power window · <span class="sw" style="background:var(--rd-calWinLo)"></span> on top — quiet',st:'<span class="zs">★</span> best day for you together — the highest shared background in 2 weeks',cy:'<span class="sw" style="background:var(--rd-cycPeriod)"></span> 🩸 at the bottom — period · <span class="sw" style="background:var(--rd-cycOvul)"></span> 🥚 at the bottom — fertile window',tap:'Tap a day to open it on the chart'},
-  es:{lg:'🟩 subida · 🟨 medio · 🟥 bajada · <span class="zz">⚡</span> día tenso · <span class="sw" style="background:var(--rd-calWinHi)"></span> arriba — ventana de fuerza · <span class="sw" style="background:var(--rd-calWinLo)"></span> arriba — calma',st:'<span class="zs">★</span> mejor día para ustedes juntos — el fondo común más alto en 2 semanas',cy:'<span class="sw" style="background:var(--rd-cycPeriod)"></span> 🩸 abajo — regla · <span class="sw" style="background:var(--rd-cycOvul)"></span> 🥚 abajo — ventana fértil',tap:'Toque un día para abrirlo en el gráfico'},
-  pt:{lg:'🟩 alta · 🟨 meio · 🟥 baixa · <span class="zz">⚡</span> dia tenso · <span class="sw" style="background:var(--rd-calWinHi)"></span> em cima — janela de força · <span class="sw" style="background:var(--rd-calWinLo)"></span> em cima — calma',st:'<span class="zs">★</span> melhor dia para vocês juntos — o fundo comum mais alto em 2 semanas',cy:'<span class="sw" style="background:var(--rd-cycPeriod)"></span> 🩸 embaixo — menstruação · <span class="sw" style="background:var(--rd-cycOvul)"></span> 🥚 embaixo — janela fértil',tap:'Toque num dia para abri-lo no gráfico'}};
+// 🌼 лучший день — белая ромашка (владелец 06.12.2026: без звёздочек): 12 белых лепестков, жёлтая середина
+const DZ=(z=>`<svg class="dz" width="${z}" height="${z}" viewBox="-10 -10 20 20" style="width:${z}px;height:${z}px;display:inline-block;vertical-align:-3px;touch-action:auto" aria-hidden="true">${[...Array(12)].map((_,i)=>`<ellipse cx="0" cy="-5.4" rx="2" ry="4.2" style="fill:#fff;stroke:#a9a28f;stroke-width:.6" transform="rotate(${i*30})"/>`).join('')}<circle r="2.9" style="fill:#f2c230;stroke:#c99a10;stroke-width:.6"/></svg>`)(17);
+const CALT={ru:{lg:'🟩 подъём · 🟨 середина · 🟥 спад · <span class="zz">⚡</span> напряжённый день · <span class="sw" style="background:var(--rd-calWinHi)"></span> сверху — окно силы · <span class="sw" style="background:var(--rd-calWinLo)"></span> сверху — тишина',st:'<span class="zs">'+DZ+'</span> лучший день — самый высокий общий фон за 2 недели, без напряжения',cy:'<span class="sw" style="background:var(--rd-cycPeriod)"></span> 🩸 снизу — месячные · <span class="sw" style="background:var(--rd-cycOvul)"></span> 🥚 снизу — окно зачатия',tap:'Нажмите на день — он откроется на графике'},
+  en:{lg:'🟩 rising · 🟨 middle · 🟥 low · <span class="zz">⚡</span> tense day · <span class="sw" style="background:var(--rd-calWinHi)"></span> on top — power window · <span class="sw" style="background:var(--rd-calWinLo)"></span> on top — quiet',st:'<span class="zs">'+DZ+'</span> best day — the highest background in 2 weeks, no tension',cy:'<span class="sw" style="background:var(--rd-cycPeriod)"></span> 🩸 at the bottom — period · <span class="sw" style="background:var(--rd-cycOvul)"></span> 🥚 at the bottom — fertile window',tap:'Tap a day to open it on the chart'},
+  es:{lg:'🟩 subida · 🟨 medio · 🟥 bajada · <span class="zz">⚡</span> día tenso · <span class="sw" style="background:var(--rd-calWinHi)"></span> arriba — ventana de fuerza · <span class="sw" style="background:var(--rd-calWinLo)"></span> arriba — calma',st:'<span class="zs">'+DZ+'</span> mejor día — el fondo más alto en 2 semanas, sin tensión',cy:'<span class="sw" style="background:var(--rd-cycPeriod)"></span> 🩸 abajo — regla · <span class="sw" style="background:var(--rd-cycOvul)"></span> 🥚 abajo — ventana fértil',tap:'Toque un día para abrirlo en el gráfico'},
+  pt:{lg:'🟩 alta · 🟨 meio · 🟥 baixa · <span class="zz">⚡</span> dia tenso · <span class="sw" style="background:var(--rd-calWinHi)"></span> em cima — janela de força · <span class="sw" style="background:var(--rd-calWinLo)"></span> em cima — calma',st:'<span class="zs">'+DZ+'</span> melhor dia — o fundo mais alto em 2 semanas, sem tensão',cy:'<span class="sw" style="background:var(--rd-cycPeriod)"></span> 🩸 embaixo — menstruação · <span class="sw" style="background:var(--rd-cycOvul)"></span> 🥚 embaixo — janela fértil',tap:'Toque num dia para abri-lo no gráfico'}};
 const dayPc=d=>GROUP?members.reduce((a,m)=>a+apc(m.t0+d),0)/members.length:apc(t0+d);
-// ★ (circle only): the highest common background within ±7 days, mean ≥52 %, nobody below 45 %, no ⚡ (≈ one day a month)
-const isStar=(d,th)=>{ if(!GROUP) return false; const m=dayPc(d); if(m<52||members.some(x=>apc(x.t0+d)<45)||dayScore(d)>=th) return false; for(let k=-7;k<=7;k++) if(k&&dayPc(d+k)>m) return false; return true; };
+// 🌼 лучший день (один человек, пара, круг): самый высокий общий фон в ±7 днях, среднее ≥52 %, ни у кого ниже 45 %, без ⚡ (≈ раз в месяц). То же правило в боте: bestday.mjs
+const isStar=(d,th)=>{ const m=dayPc(d); if(m<52||(GROUP?members.some(x=>apc(x.t0+d)<45):apc(t0+d)<45)||dayScore(d)>=th) return false; for(let k=-7;k<=7;k++) if(k&&dayPc(d+k)>m) return false; return true; };
 // ---- К5: 🔎 best day (circle: nearest ★ within 2 months) · 📌 notes on days (this phone only, localStorage) ----
-const CK5={ru:{best:d=>'🔎 Лучший день: '+d,none:'🔎 В ближайшие 2 месяца ★ нет',note:'📌 Пометка',ph:d=>'Пометка на '+d,save:'Сохранить',del:'Удалить',dots:'Точки под числом — каждый участник: зелёная — подъём, жёлтая — середина, красная — спад'},
-  en:{best:d=>'🔎 Best day: '+d,none:'🔎 No ★ in the next 2 months',note:'📌 Note',ph:d=>'Note for '+d,save:'Save',del:'Delete',dots:'Dots under the date — each member: green rising, yellow middle, red low'},
-  es:{best:d=>'🔎 Mejor día: '+d,none:'🔎 No hay ★ en los próximos 2 meses',note:'📌 Nota',ph:d=>'Nota para el '+d,save:'Guardar',del:'Borrar',dots:'Puntos bajo la fecha — cada miembro: verde subida, amarillo medio, rojo bajada'},
-  pt:{best:d=>'🔎 Melhor dia: '+d,none:'🔎 Nenhum ★ nos próximos 2 meses',note:'📌 Nota',ph:d=>'Nota para '+d,save:'Salvar',del:'Apagar',dots:'Pontos sob a data — cada membro: verde alta, amarelo meio, vermelho baixa'}};
+const CK5={ru:{best:d=>DZ+' Лучший день: '+d,none:d=>'До '+d+' лучшего дня нет',note:'📌 Пометка',ph:d=>'Пометка на '+d,save:'Сохранить',del:'Удалить',dots:'Точки под числом — каждый участник: зелёная — подъём, жёлтая — середина, красная — спад'},
+  en:{best:d=>DZ+' Best day: '+d,none:d=>'No best day until '+d,note:'📌 Note',ph:d=>'Note for '+d,save:'Save',del:'Delete',dots:'Dots under the date — each member: green rising, yellow middle, red low'},
+  es:{best:d=>DZ+' Mejor día: '+d,none:d=>'Sin mejor día hasta el '+d,note:'📌 Nota',ph:d=>'Nota para el '+d,save:'Guardar',del:'Borrar',dots:'Puntos bajo la fecha — cada miembro: verde subida, amarillo medio, rojo bajada'},
+  pt:{best:d=>DZ+' Melhor dia: '+d,none:d=>'Sem melhor dia até '+d,note:'📌 Nota',ph:d=>'Nota para '+d,save:'Salvar',del:'Apagar',dots:'Pontos sob a data — cada membro: verde alta, amarelo meio, vermelho baixa'}};
 const iso=d=>new Date(today+d*DAY).toISOString().slice(0,10);
 const NKEY=()=>'sm_nt_'+(GROUP?'c'+(q.get('ci')||members.map(m=>m.b).join('')):((typeof SOLO!=='undefined'&&SOLO&&SOLO.b)||q.get('b')||''));
 let NOTES={}; const loadNotes=()=>{try{NOTES=JSON.parse(localStorage.getItem(NKEY()))||{}}catch(e){NOTES={}}}; loadNotes();
-let NOTEOPEN=false, BEST=undefined;
-const bestDay=()=>{ if(BEST!==undefined) return BEST; const th=thr(TS()); BEST=null; for(let d=1;d<=61;d++) if(isStar(d,th)){ BEST=d; break; } return BEST; };
+let NOTEOPEN=false, BEST={};
+// поиск идёт от выбранного дня (куда человек долистал), а если он за краем календаря — от начала видимых 3 недель; 2 месяца вперёд
+const bestFrom=()=>{ const s=center-BEFORE; return sel>=s&&sel<s+N?sel:s; };
+const bestDay=()=>{ const f=bestFrom(); if(f in BEST) return BEST[f]; const th=thr(TS()); let r=null; for(let d=f;d<=f+90;d++) if(isStar(d,th)){ r=d; break; } return BEST[f]=r; };
 function calTools(){ const K=CK5[LG]||CK5.ru, fm=d=>{const t=new Date(today+d*DAY);return t.getUTCDate()+' '+X.mon[t.getUTCMonth()]}, esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
-  let h='<div class="tl">'; if(GROUP){ const b=bestDay(); h+=b!=null?`<button id="cbest">${K.best(fm(b))}</button>`:`<button disabled>${K.none}</button>`; }
+  let h='<div class="tl">'; { const b=bestDay(); h+=b!=null?`<button id="cbest">${K.best(fm(b))}</button>`:`<button disabled>${K.none(fm(bestFrom()+90))}</button>`; }
   h+=`<button id="cnote">${K.note}</button></div>`; const cur=NOTES[iso(sel)]||'';
   if(NOTEOPEN) h+=`<div class="nb"><input id="cnin" maxlength="120" placeholder="${esc(K.ph(fm(sel)))}" value="${esc(cur)}"><button id="cnsv">${K.save}</button></div>`;
   else if(cur) h+=`<div class="nt0">📌 ${esc(cur)}</div>`;
@@ -618,14 +623,14 @@ function calDraw(){ const box=el('cal'); if(!box) return; if(WM||EMB){ box.style
   for(let i=0;i<N;i++){ const d=d0+i, dt=new Date(today+d*DAY), pc=dayPc(d), ic=[];
     // one icon at most (⚡ or ★ — a ★ day never has ⚡); windows and cycle are coloured edge strips, so nothing overflows the cell
     if(dayScore(d)>=th) ic.push('<span class="zz">⚡</span>');
-    if(isStar(d,th)){ ic.push('<span class="zs">★</span>'); star=1; }
+    if(isStar(d,th)){ ic.push('<span class="zs">'+DZ+'</span>'); star=1; }
     let top='', bot='';
     const w=winAt(d); if(w) top=w.type==='hi'?PL.calWinHi:PL.calWinLo;
     if(cyOn()){ const c=cyDay(today+d*DAY); if(c){ if(c.n<=c.P){ bot=PL.cycPeriod; cyc=1; ic.push('<span class="zc">🩸</span>'); } else if(c.n>=c.ov-5&&c.n<=c.ov){ bot=PL.cycOvul; cyc=1; ic.push('<span class="zc">🥚</span>'); } } }
     const bg=(top?`linear-gradient(to bottom,${top} 0 10px,transparent 10px),`:'')+(bot?`linear-gradient(to top,${bot} 0 10px,transparent 10px),`:'')+cols[pc>=60?0:pc>=40?1:2];
     const md=GROUP?'<u class="pd">'+members.map(m=>{const v=apc(m.t0+d);return `<em style="background:${PL.tone[v>=60?0:v>=40?1:2]}"></em>`}).join('')+'</u>':'', nt=NOTES[iso(d)]?' pn':'';   // 👥 one dot per member (their own tone) · 📌 corner mark for a note
     h+=`<div class="c${d===0?' t':''}${d===sel?' s':''}${dt.getUTCDay()===0?' su':''}${nt}${GROUP?' gp':''}" data-d="${d}" style="background:${bg}"><b>${dt.getUTCDate()}</b><i>${ic.join('')}</i>${md}</div>`; }
-  if(NTH) box.classList.add("nt"); box.innerHTML=h+`</div>${calTools()}<div class="lg">${T.lg}${star?'<br>'+T.st:''}${cyc?'<br>'+T.cy:''}${GROUP?'<br>'+(CK5[LG]||CK5.ru).dots:''}<br>${T.tap}</div>`; box.style.display=''; calToolsWire();
+  if(NTH) box.classList.add("nt"); box.innerHTML=h+`</div>${calTools()}<div class="lg">${T.lg}<br>${T.st}${cyc?'<br>'+T.cy:''}${GROUP?'<br>'+(CK5[LG]||CK5.ru).dots:''}<br>${T.tap}</div>`; box.style.display=''; calToolsWire();
 }
 const svg=el('c');
 function pick(ev){ if(ev.target&&ev.target.closest&&ev.target.closest('#cyi')){ if(ev.type==='pointerup'||ev.type==='pointerdown'&&ev.pointerType==='mouse'){ CYI=!CYI; draw(); } return; }
@@ -830,7 +835,7 @@ if(!GROUP&&!SH&&q.get('b')){
   function pickPerson(i){ window.PI_NOW=i; { const bx=el('goto'),gi=el('gin'),ge=el('gerr');   // an unfinished/invalid date in the input never travels to another person
       if(bx) bx.style.display='none'; if(gi){ gi.value=''; try{gi.blur()}catch(e){} } if(ge){ ge.textContent=''; ge.style.color=''; } }
     if(window.WHOSE) try{history.replaceState(null,'',location.pathname+location.search+'#'+WHOSE.withPi(location.hash,i))}catch(_){}
-    PI=i; const p=PL[i]; SOLO={n:p.n,b:p.b,r:p.r,x:p.x||''}; loadNotes(); BEST=undefined; NOTEOPEN=false; t0=(today-pd(p.b))/DAY; MYW=cwOf(p.r); TH=null; ARR=null; WINS=null;
+    PI=i; const p=PL[i]; SOLO={n:p.n,b:p.b,r:p.r,x:p.x||''}; loadNotes(); BEST={}; NOTEOPEN=false; t0=(today-pd(p.b))/DAY; MYW=cwOf(p.r); TH=null; ARR=null; WINS=null;
     if(i>0){ const k=key(p); REC=[k,...REC.filter(x=>x!==k)].slice(0,10); lsw('rec',REC); }
     el('who').textContent=(p.who?'👤 '+p.who+' · ':'🎂 ')+p.b.split('-').reverse().join('.'); chips();
     try{Telegram.WebApp.HapticFeedback.selectionChanged()}catch(e){}
@@ -853,7 +858,7 @@ if(!GROUP&&!SH&&q.get('b')){
 // круг от 3 человек под календарём — тот же, что в «Волнах на год» (ringview.js); нажатие увеличивает человека (владелец 05.12.2026, пока тестовые)
 if(GROUP&&!EMB&&!SH&&members.length>2&&LG==='ru'&&typeof RINGV!=='undefined'&&typeof PV!=='undefined'&&PV.miniPct) try{
   const RT=[d=>`Такими были чакры каждого ${d}`,d=>`Чакры каждого сегодня, ${d}`,d=>`Такими будут чакры каждого ${d}`], mi=q.get('mi'), rms=members.map((m,i)=>({...m,n:mi!=null&&+mi===i?'Я':m.n}));
-  window.rgHead=()=>{ const t=RT[tIdx()](pvDate()); if(el('rgh').textContent!==t) el('rgh').textContent=t; };
+  window.rgHead=()=>{ const t=String(RT[tIdx()](pvDate())).replace(/[<>&]/g,'')+bdz(); if(el('rgh').innerHTML!==t) el('rgh').innerHTML=t; };
   const url=i=>RING.dayUrl(q,members,i,HR,HD,sel===0?null:iso(sel)), go=i=>{ const u=url(i); if(!u) return; try{ sessionStorage.setItem('sm_ring',JSON.stringify({u:location.href,d:sel,ix:1})); }catch(e){} location.href=u; };
   el('rgc').style.display=DL&&!WM?'':'none'; rgHead();
   window.RVX=RINGV.mount({box:el('rgbox'),members:rms,hr:HR,hd:HD,me:mi==null?-1:+mi,day:()=>today+sel*DAY,url,go,ts:()=>TN()?tst():null,flh:el('rgflh'),top:el('rgc')});
