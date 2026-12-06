@@ -173,7 +173,7 @@ function perCard(){ const o=VIS[PI]; if(!o){el('per').className='card';el('per')
     +`<div class="m">${o.best?'Самый лёгкий день':'Самый трудный день'}: <b>${fd(o.pk)}</b></div>`+(o.sel?`<div class="p">${esc(o.who)}</div><div class="m">Период рассчитан для выбранных людей и чакр. Пояснение и совет — для всего круга: включите всех на панели над графиком.</div>`:`<div class="w">${esc(o.why)}</div><div class="p">${esc(o.who)}</div><div class="t">💬 ${esc(o.tip)}</div>`); }
 let PDWO=false;
 function pdwHtml(x){ try{ const si=SWHO(), mi=q.get('mi'), ct=q.get('ct')||'other', HRL=(q.get('hr')||'').split('.').filter(Boolean).map(Number), day=x.getTime();
-    const ps=members.map((m,i)=>({name:esc(m.n),date:m.b,rank:m.r,hr:HRL.includes(i)})).filter((_,i)=>si.includes(i));
+    const ps=members.map((m,i)=>({name:esc(mi!=null&&+mi===i&&q.get('mn')?q.get('mn'):m.n),date:m.b,rank:m.r,hr:HRL.includes(i)})).filter((_,i)=>si.includes(i));
     if(ps.length<2) return '<div class="pdtx">Выберите вверху хотя бы двоих — тогда здесь будет описание, как они взаимодействуют.</div>';
     const FL={a:'a→b',b:'b→a',p:'both+',m:'both−'}, fl=(q.get('fl')||'').split('').map(c=>FL[c]||null);
     const t=ps.length===2?PD.pairDayText(ps[0],ps[1],fl.length===7&&members.length===2?fl:null,ct,day):PD.groupDayText(ps,ct,day,esc(q.get('cn')||''));
