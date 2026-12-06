@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Rhythm Me</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script><script src="backto.js?v=tpgvxj"></script><script src="legend.js?v=tpgyho"></script><script src="tuner.js?v=tplcwm"></script><script src="whose.js?v=tpgu2q"></script><script src="theme.js?v=tpkhmy"></script>
-<script src="astronomy.min.js?v=tp6e25"></script><script src="daydata.js?v=tpkl5q"></script><script src="help.js?v=tplxz1"></script><script src="daytype.js?v=tp9wl5"></script><script src="dayvar.js?v=tp9vnr"></script><script src="pairday.js?v=tpkl5q"></script><script src="ring.js?v=tphpfs"></script><script src="ringview.js?v=tpleq9"></script><script src="pairviz.js?v=tpleq9"></script>
+<script src="astronomy.min.js?v=tp6e25"></script><script src="daydata.js?v=tpkl5q"></script><script src="help.js?v=tplxz1"></script><script src="daytype.js?v=tp9wl5"></script><script src="dayvar.js?v=tp9vnr"></script><script src="pairday.js?v=tpkl5q"></script><script src="ring.js?v=tphpfs"></script><script src="ringview.js?v=tpleq9"></script><script src="pairviz.js?v=tpm05d"></script>
 <style>
 html,body{margin:0;background:#f8f4ea;color:#1f2a4a;font-family:"DejaVu Sans",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none}
 #wrap{max-width:720px;margin:0 auto;padding:8px 8px 16px}
@@ -591,10 +591,10 @@ const dayPc=d=>GROUP?members.reduce((a,m)=>a+apc(m.t0+d),0)/members.length:apc(t
 // 🌼 лучший день (один человек, пара, круг): самый высокий общий фон в ±7 днях, среднее ≥52 %, ни у кого ниже 45 %, без ⚡ (≈ раз в месяц). То же правило в боте: bestday.mjs
 const isStar=(d,th)=>{ const m=dayPc(d); if(m<52||(GROUP?members.some(x=>apc(x.t0+d)<45):apc(t0+d)<45)||dayScore(d)>=th) return false; for(let k=-7;k<=7;k++) if(k&&dayPc(d+k)>m) return false; return true; };
 // ---- К5: 🔎 best day (circle: nearest 🌼 within 2 months) · 📌 notes on days (this phone only, localStorage) ----
-const CK5={ru:{best:(d,w)=>DZ+(w<0?' Лучший день был: ':w>0?' Лучший день будет: ':' Лучший день: ')+d,none:d=>'До '+d+' лучшего дня нет',note:'📌 Пометка',ph:d=>'Пометка на '+d,save:'Сохранить',del:'Удалить',dots:'Точки под числом — каждый участник: зелёная — подъём, жёлтая — середина, красная — спад'},
-  en:{best:(d,w)=>DZ+(w<0?' Best day was: ':w>0?' Next best day: ':' Best day: ')+d,none:d=>'No best day until '+d,note:'📌 Note',ph:d=>'Note for '+d,save:'Save',del:'Delete',dots:'Dots under the date — each member: green rising, yellow middle, red low'},
-  es:{best:(d,w)=>DZ+(w<0?' El mejor día fue: ':w>0?' Próximo mejor día: ':' Mejor día: ')+d,none:d=>'Sin mejor día hasta el '+d,note:'📌 Nota',ph:d=>'Nota para el '+d,save:'Guardar',del:'Borrar',dots:'Puntos bajo la fecha — cada miembro: verde subida, amarillo medio, rojo bajada'},
-  pt:{best:(d,w)=>DZ+(w<0?' O melhor dia foi: ':w>0?' Próximo melhor dia: ':' Melhor dia: ')+d,none:d=>'Sem melhor dia até '+d,note:'📌 Nota',ph:d=>'Nota para '+d,save:'Salvar',del:'Apagar',dots:'Pontos sob a data — cada membro: verde alta, amarelo meio, vermelho baixa'}};
+const CK5={ru:{best:(d,w,pk)=>DZ+(w<0?' Лучший день был: ':w>0?' Лучший день будет: ':' Лучший день: ')+d+(pk?' — пик окна силы':''),none:d=>'До '+d+' лучшего дня нет',note:'📌 Пометка',ph:d=>'Пометка на '+d,save:'Сохранить',del:'Удалить',dots:'Точки под числом — каждый участник: зелёная — подъём, жёлтая — середина, красная — спад'},
+  en:{best:(d,w,pk)=>DZ+(w<0?' Best day was: ':w>0?' Next best day: ':' Best day: ')+d+(pk?' — peak of a power window':''),none:d=>'No best day until '+d,note:'📌 Note',ph:d=>'Note for '+d,save:'Save',del:'Delete',dots:'Dots under the date — each member: green rising, yellow middle, red low'},
+  es:{best:(d,w,pk)=>DZ+(w<0?' El mejor día fue: ':w>0?' Próximo mejor día: ':' Mejor día: ')+d+(pk?' — pico de una ventana de fuerza':''),none:d=>'Sin mejor día hasta el '+d,note:'📌 Nota',ph:d=>'Nota para el '+d,save:'Guardar',del:'Borrar',dots:'Puntos bajo la fecha — cada miembro: verde subida, amarillo medio, rojo bajada'},
+  pt:{best:(d,w,pk)=>DZ+(w<0?' O melhor dia foi: ':w>0?' Próximo melhor dia: ':' Melhor dia: ')+d+(pk?' — pico de uma janela de força':''),none:d=>'Sem melhor dia até '+d,note:'📌 Nota',ph:d=>'Nota para '+d,save:'Salvar',del:'Apagar',dots:'Pontos sob a data — cada membro: verde alta, amarelo meio, vermelho baixa'}};
 const iso=d=>new Date(today+d*DAY).toISOString().slice(0,10);
 const NKEY=()=>'sm_nt_'+(GROUP?'c'+(q.get('ci')||members.map(m=>m.b).join('')):((typeof SOLO!=='undefined'&&SOLO&&SOLO.b)||q.get('b')||''));
 let NOTES={}; const loadNotes=()=>{try{NOTES=JSON.parse(localStorage.getItem(NKEY()))||{}}catch(e){NOTES={}}}; loadNotes();
@@ -604,7 +604,7 @@ const pickBest=(s,n,sel,isB)=>{ let r=null; for(let d=s;d<s+n;d++) if(isB(d)&&(r
 const bestFrom=()=>{ const s=center-BEFORE; return sel>=s&&sel<s+N?sel:s; };
 const bestDay=()=>{ const s=center-BEFORE, k=s+'|'+sel; if(k in BEST) return BEST[k]; const th=thr(TS()); return BEST[k]=pickBest(s,N,sel,d=>isStar(d,th)); };
 function calTools(){ const K=CK5[LG]||CK5.ru, fm=d=>{const t=new Date(today+d*DAY);return t.getUTCDate()+'\u00a0'+X.mon[t.getUTCMonth()]}, esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
-  let h='<div class="tl">'; { const b=bestDay(); h+=b!=null?`<button id="cbest">${K.best(fm(b),Math.sign(b-sel))}</button>`:`<button disabled>${K.none(fm(bestFrom()+90))}</button>`; }
+  let h='<div class="tl">'; { const b=bestDay(); h+=b!=null?`<button id="cbest">${K.best(fm(b),Math.sign(b-sel),wins().some(o=>o.type==='hi'&&o.start<=b&&b<=o.end))}</button>`:`<button disabled>${K.none(fm(bestFrom()+90))}</button>`; }
   h+=`<button id="cnote">${K.note}</button></div>`; const cur=NOTES[iso(sel)]||'';
   if(NOTEOPEN) h+=`<div class="nb"><input id="cnin" maxlength="120" placeholder="${esc(K.ph(fm(sel)))}" value="${esc(cur)}"><button id="cnsv">${K.save}</button></div>`;
   else if(cur) h+=`<div class="nt0">📌 ${esc(cur)}</div>`;
