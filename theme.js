@@ -79,3 +79,29 @@ window.RD_PALS={
   ap(); window.rdFsNext=()=>{ const ST=[17,19,22,25], f=ST[(ST.indexOf(get())+1)%ST.length]||19; try{localStorage.setItem('rd_fs',f)}catch(e){} ap(); return f; };
   window.addEventListener('storage',e=>{ if(e.key==='rd_fs') ap(); });
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden) ap(); }); })();   // another window changed the size → this one follows when shown again
+
+// «Одно окно» (tb=1..3 в адресе): нижние вкладки на страницах графиков. Без tb страница прежняя
+(()=>{ let t=0,ss={}; try{ if(window!==top&&parent.location.origin===location.origin) return }catch(e){}   // страница внутри страницы: вкладки уже есть
+  try{ ss=sessionStorage; t=+new URLSearchParams(location.search).get('tb')||+ss.getItem('sm_tb')||0; if(t) ss.setItem('sm_tb',t) }catch(e){} if(!(t>=1&&t<=3)) return;
+  const th=()=>{ try{return JSON.parse(localStorage.getItem('rd_ui')||'{}').th||'auto'}catch(e){return 'auto'} }, dark=()=>{ const h=th(); return h==='night'||h==='auto'&&!!(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.colorScheme==='dark') };
+  const open=x=>{ const P=(window.Telegram&&Telegram.WebView&&Telegram.WebView.initParams)||{}; location.href='https://rhythm.51-20-86-87.sslip.io/app?p=win&th='+th()+x+'#'+Object.keys(P).filter(k=>/^tgWebApp/.test(k)&&P[k]!=null).map(k=>k+'='+encodeURIComponent(P[k])).join('&') };
+  window.rdTab=p=>p==='addperson'?(open('&t=3&add=1'),true):p==='menu'?(open('&t=3'),true):false;
+  const draw=()=>{ try{Telegram.WebApp.BackButton.hide()}catch(e){} const d=dark(), n=document.createElement('nav'), s=document.createElement('style'), ac=d?'#e0bd62':th()==='lav'?'#5b3f99':'#1f3f7a';
+    const bg=getComputedStyle(document.body).backgroundColor, ln=d?'#3a4260':th()==='lav'?'#c3b5ec':'#cdd5e3', tx=d?'#e9ecf6':'#23262f', card=d?'#1e2436':th()==='lav'?'#f8f5ff':'#fff', on=d?'rgb(26,26,34)':'#fff';
+    s.textContent='#rbar,#whopill,#bm{display:none!important}body{padding-top:66px!important;padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}#swb{bottom:calc(74px + env(safe-area-inset-bottom))!important}'+
+      '#rdtabs{position:fixed;top:0;left:0;right:0;z-index:950;box-sizing:border-box;height:58px;display:flex;align-items:flex-end;gap:3px;margin:0;padding:6px 8px 0;background:'+bg+';border-bottom:2px solid '+ac+'}'+
+      '#rdtabs button{box-sizing:border-box;flex:1 1 auto;min-width:0;margin:0;height:42px;min-height:0;padding:0 2px;font:600 17px/1.2 system-ui,Roboto,sans-serif;white-space:nowrap;border:1px solid '+ln+';border-bottom:0;border-radius:12px 14px 0 0;background:'+ln+';color:'+tx+';box-shadow:none}'+
+      '#rdtabs button:last-child{min-width:52px}#rdtabs button.o{height:50px;margin-bottom:-2px;background:'+bg+';color:'+ac+';font-weight:700;border:2px solid '+ac+';border-top-width:5px;border-bottom:2px solid '+bg+'}@media (max-width:340px){#rdtabs button{font-size:13px}#rdtabs button:last-child{min-width:40px}}'+
+      '#rdwho{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:949;max-width:88%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:5px 16px;border-radius:16px;background:'+ac+';color:'+on+';font:700 15px/1.4 system-ui,Roboto,sans-serif;pointer-events:none}#rdwho:empty,#rdwho.off{display:none}'+
+      '#rdfoot{position:fixed;left:0;right:0;bottom:0;z-index:950;display:flex;justify-content:space-between;gap:28px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:'+card+';border-top:1px solid '+ln+'}#rdfoot button{min-height:46px;padding:8px 14px;border-radius:13px;border:1px solid '+ac+';background:'+bg+';color:'+tx+';font:16px system-ui,Roboto,sans-serif;box-shadow:none}#rdfoot button:last-child{margin-left:auto}';
+    n.id='rdtabs'; document.head.append(s);
+    ['Мой день','Совместимость','Меню'].forEach((x,i)=>{ const b=document.createElement('button'); b.textContent=x; if(t===i+1) b.className='o'; b.onclick=()=>i?open('&t='+(i+1)):t===1?window.scrollTo(0,0):open('&t=1'); n.append(b) });
+    const f=document.createElement('nav'); f.id='rdfoot';
+    if(history.length>1){ const b=document.createElement('button'); b.textContent='↩ Назад'; b.onclick=()=>{ let gone=0; addEventListener('pagehide',()=>{gone=1},{once:true}); history.back(); setTimeout(()=>{ if(!gone&&!document.hidden) open('&t=3') },700) }; f.append(b) }
+    const m=document.createElement('button'); m.textContent='◂ Меню'; m.onclick=()=>open('&t=3'); f.append(m);
+    // «чья страница»: то же, что в подписи под заголовком (#who), всегда на виду
+    const w=document.createElement('div'); w.id='rdwho'; const src=document.getElementById('who'), up=()=>{ w.textContent=src?src.textContent.trim():'' };
+    const see=()=>w.classList.toggle('off',!(src&&window.scrollY>0&&src.getBoundingClientRect().bottom<58));
+    if(src){ up(); see(); new MutationObserver(up).observe(src,{childList:true,subtree:true,characterData:true}); addEventListener('scroll',see,{passive:true}) }
+    document.body.append(n,w,f) };
+  document.body?draw():document.addEventListener('DOMContentLoaded',draw); })();
