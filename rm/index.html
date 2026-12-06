@@ -603,7 +603,7 @@ let NOTEOPEN=false, BEST={};
 const pickBest=(s,n,sel,isB)=>{ let r=null; for(let d=s;d<s+n;d++) if(isB(d)&&(r==null||Math.abs(d-sel)<Math.abs(r-sel)||(Math.abs(d-sel)===Math.abs(r-sel)&&d>r))) r=d; if(r!=null) return r; const f=sel>=s&&sel<s+n?sel:s; for(let d=s+n;d<=f+90;d++) if(isB(d)) return d; return null; };
 const bestFrom=()=>{ const s=center-BEFORE; return sel>=s&&sel<s+N?sel:s; };
 const bestDay=()=>{ const s=center-BEFORE, k=s+'|'+sel; if(k in BEST) return BEST[k]; const th=thr(TS()); return BEST[k]=pickBest(s,N,sel,d=>isStar(d,th)); };
-function calTools(){ const K=CK5[LG]||CK5.ru, fm=d=>{const t=new Date(today+d*DAY);return t.getUTCDate()+' '+X.mon[t.getUTCMonth()]}, esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+function calTools(){ const K=CK5[LG]||CK5.ru, fm=d=>{const t=new Date(today+d*DAY);return t.getUTCDate()+'\u00a0'+X.mon[t.getUTCMonth()]}, esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
   let h='<div class="tl">'; { const b=bestDay(); h+=b!=null?`<button id="cbest">${K.best(fm(b),Math.sign(b-sel))}</button>`:`<button disabled>${K.none(fm(bestFrom()+90))}</button>`; }
   h+=`<button id="cnote">${K.note}</button></div>`; const cur=NOTES[iso(sel)]||'';
   if(NOTEOPEN) h+=`<div class="nb"><input id="cnin" maxlength="120" placeholder="${esc(K.ph(fm(sel)))}" value="${esc(cur)}"><button id="cnsv">${K.save}</button></div>`;
