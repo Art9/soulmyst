@@ -24,10 +24,25 @@ const SKIN = { m: '#cdbb98', f: '#e0c7b5', x: '#d6ccb8' }, HAIR = { m: '#7a6248'
 // Chakra points (offset from the spine, height): crown — top of the head, ajna — between the brows, throat — above the jugular
 // notch, heart — between the nipples, solar plexus, pubis, perineum.
 const CHP = [[4, 712], [44, 624], [44, 502], [42, 400], [30, 284], [50, 190], [8, 114]];
-function body(cx, sex) {
-  const f = sex === 'f', m = sex === 'm', sk = SKIN[sex] || SKIN.x, hr = HAIR[sex] || HAIR.x, sh = '#00000018';
+// Возраст на этот день → один из 5 образов (владелец 06.12.2026): 0 малыш 0–4, 1 ребёнок 5–12, 2 подросток 13–19, 3 взрослый 20–59, 4 старший 60+.
+// Нет даты — взрослый. Старший — того же роста, с седыми волосами (у женщины — пучок вместо длинных волос).
+const ageBand = (date, day) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(date || '')); if (!m) return 3; const d = new Date(day), mo = d.getUTCMonth() + 1;
+  const a = d.getUTCFullYear() - +m[1] - (mo < +m[2] || (mo === +m[2] && d.getUTCDate() < +m[3]) ? 1 : 0); return a < 0 ? 3 : a <= 4 ? 0 : a <= 12 ? 1 : a <= 19 ? 2 : a <= 59 ? 3 : 4; };
+// s — рост, h — голова крупнее (у детей), w — ширина тела. Тело сжимается к земле (y=772), голова — от плеч (y=300)
+const AGE = [{ s: .6, h: 1.45, w: 1.14 }, { s: .76, h: 1.2, w: 1 }, { s: .92, h: 1.03, w: .93 }, { s: 1, h: 1, w: 1 }, { s: 1, h: 1, w: 1 }];
+const GND = 772, NCK = 300, GRAY = '#b9b5ad', GRAYD = '#8e9097';
+// где на фигурке этого возраста стоит чакра: [смещение от позвоночника, высота]
+const chp = (k, band = 3) => { const a = AGE[band] || AGE[3], [x, y] = CHP[k]; if (a.s === 1) return [x, y];
+  return y < NCK ? [x * a.s * a.h, GND - (GND - NCK) * a.s + (y - NCK) * a.s * a.h] : [x * a.s * a.w, GND - (GND - y) * a.s]; };
+function ageWrap(cx, band, back, main, head, top) { const a = AGE[band] || AGE[3];
+  if (a.s === 1) return `<g>${back}${main}${head}${top}</g>`;
+  const bt = ` transform="translate(${cx},${GND}) scale(${+(a.s * a.w).toFixed(3)},${a.s}) translate(${-cx},${-GND})"`, ht = ` transform="translate(${cx},${+(GND - (GND - NCK) * a.s).toFixed(1)}) scale(${+(a.s * a.h).toFixed(3)}) translate(${-cx},${-NCK})"`;
+  return `<g>${back ? `<g${ht}>${back}</g>` : ''}<g${bt}>${main}</g><g${ht}>${head}</g>${top ? `<g${bt}>${top}</g>` : ''}</g>`; }
+function body(cx, sex, band = 3) {
+  const f = sex === 'f', m = sex === 'm', old = band === 4, sk = SKIN[sex] || SKIN.x, hr = old ? GRAY : HAIR[sex] || HAIR.x, sh = '#00000018';
   let s = '<g>';
-  if (f) s += `<path d="M${cx - 20},160 C${cx - 70},180 ${cx - 78},300 ${cx - 66},420 C${cx - 60},470 ${cx - 34},470 ${cx - 30},430 C${cx - 36},330 ${cx - 26},250 ${cx + 4},214 Z" fill="${hr}"/>`;   // long hair down the back
+  if (f && !old) s += `<path d="M${cx - 20},160 C${cx - 70},180 ${cx - 78},300 ${cx - 66},420 C${cx - 60},470 ${cx - 34},470 ${cx - 30},430 C${cx - 36},330 ${cx - 26},250 ${cx + 4},214 Z" fill="${hr}"/>`;   // long hair down the back
+  const i0 = s.length;
   // crossed legs (lotus)
   s += `<path d="M${cx - 112},712 C${cx - 124},668 ${cx - 40},652 ${cx + 24},660 C${cx + 118},668 ${cx + 200},680 ${cx + 206},718 C${cx + 210},754 ${cx + 126},768 ${cx + 22},766 C${cx - 72},764 ${cx - 106},750 ${cx - 112},712 Z" fill="${sk}"/>
     <path d="M${cx + 30},690 C${cx + 90},700 ${cx + 150},704 ${cx + 190},716" fill="none" stroke="${sh}" stroke-width="3"/>`;
@@ -43,6 +58,7 @@ function body(cx, sex) {
        <path d="M${cx + 50},424 C${cx + 64},430 ${cx + 76},426 ${cx + 84},414" fill="none" stroke="${sh}" stroke-width="3"/>`
     : `<path d="M${cx - 22},300 C${cx - 46},304 ${cx - 56},322 ${cx - 56},350 C${cx - 58},420 ${cx - 46},470 ${cx - 44},530 C${cx - 44},590 ${cx - 64},640 ${cx - 66},700 L${cx + 54},704
         C${cx + 64},650 ${cx + 62},600 ${cx + 56},550 C${cx + 54},500 ${cx + 60},450 ${cx + 66},410 C${cx + 70},370 ${cx + 60},330 ${cx + 26},300 Z" fill="${sk}"/>`;
+  const i1 = s.length;
   // neck
   s += `<path d="M${cx - (m ? 18 : 10)},236 L${cx + (m ? 30 : 22)},236 L${cx + (m ? 34 : 24)},306 L${cx - (m ? 24 : 14)},306 Z" fill="${sk}"/>`;
   // head with a face profile (brow, nose, lips, chin) and an eye
@@ -56,11 +72,12 @@ function body(cx, sex) {
   if (m) s += `<path d="M${cx - 42},200 C${cx - 50},150 ${cx + 6},132 ${cx + 46},160 C${cx + 52},166 ${cx + 52},172 ${cx + 48},176 C${cx + 30},164 ${cx},166 ${cx - 14},184 C${cx - 22},196 ${cx - 30},204 ${cx - 42},200 Z" fill="${hr}"/>`;   // short hair
   else if (f) s += `<path d="M${cx - 44},214 C${cx - 56},150 ${cx + 10},128 ${cx + 50},160 C${cx + 56},168 ${cx + 54},176 ${cx + 50},180 C${cx + 30},164 ${cx},168 ${cx - 14},190 C${cx - 24},206 ${cx - 30},214 ${cx - 44},214 Z" fill="${hr}"/><circle cx="${cx - 36}" cy="160" r="22" fill="${hr}"/>`;
   else s += `<path d="M${cx - 42},204 C${cx - 50},150 ${cx + 8},132 ${cx + 48},162 C${cx + 52},168 ${cx + 52},174 ${cx + 48},178 C${cx + 30},166 ${cx},168 ${cx - 14},186 C${cx - 22},198 ${cx - 30},206 ${cx - 42},204 Z" fill="${hr}"/>`;
+  const i2 = s.length;
   // arm: shoulder → elbow → hand resting on the knee
   const aw = m ? 1 : f ? .78 : .88;
   s += `<path d="M${cx + 10},314 C${cx + 46},306 ${cx + 66},330 ${cx + 66},372 C${cx + 70},420 ${cx + 76},470 ${cx + 92},520 C${cx + 110},580 ${cx + 136},630 ${cx + 156},664 C${cx + 166},680 ${cx + 150},694 ${cx + 136},684
       C${cx + 112},650 ${cx + 84},596 ${cx + 68},540 C${cx + 56},500 ${cx + 52 - 10 * aw},450 ${cx + 46 - 14 * aw},${m ? 410 : 400} C${cx + 30},380 ${cx + 10},350 ${cx + 10},314 Z" fill="${sk}" stroke="${sh}" stroke-width="2"/>`;
-  return s + '</g>';
+  return ageWrap(cx, band, s.slice(3, i0), s.slice(i0, i1), s.slice(i1, i2), s.slice(i2));
 }
 
 // name + rank above a figure (rank only when the person has passed the test)
@@ -78,7 +95,7 @@ function nameHead(x, p, lang) {
 
 // «Сияние» theme (2026-11-29): dark-grey background, neutral grey silhouettes; chakra activity = pulse + glow + particles only.
 const BGD = '#2e3036', INK = '#f1ecdf', MUTE = '#a9abb2';
-const sil = (cx, sex) => body(cx, sex).replace(new RegExp(SKIN[sex] || SKIN.x, 'g'), '#4a4d55').replace(new RegExp(HAIR[sex] || HAIR.x, 'g'), '#3a3c43').replace(/#00000018/g, '#ffffff14').replace(/#2b2520|#9a5a50/g, '#5d6069').replace(/fill="#fff"/g, 'fill="#5d6069"');
+const sil = (cx, sex, band) => body(cx, sex, band).replace(new RegExp(SKIN[sex] || SKIN.x, 'g'), '#4a4d55').replace(new RegExp(HAIR[sex] || HAIR.x, 'g'), '#3a3c43').replace(/#00000018/g, '#ffffff14').replace(/#2b2520|#9a5a50/g, '#5d6069').replace(/fill="#fff"/g, 'fill="#5d6069"');
 const GDEFS = '<filter id="g1" x="-2" y="-2" width="5" height="5"><feGaussianBlur stdDeviation="10"/></filter><filter id="g2" x="-2" y="-2" width="5" height="5"><feGaussianBlur stdDeviation="24"/></filter>';
 // состояние семи чакр человека в этот день — одно для крупной и маленькой фигурки
 const figState = (p, day) => { const td = days(day, p.date), w = cw(p.rank); return PER.map((per, k) => { const pc = pcOf(td, per); return { pc, up: pcOf(td + 1, per) > pc, cr: crit(td, per), wt: w[k] }; }); };
@@ -119,10 +136,11 @@ const G = '#3fbf7f', IC = {
 };
 
 // seated lotus figure facing the viewer, spine at cx; chakras lie on the midline (same heights as CHP)
-function frontBody(cx, sex) {
-  const f = sex === 'f', m = sex === 'm', B = '#4a4d55', H = '#3a3c43', L = '#5d6069', sh = m ? 122 : f ? 100 : 110;
+function frontBody(cx, sex, band = 3) {
+  const f = sex === 'f', m = sex === 'm', old = band === 4, B = '#4a4d55', H = old ? GRAYD : '#3a3c43', L = '#5d6069', sh = m ? 122 : f ? 100 : 110;
   let s = '<g>';
-  if (f) s += `<path d="M${cx - 56},170 C${cx - 82},250 ${cx - 86},360 ${cx - 70},430 L${cx + 70},430 C${cx + 86},360 ${cx + 82},250 ${cx + 56},170 Z" fill="${H}"/>`;   // long hair behind
+  if (f && !old) s += `<path d="M${cx - 56},170 C${cx - 82},250 ${cx - 86},360 ${cx - 70},430 L${cx + 70},430 C${cx + 86},360 ${cx + 82},250 ${cx + 56},170 Z" fill="${H}"/>`;   // long hair behind
+  const i0 = s.length;
   // crossed legs
   s += `<path d="M${cx - 250},716 C${cx - 262},668 ${cx - 150},646 ${cx},652 C${cx + 150},646 ${cx + 262},668 ${cx + 250},716 C${cx + 244},764 ${cx + 120},776 ${cx},772 C${cx - 120},776 ${cx - 244},764 ${cx - 250},716 Z" fill="${B}"/>
     <path d="M${cx - 200},700 C${cx - 90},690 ${cx + 40},712 ${cx + 150},744 M${cx + 200},700 C${cx + 90},690 ${cx - 40},712 ${cx - 150},744" fill="none" stroke="#ffffff14" stroke-width="3"/>`;
@@ -134,6 +152,8 @@ function frontBody(cx, sex) {
   // arms: shoulder → elbow → hand resting on the knee
   for (const d of [-1, 1]) s += `<path d="M${cx + d * (sh - 10)},340 C${cx + d * (sh + 24)},400 ${cx + d * (sh + 34)},480 ${cx + d * (sh + 50)},540 C${cx + d * (sh + 66)},600 ${cx + d * 190},640 ${cx + d * 206},662" fill="none" stroke="${B}" stroke-width="${m ? 44 : 36}" stroke-linecap="round"/>
       <ellipse cx="${cx + d * 210}" cy="668" rx="${m ? 26 : 22}" ry="16" fill="${L}"/>`;
+  const i1 = s.length;
+  if (f && old) s += `<circle cx="${cx}" cy="132" r="27" fill="${H}"/>`;   // пучок
   // neck and head (eyes closed — meditation)
   s += `<rect x="${cx - (m ? 24 : 18)}" y="246" width="${m ? 48 : 36}" height="66" rx="10" fill="${B}"/>
     <ellipse cx="${cx}" cy="202" rx="${m ? 52 : 47}" ry="62" fill="${B}"/>
@@ -142,7 +162,7 @@ function frontBody(cx, sex) {
   s += m ? `<path d="M${cx - 54},196 C${cx - 60},142 ${cx - 20},128 ${cx},128 C${cx + 20},128 ${cx + 60},142 ${cx + 54},196 C${cx + 44},166 ${cx + 20},156 ${cx},156 C${cx - 20},156 ${cx - 44},166 ${cx - 54},196 Z" fill="${H}"/>`
     : f ? `<path d="M${cx - 52},230 C${cx - 64},150 ${cx - 24},130 ${cx},130 C${cx + 24},130 ${cx + 64},150 ${cx + 52},230 C${cx + 46},180 ${cx + 26},158 ${cx},162 C${cx - 26},158 ${cx - 46},180 ${cx - 52},230 Z" fill="${H}"/>`
     : `<path d="M${cx - 50},200 C${cx - 58},146 ${cx - 20},130 ${cx},130 C${cx + 20},130 ${cx + 58},146 ${cx + 50},200 C${cx + 40},170 ${cx + 20},160 ${cx},160 C${cx - 20},160 ${cx - 40},170 ${cx - 50},200 Z" fill="${H}"/>`;
-  return s + '</g>';
+  return ageWrap(cx, band, s.slice(3, i0), s.slice(i0, i1), s.slice(i1), '');
 }
 
 function pairState(a, b, flows, day) {
@@ -152,14 +172,16 @@ function pairState(a, b, flows, day) {
 }
 
 function pairVizSvg(a, b, flows, day, { lang = 'ru', t = 0, title = '' } = {}) {
-  const OY = 160, W = 1080, H = 1600 + OY, LX = 250, RX = W - 250, mid = W / 2, L = NM[lang] || NM.en, st = pairState(a, b, flows, day), { wa, wb } = st;
+  const OY = 160, W = 1080, H = 1600 + OY, LX = 250, RX = W - 250, mid = W / 2, L = NM[lang] || NM.en, st = pairState(a, b, flows, day), { wa, wb } = st, ba = ageBand(a.date, day), bb = ageBand(b.date, day);
   let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="DejaVu Sans, Arial, sans-serif">
   <defs>${GDEFS}<filter id="fog"><feGaussianBlur stdDeviation="14"/></filter></defs>
   <rect width="${W}" height="${H}" fill="${BGD}"/>`;
   if (title) s += `<text x="${mid}" y="-60" font-size="34" font-weight="bold" fill="#1f2a4a" text-anchor="middle">${esc(title)}</text>`;
-  s += `<g transform="translate(0,${OY})">${sil(LX, a.sex)}</g><g transform="translate(${W},${OY}) scale(-1,1)">${sil(W - RX, b.sex)}</g>`;
+  s += `<g transform="translate(0,${OY})">${sil(LX, a.sex, ba)}</g><g transform="translate(${W},${OY}) scale(-1,1)">${sil(W - RX, b.sex, bb)}</g>`;
   for (const r of st.rows) {
-    const { k, pa, pb, ca, cb, f, mis } = r, y = CHP[k][1] + OY, xa0 = LX + CHP[k][0], xb0 = RX - CHP[k][0], x0 = xa0 + 30, x1 = xb0 - 30, c = COL[k];
+    // у людей разного возраста чакры на разной высоте: поток рисуется по прямой и наклоняется от чакры одного к чакре другого
+    const { k, pa, pb, ca, cb, f, mis } = r, [oa, ya] = chp(k, ba), [ob, yb] = chp(k, bb), y = ya + OY, yB = yb + OY, ym = (y + yB) / 2, xa0 = LX + oa, xb0 = RX - ob, x0 = xa0 + 30, x1 = xb0 - 30, c = COL[k], sk = (yB - y) / (xb0 - xa0), pre = s;
+    s = '';
     const lvl = f === 'a→b' ? pa : f === 'b→a' ? pb : (pa + pb) / 2, dev = f === 'a→b' ? wa[k] : f === 'b→a' ? wb[k] : (wa[k] + wb[k]) / 2;
     const seg = (xa, xb, cr, w, op, wk, col = c) => cr
       ? `<path d="M${xa},${y}${(() => { let d = ''; for (let x = xa + 16, i = 0; x < xb; x += 16, i++) d += ` L${x},${y + (i % 2 ? -10 : 10)}`; return d; })()} L${xb},${y}" fill="none" stroke="${col}" stroke-width="${Math.max(4, w * .55)}" stroke-opacity="${op}" stroke-linejoin="round"/>`
@@ -180,14 +202,15 @@ function pairVizSvg(a, b, flows, day, { lang = 'ru', t = 0, title = '' } = {}) {
     } else {
       s += seg(x0, mid - 44 - gap, ca, W_(wa[k]), OP(pa), pa < 40) + seg(mid + 44 + gap, x1, cb, W_(wb[k]), OP(pb), pb < 40) + `<circle cx="${mid}" cy="${y}" r="40" fill="${BGD}" stroke="${c}" stroke-width="11"/>`;
     }
-    if (gap) s += `<text x="${mid}" y="${y + 26}" font-size="76" font-weight="bold" fill="#ff6b6b" text-anchor="middle" stroke="${BGD}" stroke-width="10" paint-order="stroke">≠</text>`;
+    const neq = gap ? `<text x="${mid}" y="${ym + 26}" font-size="76" font-weight="bold" fill="#ff6b6b" text-anchor="middle" stroke="${BGD}" stroke-width="10" paint-order="stroke">≠</text>` : '';
     // fog: the receiving side's centre is barely open — the flow dissolves before reaching them
     for (const [wr, wg, xf] of [[wb[k], wa[k], x1 - 40], [wa[k], wb[k], x0 + 40]]) if (wr < .3 && wg >= .45) s += `<ellipse cx="${xf}" cy="${y}" rx="70" ry="30" fill="${BGD}" fill-opacity=".85" filter="url(#fog)"/>`;
+    s = pre + (Math.abs(sk) > 1e-6 ? `<g transform="matrix(1,${sk.toFixed(4)},0,1,0,${(-sk * xa0).toFixed(2)})">${s}</g>` : s) + neq;
     // pulsing chakra points: size = openness × today's level; a mismatch makes the two beat in antiphase
-    for (const [x, pc, wt, cr, ph, side] of [[xa0, pa, wa[k], ca, 0, -1], [xb0, pb, wb[k], cb, mis ? .5 : 0, 1]]) s += glowDot(x, y, k, pc, wt, cr, t, ph)
-      + `<text x="${side < 0 ? 30 : W - 30}" y="${y + 10}" font-size="30" font-weight="bold" fill="${c}" text-anchor="${side < 0 ? 'start' : 'end'}" stroke="${BGD}" stroke-width="6" paint-order="stroke">${Math.round(pc)}%</text>`;
+    for (const [x, yy, pc, wt, cr, ph, side] of [[xa0, y, pa, wa[k], ca, 0, -1], [xb0, yB, pb, wb[k], cb, mis ? .5 : 0, 1]]) s += glowDot(x, yy, k, pc, wt, cr, t, ph)
+      + `<text x="${side < 0 ? 30 : W - 30}" y="${yy + 10}" font-size="30" font-weight="bold" fill="${c}" text-anchor="${side < 0 ? 'start' : 'end'}" stroke="${BGD}" stroke-width="6" paint-order="stroke">${Math.round(pc)}%</text>`;
     const big = gap || f === 'both−' || !f, side = big && k === 4;   // throat: right of the big symbol (above would hit «Интуиция»)
-    s += `<text x="${side ? mid + 60 : mid}" y="${side ? y - 14 : k === 5 ? y + 40 : y - (big ? 46 : 24)}" font-size="25" font-weight="bold" fill="${c}" text-anchor="${side ? 'start' : 'middle'}" stroke="${BGD}" stroke-width="6" paint-order="stroke">${L[k]}</text>`;
+    s += `<text x="${side ? mid + 60 : mid}" y="${side ? ym - 14 : k === 5 ? ym + 40 : ym - (big ? 46 : 24)}" font-size="25" font-weight="bold" fill="${c}" text-anchor="${side ? 'start' : 'middle'}" stroke="${BGD}" stroke-width="6" paint-order="stroke">${L[k]}</text>`;
   }
   const tone = tt => Math.round(PER.reduce((q, p) => q + pcOf(tt, p), 0) / 7);
   for (const [x, p, tt] of [[LX, a, st.ta], [RX, b, st.tb]]) {
@@ -303,11 +326,12 @@ function soloGlowSvg(p, day, { lang = 'ru', t = 0 } = {}) {
   const sil = body(CX, p.sex).replace(new RegExp(SKIN[p.sex] || SKIN.x, 'g'), '#4a4d55').replace(new RegExp(HAIR[p.sex] || HAIR.x, 'g'), '#3a3c43').replace(/#00000018/g, '#ffffff14').replace(/#2b2520|#9a5a50/g, '#5d6069').replace(/fill="#fff"/g, 'fill="#5d6069"');
   let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="DejaVu Sans, Arial, sans-serif">
   <defs><filter id="g1" x="-2" y="-2" width="5" height="5"><feGaussianBlur stdDeviation="10"/></filter><filter id="g2" x="-2" y="-2" width="5" height="5"><feGaussianBlur stdDeviation="24"/></filter></defs><rect width="${W}" height="${H}" fill="${BG}"/>`;
-  s += `<g transform="translate(0,${OY})">${frontBody(CX, p.sex)}</g>` + nameHead(CX, p, lang).replace(/#1f2a4a/g, '#f1ecdf').replace(/#7a4f1e/g, '#e8b866');
+  const band = ageBand(p.date, day);
+  s += `<g transform="translate(0,${OY})">${frontBody(CX, p.sex, band)}</g>` + nameHead(CX, p, lang).replace(/#1f2a4a/g, '#f1ecdf').replace(/#7a4f1e/g, '#e8b866');
   const words = (k, y) => { const ls = FIGW[lang]?.[k] || [L[k]]; return ls.map((x, i) => `<text x="36" y="${y + 10 + (i - (ls.length - 1) / 2) * 33}" font-size="30" fill="${MUTE}" text-anchor="start">${x}</text>`).join(''); };
   st.forEach((r, k) => {
-    const c = COL[k], x = CX, y = CHP[k][1] + OY;
-    s += glowDot(x, y, k, r.pc, r.wt, r.cr, t);
+    const c = COL[k], x = CX, y = CHP[k][1] + OY;   // подписи стоят ровными строками, точка — на своей фигурке (у детей ниже)
+    s += glowDot(x, chp(k, band)[1] + OY, k, r.pc, r.wt, r.cr, t);
     s += `${words(k, y)}<text x="${W - 36}" y="${y + 10}" font-size="30" font-weight="bold" fill="${c}" text-anchor="end">${pctText(r)}</text>`;
   });
   const { tone, up: tup } = figTone(p, day);
@@ -320,10 +344,10 @@ function soloGlowSvg(p, day, { lang = 'ru', t = 0 } = {}) {
 
 // Маленькая фигурка для круга людей: те же чакры, что на крупной (figState, glowDot), справа проценты. Поле 775×718.
 const MINIVB = '276 80 775 718', MINIVBL = '29 80 775 718';   // L — проценты слева от фигурки
-const miniBody = sex => frontBody(540, sex);
+const miniBody = (sex, band = 3) => frontBody(540, sex, band);
 const miniDefs = () => `<defs>${GDEFS}</defs>`;
-const miniDots = (p, day, t = 0) => figState(p, day).map((r, k) => glowDot(540, CHP[k][1], k, r.pc, r.wt, r.cr, t)).join('');
+const miniDots = (p, day, t = 0) => { const band = ageBand(p.date, day); return figState(p, day).map((r, k) => glowDot(540, chp(k, band)[1], k, r.pc, r.wt, r.cr, t)).join(''); };
 const miniPct = (p, day, left) => figState(p, day).map((r, k) => `<text x="${left ? 34 : 1046}" y="${CHP[k][1] + 24}" font-size="62" font-weight="bold" fill="${COL[k]}" text-anchor="${left ? 'start' : 'end'}">${pctText(r).replace(' ', '')}</text>`).join('');
 
-return { pairVizSvg, soloVizSvg, soloGlowSvg, MINIVB, MINIVBL, miniBody, miniDefs, miniDots, miniPct, figTone, figState, CHP, COL, NM, PULSE, beatAt, runAt };
+return { pairVizSvg, soloVizSvg, soloGlowSvg, MINIVB, MINIVBL, miniBody, miniDefs, miniDots, miniPct, figTone, figState, CHP, chp, ageBand, COL, NM, PULSE, beatAt, runAt };
 })();
