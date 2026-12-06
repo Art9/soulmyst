@@ -27,7 +27,7 @@ const CHP = [[4, 712], [44, 624], [44, 502], [42, 400], [30, 284], [50, 190], [8
 // Возраст на этот день → один из 5 образов (владелец 06.12.2026): 0 малыш 0–4, 1 ребёнок 5–12, 2 подросток 13–19, 3 взрослый 20–59, 4 старший 60+.
 // Нет даты — взрослый. Старший — того же роста, с седыми волосами (у женщины — пучок вместо длинных волос).
 const ageBand = (date, day) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(date || '')); if (!m) return 3; const d = new Date(day), mo = d.getUTCMonth() + 1;
-  const a = d.getUTCFullYear() - +m[1] - (mo < +m[2] || (mo === +m[2] && d.getUTCDate() < +m[3]) ? 1 : 0); return a < 0 ? 3 : a <= 4 ? 0 : a <= 12 ? 1 : a <= 19 ? 2 : a <= 59 ? 3 : 4; };
+  const a = d.getUTCFullYear() - +m[1] - (mo < +m[2] || (mo === +m[2] && d.getUTCDate() < +m[3]) ? 1 : 0); return a < 0 ? 0 : a <= 4 ? 0 : a <= 12 ? 1 : a <= 19 ? 2 : a <= 59 ? 3 : 4; };
 // s — рост, h — голова крупнее (у детей), w — ширина тела. Тело сжимается к земле (y=772), голова — от плеч (y=300)
 const AGE = [{ s: .6, h: 1.45, w: 1.14 }, { s: .76, h: 1.2, w: 1 }, { s: .92, h: 1.03, w: .93 }, { s: 1, h: 1, w: 1 }, { s: 1, h: 1, w: 1 }];
 const GND = 772, NCK = 300, GRAY = '#b9b5ad', GRAYD = '#8e9097';
@@ -129,9 +129,10 @@ const RKN = { ru: ['Профан', 'Дилетант', 'Профессионал
   en: ['Uninitiated', 'Dilettante', 'Professional', 'Original', 'Combinator', 'Organizer', 'Concentrator', 'Stimulator', 'Reformer', 'Strategist-Coordinator', 'Messiah', 'Ideologist', 'Oracle'] };
 const VRN = { ru: ['вне варн', 'Шудра', 'Вайшья', 'Кшатрий', 'Брахман'], en: ['outside the varnas', 'Shudra', 'Vaishya', 'Kshatriya', 'Brahmin'] };
 const hasRank = r => r != null && r !== '' && !isNaN(+r) && +r >= 0 && +r <= 12;
-function nameHead(x, p, lang) {
+function nameHead(x, p, lang, day) {
   const L = lang === 'ru' ? 'ru' : 'en', r = +p.rank;
   let s = `<text x="${x}" y="52" font-size="36" font-weight="bold" fill="#1f2a4a" text-anchor="middle">${esc(p.name)}</text>`;
+  if (day && /^\d{4}-\d\d-\d\d/.test(String(p.date || '')) && Date.parse(String(p.date).slice(0, 10)) > +new Date(day)) return s + `<text x="${x}" y="94" font-size="28" font-weight="bold" fill="#7a4f1e" text-anchor="middle">${L === 'ru' ? '👶 ожидается' : '👶 expected'}</text>`;   // ожидаемый малыш
   if (hasRank(p.rank) && !p.hr) s += `<text x="${x}" y="94" font-size="28" font-weight="bold" fill="#7a4f1e" text-anchor="middle">${L === 'ru' ? 'Ранг' : 'Rank'} ${r} · ${VRN[L][Math.ceil(r / 3)]}</text>`
     + `<text x="${x}" y="128" font-size="25" fill="#7a4f1e" text-anchor="middle">${RKN[L][r]}</text>`;
   return s;
@@ -164,7 +165,7 @@ function glowDot(x, y, k, pc, wt, cr, t, ph = 0) {
     + `<circle cx="${x}" cy="${y}" r="${(rr * .4).toFixed(1)}" fill="#fff" fill-opacity="${(act * (.45 + .45 * beat)).toFixed(2)}"/>`
     + (cr ? `<text x="${x + rr + 8}" y="${y - rr}" font-size="24" fill="#e8b866">⚡</text>` : '');
 }
-const headDark = (x, p, lang) => nameHead(x, p, lang).replace(/#1f2a4a/g, INK).replace(/#7a4f1e/g, '#e8b866');
+const headDark = (x, p, lang, day) => nameHead(x, p, lang, day).replace(/#1f2a4a/g, INK).replace(/#7a4f1e/g, '#e8b866');
 
 const G = '#3fbf7f', IC = {
     thick: y => `<line x1="0" y1="${y}" x2="70" y2="${y}" stroke="${G}" stroke-width="26" stroke-linecap="round" stroke-opacity=".9"/>`,
@@ -266,7 +267,7 @@ function pairVizSvg(a, b, flows, day, { lang = 'ru', t = 0, title = '', dbg = nu
   }
   const tone = tt => Math.round(PER.reduce((q, p) => q + pcOf(tt, p), 0) / 7);
   for (const [x, p, tt] of [[LX, a, st.ta], [RX, b, st.tb]]) {
-    s += headDark(x, p, lang);
+    s += headDark(x, p, lang, day);
     s += `<text x="${x}" y="${OY + 830}" font-size="27" fill="#cfc8b8" text-anchor="middle">${lang === 'ru' ? 'Общий фон' : 'Overall tone'}: <tspan font-weight="bold" fill="#fff">${tone(tt)}%</tspan></text>`;
   }
   // legend: real icons from the picture, two columns over the full width
@@ -288,7 +289,7 @@ function soloVizSvg(p, day, { lang = 'ru', t = 0 } = {}) {
   const td = days(day, p.date), w = cw(p.rank);
   let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="DejaVu Sans, Arial, sans-serif">
   <defs><filter id="blur"><feGaussianBlur stdDeviation="7"/></filter></defs><rect width="${W}" height="${H}" fill="#f8f4ea"/>`;
-  s += `<g transform="translate(0,${OY})">${body(CX, p.sex)}</g>` + nameHead(CX + 30, p, lang);
+  s += `<g transform="translate(0,${OY})">${body(CX, p.sex)}</g>` + nameHead(CX + 30, p, lang, day);
   PER.forEach((per, k) => {
     const pc = pcOf(td, per), up = pcOf(td + 1, per) > pc, cr = crit(td, per), wt = w[k], c = COL[k], y = CHP[k][1] + OY, x = CX + CHP[k][0];
     const x0 = x + 34, x1 = x0 + 120 + 300 * pc / 100, lw = 5 + 25 * wt, op = .3 + .65 * pc / 100, wk = pc < 40;
@@ -321,7 +322,7 @@ function soloSketchSvg(p, day, { lang = 'ru', t = 0, style = 'lotus' } = {}) {
   const td = days(day, p.date), w = cw(p.rank);
   let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="DejaVu Sans, Arial, sans-serif">
   <defs><filter id="blur"><feGaussianBlur stdDeviation="7"/></filter><filter id="soft"><feGaussianBlur stdDeviation="4"/></filter></defs><rect width="${W}" height="${H}" fill="#f8f4ea"/>`;
-  s += `<g transform="translate(0,${OY})">${body(CX, p.sex)}</g>` + nameHead(CX + 30, p, lang);
+  s += `<g transform="translate(0,${OY})">${body(CX, p.sex)}</g>` + nameHead(CX + 30, p, lang, day);
   const R = PER.map((per, k) => { const pc = pcOf(td, per); return { k, pc, up: pcOf(td + 1, per) > pc, cr: crit(td, per), wt: w[k], c: COL[k], x: CX + CHP[k][0], y: CHP[k][1] + OY,
     beat: Math.pow(Math.max(0, Math.sin(2 * Math.PI * t / PULSE[k])), 3) }; });
   if (style === 'spine') {
@@ -379,7 +380,7 @@ function soloGlowSvg(p, day, { lang = 'ru', t = 0 } = {}) {
   let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="DejaVu Sans, Arial, sans-serif">
   <defs><filter id="g1" x="-2" y="-2" width="5" height="5"><feGaussianBlur stdDeviation="10"/></filter><filter id="g2" x="-2" y="-2" width="5" height="5"><feGaussianBlur stdDeviation="24"/></filter></defs><rect width="${W}" height="${H}" fill="${BG}"/>`;
   const band = ageBand(p.date, day);
-  s += `<g transform="translate(0,${OY})">${frontBody(CX, p.sex, band)}</g>` + nameHead(CX, p, lang).replace(/#1f2a4a/g, '#f1ecdf').replace(/#7a4f1e/g, '#e8b866');
+  s += `<g transform="translate(0,${OY})">${frontBody(CX, p.sex, band)}</g>` + nameHead(CX, p, lang, day).replace(/#1f2a4a/g, '#f1ecdf').replace(/#7a4f1e/g, '#e8b866');
   const words = (k, y) => { const ls = FIGW[lang]?.[k] || [L[k]]; return ls.map((x, i) => `<text x="36" y="${y + 10 + (i - (ls.length - 1) / 2) * 33}" font-size="30" fill="${MUTE}" text-anchor="start">${x}</text>`).join(''); };
   st.forEach((r, k) => {
     const c = COL[k], x = CX, y = CHP[k][1] + OY;   // подписи стоят ровными строками, точка — на своей фигурке (у детей ниже)
