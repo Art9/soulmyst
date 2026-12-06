@@ -132,7 +132,7 @@ const hasRank = r => r != null && r !== '' && !isNaN(+r) && +r >= 0 && +r <= 12;
 function nameHead(x, p, lang, day) {
   const L = lang === 'ru' ? 'ru' : 'en', r = +p.rank;
   let s = `<text x="${x}" y="52" font-size="36" font-weight="bold" fill="#1f2a4a" text-anchor="middle">${esc(p.name)}</text>`;
-  if (day && /^\d{4}-\d\d-\d\d/.test(String(p.date || '')) && Date.parse(String(p.date).slice(0, 10)) > +new Date(day)) return s + `<text x="${x}" y="94" font-size="28" font-weight="bold" fill="#7a4f1e" text-anchor="middle">${L === 'ru' ? '👶 ожидается' : '👶 expected'}</text>`;   // ожидаемый малыш
+  if (day && /^\d{4}-\d\d-\d\d/.test(String(p.date || '')) && Date.parse(String(p.date).slice(0, 10)) > +new Date(day)) return s + `<text x="${x}" y="94" font-size="28" font-weight="bold" fill="#7a4f1e" text-anchor="middle">${L === 'ru' ? '👶 ещё не родился' : '👶 not born yet'}</text><text x="${x}" y="128" font-size="25" fill="#7a4f1e" text-anchor="middle">${L === 'ru' ? 'сведения приблизительные' : 'figures are approximate'}</text>`;   // ожидаемый малыш
   if (hasRank(p.rank) && !p.hr) s += `<text x="${x}" y="94" font-size="28" font-weight="bold" fill="#7a4f1e" text-anchor="middle">${L === 'ru' ? 'Ранг' : 'Rank'} ${r} · ${VRN[L][Math.ceil(r / 3)]}</text>`
     + `<text x="${x}" y="128" font-size="25" fill="#7a4f1e" text-anchor="middle">${RKN[L][r]}</text>`;
   return s;
