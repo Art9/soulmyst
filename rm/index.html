@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Rhythm Me</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script><script src="backto.js?v=tpgvxj"></script><script src="legend.js?v=tpgyho"></script><script src="tuner.js?v=tplcwm"></script><script src="whose.js?v=tpgu2q"></script><script src="theme.js?v=tpkhmy"></script>
-<script src="astronomy.min.js?v=tp6e25"></script><script src="daydata.js?v=tpkl5q"></script><script src="help.js?v=tpcbbm"></script><script src="daytype.js?v=tp9wl5"></script><script src="dayvar.js?v=tp9vnr"></script><script src="pairday.js?v=tpkl5q"></script><script src="ring.js?v=tphpfs"></script><script src="ringview.js?v=tpleq9"></script><script src="pairviz.js?v=tpleq9"></script>
+<script src="astronomy.min.js?v=tp6e25"></script><script src="daydata.js?v=tpkl5q"></script><script src="help.js?v=tplxz1"></script><script src="daytype.js?v=tp9wl5"></script><script src="dayvar.js?v=tp9vnr"></script><script src="pairday.js?v=tpkl5q"></script><script src="ring.js?v=tphpfs"></script><script src="ringview.js?v=tpleq9"></script><script src="pairviz.js?v=tpleq9"></script>
 <style>
 html,body{margin:0;background:#f8f4ea;color:#1f2a4a;font-family:"DejaVu Sans",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none}
 #wrap{max-width:720px;margin:0 auto;padding:8px 8px 16px}
@@ -582,7 +582,7 @@ function rememberPlace(){ if(GROUP||SH||!window.BACKTO) return ''; const s={t:Da
   if(GROUP&&!EMB&&q.get('wz')){ const b=document.createElement('button'); b.textContent='🌊 Волны на год'; b.onclick=()=>{ location.href='waves.html?v='+(q.get('wv')||'1')+'#'+location.hash.slice(1); }; const v=el('vsw'); v.appendChild(b); v.style.display=''; } }
 // ---- 📅 calendar under the chart: exactly the chart's 21 days, weeks from Monday; cell colour = tone of the day (same as the ▲ marker) ----
 // 🌼 лучший день — белая ромашка (владелец 06.12.2026: без звёздочек): 12 белых лепестков, жёлтая середина
-const DZ=(z=>`<svg class="dz" width="${z}" height="${z}" viewBox="-10 -10 20 20" style="width:${z}px;height:${z}px;display:inline-block;vertical-align:-3px;touch-action:auto" aria-hidden="true">${[...Array(12)].map((_,i)=>`<ellipse cx="0" cy="-5.4" rx="2" ry="4.2" style="fill:#fff;stroke:#a9a28f;stroke-width:.6" transform="rotate(${i*30})"/>`).join('')}<circle r="2.9" style="fill:#f2c230;stroke:#c99a10;stroke-width:.6"/></svg>`)(17);
+const DZ=(z=>`<svg class="dz" width="${z}" height="${z}" viewBox="-10 -10 20 20" style="width:${z}px;height:${z}px;display:inline-block;vertical-align:-3px;touch-action:auto" aria-hidden="true">${[...Array(16)].map((_,i)=>`<ellipse cx="0" cy="-6" rx="1.25" ry="3.8" style="fill:rgb(255,255,255);stroke:#8a7f6a;stroke-width:.4" transform="rotate(${i*22.5})"/>`).join('')}<circle r="2.9" style="fill:#f2c230;stroke:#b8860b;stroke-width:.6"/></svg>`)(17);
 const CALT={ru:{lg:'🟩 подъём · 🟨 середина · 🟥 спад · <span class="zz">⚡</span> напряжённый день · <span class="sw" style="background:var(--rd-calWinHi)"></span> сверху — окно силы · <span class="sw" style="background:var(--rd-calWinLo)"></span> сверху — тишина',st:'<span class="zs">'+DZ+'</span> лучший день — самый высокий общий фон за 2 недели, без напряжения',cy:'<span class="sw" style="background:var(--rd-cycPeriod)"></span> 🩸 снизу — месячные · <span class="sw" style="background:var(--rd-cycOvul)"></span> 🥚 снизу — окно зачатия',tap:'Нажмите на день — он откроется на графике'},
   en:{lg:'🟩 rising · 🟨 middle · 🟥 low · <span class="zz">⚡</span> tense day · <span class="sw" style="background:var(--rd-calWinHi)"></span> on top — power window · <span class="sw" style="background:var(--rd-calWinLo)"></span> on top — quiet',st:'<span class="zs">'+DZ+'</span> best day — the highest background in 2 weeks, no tension',cy:'<span class="sw" style="background:var(--rd-cycPeriod)"></span> 🩸 at the bottom — period · <span class="sw" style="background:var(--rd-cycOvul)"></span> 🥚 at the bottom — fertile window',tap:'Tap a day to open it on the chart'},
   es:{lg:'🟩 subida · 🟨 medio · 🟥 bajada · <span class="zz">⚡</span> día tenso · <span class="sw" style="background:var(--rd-calWinHi)"></span> arriba — ventana de fuerza · <span class="sw" style="background:var(--rd-calWinLo)"></span> arriba — calma',st:'<span class="zs">'+DZ+'</span> mejor día — el fondo más alto en 2 semanas, sin tensión',cy:'<span class="sw" style="background:var(--rd-cycPeriod)"></span> 🩸 abajo — regla · <span class="sw" style="background:var(--rd-cycOvul)"></span> 🥚 abajo — ventana fértil',tap:'Toque un día para abrirlo en el gráfico'},
@@ -590,20 +590,21 @@ const CALT={ru:{lg:'🟩 подъём · 🟨 середина · 🟥 спад 
 const dayPc=d=>GROUP?members.reduce((a,m)=>a+apc(m.t0+d),0)/members.length:apc(t0+d);
 // 🌼 лучший день (один человек, пара, круг): самый высокий общий фон в ±7 днях, среднее ≥52 %, ни у кого ниже 45 %, без ⚡ (≈ раз в месяц). То же правило в боте: bestday.mjs
 const isStar=(d,th)=>{ const m=dayPc(d); if(m<52||(GROUP?members.some(x=>apc(x.t0+d)<45):apc(t0+d)<45)||dayScore(d)>=th) return false; for(let k=-7;k<=7;k++) if(k&&dayPc(d+k)>m) return false; return true; };
-// ---- К5: 🔎 best day (circle: nearest ★ within 2 months) · 📌 notes on days (this phone only, localStorage) ----
-const CK5={ru:{best:d=>DZ+' Лучший день: '+d,none:d=>'До '+d+' лучшего дня нет',note:'📌 Пометка',ph:d=>'Пометка на '+d,save:'Сохранить',del:'Удалить',dots:'Точки под числом — каждый участник: зелёная — подъём, жёлтая — середина, красная — спад'},
-  en:{best:d=>DZ+' Best day: '+d,none:d=>'No best day until '+d,note:'📌 Note',ph:d=>'Note for '+d,save:'Save',del:'Delete',dots:'Dots under the date — each member: green rising, yellow middle, red low'},
-  es:{best:d=>DZ+' Mejor día: '+d,none:d=>'Sin mejor día hasta el '+d,note:'📌 Nota',ph:d=>'Nota para el '+d,save:'Guardar',del:'Borrar',dots:'Puntos bajo la fecha — cada miembro: verde subida, amarillo medio, rojo bajada'},
-  pt:{best:d=>DZ+' Melhor dia: '+d,none:d=>'Sem melhor dia até '+d,note:'📌 Nota',ph:d=>'Nota para '+d,save:'Salvar',del:'Apagar',dots:'Pontos sob a data — cada membro: verde alta, amarelo meio, vermelho baixa'}};
+// ---- К5: 🔎 best day (circle: nearest 🌼 within 2 months) · 📌 notes on days (this phone only, localStorage) ----
+const CK5={ru:{best:(d,w)=>DZ+(w<0?' Лучший день был: ':w>0?' Лучший день будет: ':' Лучший день: ')+d,none:d=>'До '+d+' лучшего дня нет',note:'📌 Пометка',ph:d=>'Пометка на '+d,save:'Сохранить',del:'Удалить',dots:'Точки под числом — каждый участник: зелёная — подъём, жёлтая — середина, красная — спад'},
+  en:{best:(d,w)=>DZ+(w<0?' Best day was: ':w>0?' Next best day: ':' Best day: ')+d,none:d=>'No best day until '+d,note:'📌 Note',ph:d=>'Note for '+d,save:'Save',del:'Delete',dots:'Dots under the date — each member: green rising, yellow middle, red low'},
+  es:{best:(d,w)=>DZ+(w<0?' El mejor día fue: ':w>0?' Próximo mejor día: ':' Mejor día: ')+d,none:d=>'Sin mejor día hasta el '+d,note:'📌 Nota',ph:d=>'Nota para el '+d,save:'Guardar',del:'Borrar',dots:'Puntos bajo la fecha — cada miembro: verde subida, amarillo medio, rojo bajada'},
+  pt:{best:(d,w)=>DZ+(w<0?' O melhor dia foi: ':w>0?' Próximo melhor dia: ':' Melhor dia: ')+d,none:d=>'Sem melhor dia até '+d,note:'📌 Nota',ph:d=>'Nota para '+d,save:'Salvar',del:'Apagar',dots:'Pontos sob a data — cada membro: verde alta, amarelo meio, vermelho baixa'}};
 const iso=d=>new Date(today+d*DAY).toISOString().slice(0,10);
 const NKEY=()=>'sm_nt_'+(GROUP?'c'+(q.get('ci')||members.map(m=>m.b).join('')):((typeof SOLO!=='undefined'&&SOLO&&SOLO.b)||q.get('b')||''));
 let NOTES={}; const loadNotes=()=>{try{NOTES=JSON.parse(localStorage.getItem(NKEY()))||{}}catch(e){NOTES={}}}; loadNotes();
 let NOTEOPEN=false, BEST={};
-// поиск идёт от выбранного дня (куда человек долистал), а если он за краем календаря — от начала видимых 3 недель; 2 месяца вперёд
+// владелец 06.12: сначала лучший день, видимый в 3 неделях на экране (ближайший к отметке, при равенстве — позже); если не виден — ближайший впереди, до 90 дней
+const pickBest=(s,n,sel,isB)=>{ let r=null; for(let d=s;d<s+n;d++) if(isB(d)&&(r==null||Math.abs(d-sel)<Math.abs(r-sel)||(Math.abs(d-sel)===Math.abs(r-sel)&&d>r))) r=d; if(r!=null) return r; const f=sel>=s&&sel<s+n?sel:s; for(let d=s+n;d<=f+90;d++) if(isB(d)) return d; return null; };
 const bestFrom=()=>{ const s=center-BEFORE; return sel>=s&&sel<s+N?sel:s; };
-const bestDay=()=>{ const f=bestFrom(); if(f in BEST) return BEST[f]; const th=thr(TS()); let r=null; for(let d=f;d<=f+90;d++) if(isStar(d,th)){ r=d; break; } return BEST[f]=r; };
+const bestDay=()=>{ const s=center-BEFORE, k=s+'|'+sel; if(k in BEST) return BEST[k]; const th=thr(TS()); return BEST[k]=pickBest(s,N,sel,d=>isStar(d,th)); };
 function calTools(){ const K=CK5[LG]||CK5.ru, fm=d=>{const t=new Date(today+d*DAY);return t.getUTCDate()+' '+X.mon[t.getUTCMonth()]}, esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
-  let h='<div class="tl">'; { const b=bestDay(); h+=b!=null?`<button id="cbest">${K.best(fm(b))}</button>`:`<button disabled>${K.none(fm(bestFrom()+90))}</button>`; }
+  let h='<div class="tl">'; { const b=bestDay(); h+=b!=null?`<button id="cbest">${K.best(fm(b),Math.sign(b-sel))}</button>`:`<button disabled>${K.none(fm(bestFrom()+90))}</button>`; }
   h+=`<button id="cnote">${K.note}</button></div>`; const cur=NOTES[iso(sel)]||'';
   if(NOTEOPEN) h+=`<div class="nb"><input id="cnin" maxlength="120" placeholder="${esc(K.ph(fm(sel)))}" value="${esc(cur)}"><button id="cnsv">${K.save}</button></div>`;
   else if(cur) h+=`<div class="nt0">📌 ${esc(cur)}</div>`;
@@ -621,7 +622,7 @@ function calDraw(){ const box=el('cal'); if(!box) return; if(WM||EMB){ box.style
   let h=`<div class="ch">📅 ${fm(d0)} – ${fm(d0+N-1)}</div><div class="g">`+[1,2,3,4,5,6,0].map(k=>`<div class="w${k?'':' su'}">${X.wd[k]}</div>`).join('');
   let star=0, cyc=0;
   for(let i=0;i<N;i++){ const d=d0+i, dt=new Date(today+d*DAY), pc=dayPc(d), ic=[];
-    // one icon at most (⚡ or ★ — a ★ day never has ⚡); windows and cycle are coloured edge strips, so nothing overflows the cell
+    // one icon at most (⚡ or 🌼 — a 🌼 day never has ⚡); windows and cycle are coloured edge strips, so nothing overflows the cell
     if(dayScore(d)>=th) ic.push('<span class="zz">⚡</span>');
     if(isStar(d,th)){ ic.push('<span class="zs">'+DZ+'</span>'); star=1; }
     let top='', bot='';
@@ -740,7 +741,7 @@ function waveCard(){ const o=YW[WI]; if(!o){el('wv').innerHTML=WMT.none;return}
   const fm=d=>{const t=new Date(today+d*DAY);return t.getUTCDate()+' '+X.mon[t.getUTCMonth()]}, hi=o.type==='hi';
   let ext=hi?-1:101; for(let d=o.start;d<=o.end;d++){const v=apc(t0+d); ext=hi?Math.max(ext,v):Math.min(ext,v);}
   const when=o.end<0?WMT.past:o.start<=0?WMT.now(o.end+1):WMT.in(o.start);
-  el('wv').innerHTML=`<h3>${hi?'✨':'🌙'} ${hz(hi?'wave_hi':'wave_lo',wName(o))}${o.strong?' ★':''}</h3><b>${fm(o.start)} – ${fm(o.end)}</b> · ${WMT.len(o.end-o.start+1)} · ${when}`
+  el('wv').innerHTML=`<h3>${hi?'✨':'🌙'} ${hz(hi?'wave_hi':'wave_lo',wName(o))}${o.strong?(hi?' 🔆':' 💤'):''}</h3><b>${fm(o.start)} – ${fm(o.end)}</b> · ${WMT.len(o.end-o.start+1)} · ${when}`
    +`<div style="margin-top:6px">${WMT.ext(hi,Math.round(ext))}</div>`+(o.conv!=null&&o.conv<o.start?`<div style="margin-top:4px">${hz('porog',WMT.porog(hi,fm(o.conv)))}</div>`:'')+cyWave(o,hi); }
 const CYW={ru:{p:(h,n)=>`🩸 На ${n} дн. этого периода приходятся ваши месячные — `+(h?'силы окна могут ощущаться мягче, а эмоции острее: берите мощь окна для дел головой и общения, без тяжёлых нагрузок.':'тишина и месячные совпадают: особенно бережное время — отдых, тепло, минимум обязательств.'),m:(h,n)=>`🌙 ${n} дн. периода — перед месячными: чувствительность выше, `+(h?'берегите силы от споров и перегрузок.':'тишина может ощущаться глубже — заранее снимите лишнее.'),w:(h,n)=>`🥚 ${n} дн. периода — окно зачатия: энергия и общительность выше.`},
  en:{p:(h,n)=>`🩸 Your period falls on ${n} days of this period — `+(h?'the power may feel softer and emotions sharper: use it for thinking and talking, not heavy loads.':'quiet and period coincide: an especially gentle time — rest, warmth, few obligations.'),m:(h,n)=>`🌙 ${n} days are just before your period: more sensitive, `+(h?'guard your energy from arguments and overload.':'the quiet may feel deeper — clear extras in advance.'),w:(h,n)=>`🥚 ${n} days fall in your fertile window: more energy and sociability.`}};
@@ -790,10 +791,10 @@ if(!GROUP&&!SH&&q.get('b')){
   const ME={n:(LG==='ru'?'Я':LG==='en'?'Me':'Yo'),b:q.get('b'),r:q.get('r'),x:q.get('x')||'',who:(q.get('n')||'').trim()};
   const PL=[ME,...(q.get('p')||'').split('|').map(s=>s.split('~')).filter(a=>a.length>=2&&pd(a[1])!=null).map(([n,b,r,x])=>({n,b,r,x,who:n}))];
   let PI=Math.max(0,Math.min(PL.length-1,+q.get('pi')||0));
-  const TX={ru:{add:'➕ Добавить',all:'☰ Все',find:'Поиск по имени',az:'А–Я',hard:'Сначала трудный день',leg:'🟢 подъём · 🟡 середина · 🔴 спад · ⚠️ переходный день',none:'Никого не нашлось',close:'Закрыть',star:'☆ — закрепить вверху'},
-    en:{add:'➕ Add',all:'☰ All',find:'Search by name',az:'A–Z',hard:'Hard day first',leg:'🟢 rising · 🟡 middle · 🔴 low · ⚠️ transition day',none:'Nobody found',close:'Close',star:'☆ — pin to the top'},
-    es:{add:'➕ Añadir',all:'☰ Todos',find:'Buscar por nombre',az:'A–Z',hard:'Día difícil primero',leg:'🟢 subida · 🟡 medio · 🔴 bajada · ⚠️ día de transición',none:'No se encontró a nadie',close:'Cerrar',star:'☆ — fijar arriba'},
-    pt:{add:'➕ Adicionar',all:'☰ Todos',find:'Buscar pelo nome',az:'A–Z',hard:'Dia difícil primeiro',leg:'🟢 alta · 🟡 meio · 🔴 baixa · ⚠️ dia de transição',none:'Ninguém encontrado',close:'Fechar',star:'☆ — fixar no topo'}}[LG]||null;
+  const TX={ru:{add:'➕ Добавить',all:'☰ Все',find:'Поиск по имени',az:'А–Я',hard:'Сначала трудный день',leg:'🟢 подъём · 🟡 середина · 🔴 спад · ⚠️ переходный день',none:'Никого не нашлось',close:'Закрыть',star:'♡ — закрепить вверху'},
+    en:{add:'➕ Add',all:'☰ All',find:'Search by name',az:'A–Z',hard:'Hard day first',leg:'🟢 rising · 🟡 middle · 🔴 low · ⚠️ transition day',none:'Nobody found',close:'Close',star:'♡ — pin to the top'},
+    es:{add:'➕ Añadir',all:'☰ Todos',find:'Buscar por nombre',az:'A–Z',hard:'Día difícil primero',leg:'🟢 subida · 🟡 medio · 🔴 bajada · ⚠️ día de transición',none:'No se encontró a nadie',close:'Cerrar',star:'♡ — fijar arriba'},
+    pt:{add:'➕ Adicionar',all:'☰ Todos',find:'Buscar pelo nome',az:'A–Z',hard:'Dia difícil primeiro',leg:'🟢 alta · 🟡 meio · 🔴 baixa · ⚠️ dia de transição',none:'Ninguém encontrado',close:'Fechar',star:'♡ — fixar no topo'}}[LG]||null;
   const tx=TX||{add:'➕ Добавить',all:'☰ Все',find:'Поиск',az:'А–Я',hard:'Сначала трудный день',leg:'',none:'—',close:'×',star:''};
   const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'), key=p=>p.n+'~'+p.b;
   // favourites and recently opened people are kept on the phone only (localStorage), never sent anywhere
@@ -801,7 +802,7 @@ if(!GROUP&&!SH&&q.get('b')){
   let FAV=ls('fav',[]), REC=ls('rec',[]); const REC0=REC.slice();   // chip order uses the list as it was on opening, so chips don't jump while tapping
   const MAXCHIPS=3;
   const st=p=>{const t=(today-pd(p.b))/DAY,pc=Math.round(apc(t)),cr=P.filter(x=>crit(t,x)).length;return {pc,cr,e:pc>=60?'🟢':pc>=40?'🟡':'🔴'}};
-  // chips next to «Я»: ONLY ★ favourites; more than MAXCHIPS → the most recently opened favourites first, then newest star
+  // chips next to «Я»: ONLY ❤️ favourites; more than MAXCHIPS → the most recently opened favourites first, then newest star
   const chipIdx=()=>{ const out=[0], ix=k=>PL.findIndex(p=>key(p)===k), fav=FAV.map(ix).filter(i=>i>0);
     const rank=i=>{const r=REC0.indexOf(key(PL[i]));return r<0?1e6+fav.indexOf(i):r};
     fav.slice().sort((a,b)=>rank(a)-rank(b)).slice(0,MAXCHIPS).forEach(i=>{if(!out.includes(i))out.push(i)}); return out; };
@@ -828,7 +829,7 @@ if(!GROUP&&!SH&&q.get('b')){
     let rows=PL.map((p,i)=>({p,i,s:st(p),f:FAV.includes(key(p))})).filter(r=>!qs||r.p.n.toLowerCase().includes(qs)||(r.p.who||'').toLowerCase().includes(qs));
     const az=(a,b)=>a.p.n.localeCompare(b.p.n,LG);
     rows.sort((a,b)=>(a.i===0?-1:b.i===0?1:0)||(b.f-a.f)||(SORT==='hard'?(b.s.cr-a.s.cr)||(a.s.pc-b.s.pc):0)||az(a,b));
-    el('plist').innerHTML=rows.length?rows.map(r=>`<div class="pr${r.i===PI?' on':''}" data-i="${r.i}">${r.i===0?'<span class="pf">👤</span>':`<span class="pf" data-f="${r.i}">${r.f?'★':'☆'}</span>`}<span class="pn">${esc(r.p.n)}<small>${r.p.b.split('-').reverse().join('.')}</small></span><span class="pt">${r.s.cr?'⚠️ ':''}${r.s.e} ${r.s.pc}%</span></div>`).join(''):`<div class="pg">${tx.none}</div>`;
+    el('plist').innerHTML=rows.length?rows.map(r=>`<div class="pr${r.i===PI?' on':''}" data-i="${r.i}">${r.i===0?'<span class="pf">👤</span>':`<span class="pf" data-f="${r.i}">${r.f?'❤️':'♡'}</span>`}<span class="pn">${esc(r.p.n)}<small>${r.p.b.split('-').reverse().join('.')}</small></span><span class="pt">${r.s.cr?'⚠️ ':''}${r.s.e} ${r.s.pc}%</span></div>`).join(''):`<div class="pg">${tx.none}</div>`;
     el('plist').querySelectorAll('.pr').forEach(d=>d.onclick=ev=>{ const f=ev.target.closest('[data-f]');
       if(f){ const k=key(PL[+f.dataset.f]); FAV=FAV.includes(k)?FAV.filter(x=>x!==k):[k,...FAV]; lsw('fav',FAV); try{Telegram.WebApp.HapticFeedback.selectionChanged()}catch(e){} renderList(); chips(); return; }
       closeSheet(); pickPerson(+d.dataset.i); }); }
