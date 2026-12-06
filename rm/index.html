@@ -520,10 +520,12 @@ function armGW(){ wigOnView('gm','#bio .gm','#bio .gm:not([open]) .gi'); if(!PDO
 const GBH={ru:'Каждый в круге в этот день',en:'Everyone in the circle this day',es:'Cada uno del círculo este día',pt:'Cada um do círculo neste dia'};
 const PDB={ru:['💞 Как вы взаимодействуете в этот день','Свернуть описание'],en:['💞 How you interact this day','Hide'],es:['💞 Cómo interactúan este día','Ocultar'],pt:['💞 Como vocês interagem neste dia','Ocultar']};
 let PDOPEN=false; const PDH={ru:'Нажмите — нюансы обмена по каждой чакре',en:'Tap — chakra-by-chakra details',es:'Toque — detalles por cada chakra',pt:'Toque — detalhes por chakra'};
+const SELI=()=>{ const w=GROUP&&TN()?tst().who:[]; return w.length?w:members.map((_,i)=>i); };   // кого выбрали вверху («Кого смотрим»): остальные не показываются ни в списке, ни в описании взаимодействия (владелец 06.12)
 function pdHtml(dd){ try{ const esc=x=>String(x).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]), mi=q.get('mi'), mn=q.get('mn');
-    const ps=members.map((m,i)=>({name:esc(mi!=null&&+mi===i&&mn?mn:m.n),date:m.b,rank:m.r,hr:HR.includes(i)})), day=today+dd*DAY, ct=q.get('ct')||'other';
+    const SI=SELI(), ps=members.map((m,i)=>({name:esc(mi!=null&&+mi===i&&mn?mn:m.n),date:m.b,rank:m.r,hr:HR.includes(i)})).filter((_,i)=>SI.includes(i)), day=today+dd*DAY, ct=q.get('ct')||'other';
+    if(ps.length<2) return '<div style="background:#faf5ff;border:1px solid #e3d3f0;border-radius:10px;padding:10px 12px;margin-bottom:8px">Выберите вверху хотя бы двоих — тогда здесь будет описание, как они взаимодействуют.</div>';
     const FL={a:'a→b',b:'b→a',p:'both+',m:'both−'}, fl=(q.get('fl')||'').split('').map(c=>FL[c]||null);
-    const t=ps.length===2?PD.pairDayText(ps[0],ps[1],fl.length===7?fl:null,ct,day):PD.groupDayText(ps,ct,day,esc(q.get('cn')||''));
+    const t=ps.length===2?PD.pairDayText(ps[0],ps[1],fl.length===7&&members.length===2?fl:null,ct,day):PD.groupDayText(ps,ct,day,esc(q.get('cn')||''));
     return '<div style="background:#faf5ff;border:1px solid #e3d3f0;border-radius:10px;padding:10px 12px;margin-bottom:8px;line-height:1.45">'+t.replace(/\n/g,'<br>')+'</div>'; }catch(e){ return ''; } }
 const UPT={ru:'▲ Свернуть',en:'▲ Collapse',es:'▲ Contraer',pt:'▲ Recolher'}, upBtn=(js)=>`<button class="upbtn" onclick="${js}">${UPT[LG]||UPT.en}</button>`;   // a collapse button at the END of every opened block
 function gmUp(b){ const d=b.closest('details'); d.open=false; d.scrollIntoView({behavior:'smooth',block:'center'}); }
@@ -565,7 +567,7 @@ function svTick(ts){ const box=document.getElementById('svz');
   setTimeout(()=>requestAnimationFrame(svTick),66); }
 if(typeof PV!=='undefined'&&!GROUP) requestAnimationFrame(svTick);
 function groupBioHtml(dd){ const keep=t0; let h=(typeof PD!=='undefined'?`<button id="pdb" class="pdbtn" onclick="pdToggle()"><span>${(PDB[LG]||PDB.en)[PDOPEN?1:0]}${PDOPEN?'':`<small>${(PDH[LG]||PDH.en)}</small>`}</span><span class="ch">${PDOPEN?'▲':'▼'}</span></button>`+(PDOPEN?pdHtml(dd)+upBtn('pdToggle()'):''):'')+`<h3>${GBH[LG]||GBH.en}</h3>`;
-  try{ members.forEach((m,i)=>{ t0=m.t0; const pc=Math.round(apc(t0+dd)), e=pc>=60?'🟢':pc>=40?'🟡':'🔴', cr=P.some(p=>crit(t0+dd,p))?' ⚠️':'';
+  try{ const SI=SELI(); members.forEach((m,i)=>{ if(!SI.includes(i)) return; t0=m.t0; const pc=Math.round(apc(t0+dd)), e=pc>=60?'🟢':pc>=40?'🟡':'🔴', cr=P.some(p=>crit(t0+dd,p))?' ⚠️':'';
     const body=bioHtml(dd).replace(/<h3>.*?<\/h3>/,''), rows=P.map((p,k)=>{const w=m.w[k]??1;return `<div class="rt" style="margin-top:6px;opacity:${w<.3?.72:w<.7?.86:1}"><span style="display:inline-block;width:10px;height:10px;border-radius:5px;background:${COL[k]};margin-right:6px"></span><b>${X.n[k][0]}</b>${X.act?` <span style="font-size:12px;color:#5a544a">(${X.act(w)})</span>`:''} — ${rText(k,dd)}</div>`}).join('');   // all rhythms; low-activity ones paler (potential, not removed)
     h+=`<details class="gm"><summary><span class="gt"><b>👤 ${String(m.n).replace(/</g,'&lt;')}</b> — ${e} ${pc}%${cr}<small>${GHINT[LG]||GHINT.en}</small></span><span class="gi">▼</span></summary><div class="gb"><div style="margin-top:2px">${body}</div>${rows}${upBtn('gmUp(this)')}</div></details>`; }); }
   finally{ t0=keep; }
