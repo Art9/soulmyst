@@ -699,7 +699,7 @@ const GBN={ru:{pair:'общий фон пары',family:'общий фон се�
 const groupName=()=>(GBN[LG]||GBN.en)[members.length===2?'pair':q.get('ct')==='family'?'family':'other'];
 function groupBold(){ let s=''; const lo=center-BEFORE, hi=lo+N-1;
   if(EMB) try{ parent.postMessage({t:'bold',on:true},'*') }catch(e){}
-  const g=TN()?d=>TUNER.mean(tval,null,TNN,tst().on,d):d=>members.reduce((a,m)=>a+avg7(m.t0+d),0)/members.length, pts=[];   // следует выбору чакр и зон (владелец 06.12): выключили чакру — она уходит и из общего фона
+  const g=TN()?d=>tmean(d):d=>members.reduce((a,m)=>a+avg7(m.t0+d),0)/members.length, pts=[];   // следует выбору чакр и зон (владелец 06.12): выключили чакру — она уходит и из общего фона
   for(let d=lo-.5;d<=hi+.5+1e-9;d+=.125) pts.push(x(d).toFixed(1)+','+y(g(d)).toFixed(1));
   s+=`<polyline points="${pts.join(' ')}" fill="none" stroke="#f8f4ea" stroke-width="16" stroke-linejoin="round"/><polyline points="${pts.join(' ')}" fill="none" stroke="#1f2a4a" stroke-width="9" stroke-linejoin="round"/>`;
   s+=`<circle cx="${x(sel)}" cy="${y(g(sel))}" r="13" fill="#1f2a4a" stroke="#fff" stroke-width="4"/>`;
