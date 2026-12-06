@@ -6,7 +6,7 @@
 <meta name="twitter:card" content="summary_large_image"><meta name="description" content="7 ритмов, совместимость, переходные дни и окна силы: посмотрите, что происходит с вами в выбранный день.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Rhythm Me</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script><script src="backto.js?v=tpgvxj"></script><script src="legend.js?v=tpgyho"></script><script src="tuner.js?v=tplcwm"></script><script src="whose.js?v=tpgu2q"></script><script src="theme.js?v=tpkhmy"></script>
+<script src="https://telegram.org/js/telegram-web-app.js"></script><script src="backto.js?v=tpgvxj"></script><script src="legend.js?v=tpgyho"></script><script src="tuner.js?v=tpn7fc"></script><script src="whose.js?v=tpgu2q"></script><script src="theme.js?v=tpkhmy"></script>
 <script src="astronomy.min.js?v=tp6e25"></script><script src="daydata.js?v=tpkl5q"></script><script src="help.js?v=tplxz1"></script><script src="daytype.js?v=tp9wl5"></script><script src="dayvar.js?v=tp9vnr"></script><script src="pairday.js?v=tpkl5q"></script><script src="ring.js?v=tphpfs"></script><script src="ringview.js?v=tpmacd"></script><script src="pairviz.js?v=tpmacd"></script>
 <style>
 html,body{margin:0;background:#f8f4ea;color:#1f2a4a;font-family:"DejaVu Sans",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none}
@@ -200,28 +200,31 @@ const SUPL={ru:['⚡ День повышенного напряжения — м
  en:['⚡ Elevated-tension day — many rhythms in sensitive zones','⚡⚡ High-tension day — unusually many coincidences in sensitive zones','⚡⚡⚡ Peak-tension day — one of the hardest of the year'],
  es:['⚡ Día de tensión elevada — muchos ritmos en zonas sensibles','⚡⚡ Día de alta tensión — coincidencias inusualmente numerosas en zonas sensibles','⚡⚡⚡ Día de tensión máxima — uno de los más difíciles del año'],
  pt:['⚡ Dia de tensão elevada — muitos ritmos em zonas sensíveis','⚡⚡ Dia de alta tensão — coincidências incomumente numerosas em zonas sensíveis','⚡⚡⚡ Dia de tensão máxima — um dos mais difíceis do ano']};
-let TH=null,ARR=null;function thr(ts){if(TH!=null)return TH;const arr=[];for(let d=-365;d<=365;d++)arr.push(score(ts.map(t=>t+d)));arr.sort((a,b)=>a-b);ARR=arr;TH=Math.max(arr[Math.floor(arr.length*.90)],ts.length===1?3:1);return TH;}
+let TH=null,ARR=null,THK='';function thr(ts){if(TH!=null&&THK===TSK())return TH;THK=TSK();const arr=[];for(let d=-365;d<=365;d++)arr.push(score(ts.map(t=>t+d)));arr.sort((a,b)=>a-b);ARR=arr;TH=Math.max(arr[Math.floor(arr.length*.90)],ts.length===1?3:1);return TH;}
 
 // ---- waves (same as waves.mjs on the server): Окно силы avg>=70 / Период тишины avg<=30, min 3 days ----
 const WV={HI:70,TOP:80,LO:30,BOT:20,MIN:3}, apc=t=>(avg7(t)+1)*50+cyAvgD(t);
-function windows(t0,from,to){const out=[];let d=from-20;while(apc(t0+d)>=WV.HI||apc(t0+d)<=WV.LO)d--;
+function windows(t0,from,to,A=apc){const apc=A,out=[];let d=from-20;while(apc(t0+d)>=WV.HI||apc(t0+d)<=WV.LO)d--;
   for(;d<=to;d++){const a=apc(t0+d),type=a>=WV.HI?'hi':a<=WV.LO?'lo':null;if(!type)continue;const inW=v=>type==='hi'?v>=WV.HI:v<=WV.LO;
     let e=d,ext=a;while(inW(apc(t0+e+1))){e++;ext=type==='hi'?Math.max(ext,apc(t0+e)):Math.min(ext,apc(t0+e));}
     let c=d;while(type==='hi'?apc(t0+c)>50:apc(t0+c)<50)c--;if(Math.abs(apc(t0+c+1)-50)<Math.abs(apc(t0+c)-50))c++;
     if(e>=from&&e-d+1>=WV.MIN)out.push({type,start:d,end:e,conv:c,strong:type==='hi'?ext>=WV.TOP:ext<=WV.BOT});d=e;}return out;}
-function jointW(ts,from,to){const ws=ts.map(t=>windows(t,from,to)),out=[];for(const type of['hi','lo']){let s=null;for(let d=from;d<=to+1;d++){const all=d<=to&&ws.every(w=>w.some(o=>o.type===type&&o.start<=d&&d<=o.end));if(all&&s==null)s=d;if(!all&&s!=null){out.push({type,start:s,end:d-1,conv:null});s=null;}}}return out;}
+function jointW(ts,from,to,As){const ws=ts.map((t,i)=>windows(t,from,to,As?As[i]:apc)),out=[];for(const type of['hi','lo']){let s=null;for(let d=from;d<=to+1;d++){const all=d<=to&&ws.every(w=>w.some(o=>o.type===type&&o.start<=d&&d<=o.end));if(all&&s==null)s=d;if(!all&&s!=null){out.push({type,start:s,end:d-1,conv:null});s=null;}}}return out;}
 const WVT={ru:{hi:'Окно силы',top:'Пик раскрытия',lo:'Период тишины',deep:'глубокий Период тишины',cv:{hi:n=>`↗ Порог силы — общий фон переходит в фазу силы, через ${n} дн. начинается Окно силы`,lo:n=>`↘ Порог тишины — общий фон переходит в фазу тишины, через ${n} дн. начинается Период тишины`},in:n=>`через ${n} дн.`,jt:'у всех в круге'},
  en:{hi:'Power window',top:'Peak of opening',lo:'Quiet period',deep:'Deep quiet period',cv:{hi:n=>`↗ Power threshold — the overall background enters the power phase; the power window begins in ${n} d`,lo:n=>`↘ Quiet threshold — the overall background enters the quiet phase; the quiet period begins in ${n} d`},in:n=>`in ${n} d`,jt:'for everyone in the circle'},
  es:{hi:'Ventana de fuerza',top:'Pico de apertura',lo:'Período de calma',deep:'Período de calma profundo',cv:{hi:n=>`↗ Umbral de fuerza — el fondo general entra en la fase de fuerza; la ventana de fuerza empieza en ${n} d`,lo:n=>`↘ Umbral de calma — el fondo general entra en la fase de calma; el período de calma empieza en ${n} d`},in:n=>`en ${n} d`,jt:'para todo el círculo'},
  pt:{hi:'Janela de força',top:'Pico de abertura',lo:'Período de calma',deep:'Período de calma profundo',cv:{hi:n=>`↗ Limiar de força — o fundo geral entra na fase de força; a janela de força começa em ${n} d`,lo:n=>`↘ Limiar de calma — o fundo geral entra na fase de calma; o período de calma começa em ${n} d`},in:n=>`em ${n} d`,jt:'para todo o círculo'}}[q.get('l')]||null;
-let WINS=null,WC=0;const wins=()=>{if(WINS&&Math.abs(center-WC)<=300)return WINS;WC=center;return WINS=(GROUP?jointW(members.map(m=>m.t0),WC-400,WC+400):windows(t0,WC-400,WC+400))};   // re-centred when the user jumps far away
+let WINS=null,WC=0,WK='';const wins=()=>{if(WINS&&WK===TSK()&&Math.abs(center-WC)<=300)return WINS;WC=center;WK=TSK();const I=SELI(),A=i=>{if(!TON())return apc;const t=GROUP?members[i].t0:t0;return x=>pcI(i,x-t)};return WINS=(GROUP?jointW(I.map(i=>members[i].t0),WC-400,WC+400,I.map(A)):windows(t0,WC-400,WC+400,A(0)))};   // re-centred when the user jumps far away; окна — по выбранным людям и чакрам   // re-centred when the user jumps far away
 const winAt=d=>wins().find(o=>o.start<=d&&d<=o.end), wName=o=>{const W=WVT||{hi:'Окно силы',top:'Пик раскрытия',lo:'Период тишины',deep:'глубокий Период тишины'};return o.type==='hi'?(o.strong?W.top:W.hi):(o.strong?W.deep:W.lo)};
-const TS=()=>GROUP?members.map(m=>m.t0):[t0];
-const WS=()=>GROUP?members.map(m=>m.w):[MYW];
+const TS=()=>GROUP?SELI().map(i=>members[i].t0):[t0];   // ⚡ и «Напряжённость в круге» — по выбранным людям
+const WS=()=>GROUP?SELI().map(i=>TMSK(members[i].w)):[TMSK(MYW)];   // выключенная чакра не даёт напряжения (владелец 06.12)
 const dayScore=d=>score(TS().map(t=>t+d));
 // «Кого смотрим · Что смотрим» (tuner.js): пока только русский язык; на «Волнах» и в чужой ссылке прежний вид
 const TKEY='sm_tun_'+(GROUP?(q.get('ci')||'g'):'me'), TN=()=>(q.get('l')||'ru')==='ru'&&!SH&&!WM&&typeof TUNER!=='undefined', TNN=GROUP?members.length:1;
 let TST=null; const tst=()=>{ if(!TST){ let o=null; try{ o=JSON.parse(localStorage.getItem(TKEY)); }catch(e){} if(o&&GROUP&&o.m!==members.map(m=>m.n).join('|')) o={...o,who:TUNER.start(TNN).who}; TST=TUNER.load(o,TNN); } return TST; };
+const SELI=()=>{ const w=GROUP&&TN()?tst().who:[]; return w.length?w:members.map((_,i)=>i); };   // кого выбрали вверху («Кого смотрим»): остальные не показываются ни в списке, ни в описании взаимодействия, не входят в расчёты (владелец 06.12)
+const TON=()=>TN()&&tst().on.length<7?tst().on:null, TMSK=w=>{ const o=TON(); return o?w.map((v,k)=>o.includes(k)?v:0):w; }, TSK=()=>TN()?SELI().join(',')+'|'+tst().on.join(','):'';   // выбранные чакры; ключ выбора сбрасывает кэши ⚡, окон и 🌼
+const pcI=(i,d)=>TON()?(TUNER.mean(tval,GROUP?i:0,TNN,TON(),d)+1)*50:apc((GROUP?members[i].t0:t0)+d);   // фон человека в % по выбранным чакрам (все чакры — как раньше, с циклом)
 const tval=(i,k,d)=>GROUP?val(members[i].t0+d,P[k]):k<2?cySoft(val(t0+d,P[k]),cyShift(d,k)):val(t0+d,P[k]);
 const tmean=(d,ks)=>TUNER.mean(tval,tst().who.length?tst().who:null,TNN,ks||tst().on,d);
 const tunKeep=()=>{ if(TST&&TST.ts) try{ localStorage.setItem(TKEY,JSON.stringify({...TST,ts:Date.now(),m:GROUP?members.map(m=>m.n).join('|'):''})); }catch(e){} }; addEventListener('pagehide',tunKeep); document.addEventListener('visibilitychange',()=>{ if(document.hidden) tunKeep(); });   // 15 минут считаем от ухода со страницы
@@ -375,7 +378,7 @@ function draw(){
   s+=`<rect x="${L}" y="${TT}" width="${R-L}" height="${B-TT+80}" fill="none" stroke="#a8863a" stroke-width="1.5" rx="4"/>`;
   // markers under the dates: coloured ▲ = selected day (green/yellow/red by the day's tone), grey ▵ = today
   { const tri=(d,f,st)=>`<path d="M${x(d)} ${B+86}L${x(d)+17} ${B+114}L${x(d)-17} ${B+114}Z" fill="${f}" stroke="${st}" stroke-width="3" stroke-linejoin="round"/>`;
-    const pcD=GROUP?members.reduce((a,m)=>a+apc(m.t0+sel),0)/members.length:apc(t0+sel);
+    const pcD=dayPc(sel);
     if(sel!==0&&0>=center-BEFORE&&0<center-BEFORE+N) s+=tri(0,'none','#9a9385');
     s+=tri(sel,PL.tone[pcD>=60?0:pcD>=40?1:2],'#fff'); }
   if(!WM&&!EMB){ const dt=new Date(today+sel*DAY), tx='◆ '+dt.getUTCDate()+' '+X.mon[dt.getUTCMonth()].slice(0,3)+', '+X.wd[dt.getUTCDay()], wv=tx.length*18+30, cx=Math.max(L+wv/2+2,Math.min(R-wv/2-2,x(sel)));   // ◆ label of the chosen day; drag the finger to move it
@@ -397,11 +400,11 @@ function draw(){
   { const sc=dayScore(sel), sup=sc>=thr(TS()), zl=(t,nm,w)=>states(t).filter(o=>w[o.k]>=.3).map(o=>`${nm?nm.replace(/</g,'&lt;')+': ':''}${hz('r'+o.k,X.n[o.k][0])} — ${hz(o.z,X.zn[o.z])} (${o.v}%)`);
     const TW=TN()&&GROUP?tst().who:[], TO=TN()?tst().on:null, zl2=(t,nm,w)=>zl(t,nm,TO?w.map((v,k)=>TO.includes(k)?v:0):w), lines=GROUP?members.flatMap((m,i)=>!TW.length||TW.includes(i)?zl2(m.t0+sel,m.n,m.w):[]):zl(t0+sel,'',TO?MYW.map((v,k)=>TO.includes(k)?v:0):MYW);   // нижний блок следует выбору людей и чакр (владелец 06.12)
     const W=WVT||{cv:{hi:n=>'↗ Порог силы',lo:n=>'↘ Порог тишины'},in:n=>`через ${n} дн.`,jt:''}, fm=d=>{const t=new Date(today+d*DAY);return t.getUTCDate()+' '+X.mon[t.getUTCMonth()]}, cw=winAt(sel), nw=wins().find(o=>o.start>sel&&o.start-sel<=30);
-    const wl=(cw?`<div style="background:${cw.type==='hi'?PL.winStripHi:PL.winStripLo};color:#fff;border-radius:8px;padding:8px;margin:6px 0;font-weight:bold">${cw.type==='hi'?'✨':'🌙'} ${wName(cw)}${GROUP?' '+W.jt:''}: ${fm(cw.start)} – ${fm(cw.end)}</div>`:'')
+    const wl=(cw?`<div style="background:${cw.type==='hi'?PL.winStripHi:PL.winStripLo};color:#fff;border-radius:8px;padding:8px;margin:6px 0;font-weight:bold">${cw.type==='hi'?'✨':'🌙'} ${wName(cw)}${TN()&&TUNER.part(tst(),TNN)?' для выбранных людей и чакр':GROUP?' '+W.jt:''}: ${fm(cw.start)} – ${fm(cw.end)}</div>`:'')
       +((cv=>cv?`<div style="color:#7a5c00;font-weight:bold;margin:4px 0">${hz('porog',(W.cv[cv.type]||W.cv.hi)(cv.start-sel))}</div>`:'')(wins().find(o=>o.conv===sel&&o.start>sel)))
 ;
     el('sum').innerHTML=wl+(sup?(v=>`<div data-h="sup" style="background:${['#e07b1a','#c0392b','#7a1212'][v]};color:#fff;border-radius:8px;padding:8px;margin:6px 0;font-weight:bold">${(SUPL[LG]||SUPL.en)[v]}</div>`)(DAYTYPE.level(sc,ARR,thr(TS()))-3):'')
-      +(GROUP?`<div><b>${hz('tension',X.cntG(DTL().lvl[DAYTYPE.level(sc,ARR,thr(TS()))].replace(/^.*?: /,'')))}</b></div>`+(lines.length?`<div style="font-size:14px;color:#5a4a2a;margin-top:4px">${lines.join('<br>')}</div>`:''):(r=>`<div style="font-size:17px"><b>${r.title}</b></div>`+(r.rhythms?`<div style="font-size:15px;margin-top:3px">${r.rhythms}</div>`:'')+`<div style="font-size:13px;color:#7a7468;margin-top:2px">${hz('phase',r.phase)}</div><div style="text-align:left;font-size:15px;line-height:1.45;margin-top:6px">${r.parts.map(t=>`<p style="margin:5px 0">${t}</p>`).join('')}</div>`)(DAYTYPE.describe(t0+sel,MYW,DAYTYPE.level(sc,ARR,thr(TS())),LG,hz)))
+      +(GROUP?`<div><b>${hz('tension',X.cntG(DTL().lvl[DAYTYPE.level(sc,ARR,thr(TS()))].replace(/^.*?: /,'')))}</b></div>`+(lines.length?`<div style="font-size:14px;color:#5a4a2a;margin-top:4px">${lines.join('<br>')}</div>`:''):(r=>`<div style="font-size:17px"><b>${r.title}</b></div>`+(r.rhythms?`<div style="font-size:15px;margin-top:3px">${r.rhythms}</div>`:'')+`<div style="font-size:13px;color:#7a7468;margin-top:2px">${hz('phase',r.phase)}</div><div style="text-align:left;font-size:15px;line-height:1.45;margin-top:6px">${r.parts.map(t=>`<p style="margin:5px 0">${t}</p>`).join('')}</div>`)(DAYTYPE.describe(t0+sel,WS()[0],DAYTYPE.level(sc,ARR,thr(TS())),LG,hz)))
       +(GROUP&&!TN()&&tab!==-2?`<div style="margin-top:6px">${X.spread}: ${Math.max(...pcs)-Math.min(...pcs)}%</div>`:''); }
   dayCards();
   if(GROUP&&window.LEGEND&&!TN()){ let k=el('lkey'); if(!k){ k=document.createElement('div'); k.id='lkey'; k.style.cssText='margin:4px 6px 8px;padding:7px 8px;border:1px solid #a8863a;border-radius:10px;text-align:center'; el('tabs').after(k); }
@@ -520,7 +523,6 @@ function armGW(){ wigOnView('gm','#bio .gm','#bio .gm:not([open]) .gi'); if(!PDO
 const GBH={ru:'Каждый в круге в этот день',en:'Everyone in the circle this day',es:'Cada uno del círculo este día',pt:'Cada um do círculo neste dia'};
 const PDB={ru:['💞 Как вы взаимодействуете в этот день','Свернуть описание'],en:['💞 How you interact this day','Hide'],es:['💞 Cómo interactúan este día','Ocultar'],pt:['💞 Como vocês interagem neste dia','Ocultar']};
 let PDOPEN=false; const PDH={ru:'Нажмите — нюансы обмена по каждой чакре',en:'Tap — chakra-by-chakra details',es:'Toque — detalles por cada chakra',pt:'Toque — detalhes por chakra'};
-const SELI=()=>{ const w=GROUP&&TN()?tst().who:[]; return w.length?w:members.map((_,i)=>i); };   // кого выбрали вверху («Кого смотрим»): остальные не показываются ни в списке, ни в описании взаимодействия (владелец 06.12)
 function pdHtml(dd){ try{ const esc=x=>String(x).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]), mi=q.get('mi'), mn=q.get('mn');
     const SI=SELI(), ps=members.map((m,i)=>({name:esc(mi!=null&&+mi===i&&mn?mn:m.n),date:m.b,rank:m.r,hr:HR.includes(i)})).filter((_,i)=>SI.includes(i)), day=today+dd*DAY, ct=q.get('ct')||'other';
     if(ps.length<2) return '<div style="background:#faf5ff;border:1px solid #e3d3f0;border-radius:10px;padding:10px 12px;margin-bottom:8px">Выберите вверху хотя бы двоих — тогда здесь будет описание, как они взаимодействуют.</div>';
@@ -567,8 +569,8 @@ function svTick(ts){ const box=document.getElementById('svz');
   setTimeout(()=>requestAnimationFrame(svTick),66); }
 if(typeof PV!=='undefined'&&!GROUP) requestAnimationFrame(svTick);
 function groupBioHtml(dd){ const keep=t0; let h=(typeof PD!=='undefined'?`<button id="pdb" class="pdbtn" onclick="pdToggle()"><span>${(PDB[LG]||PDB.en)[PDOPEN?1:0]}${PDOPEN?'':`<small>${(PDH[LG]||PDH.en)}</small>`}</span><span class="ch">${PDOPEN?'▲':'▼'}</span></button>`+(PDOPEN?pdHtml(dd)+upBtn('pdToggle()'):''):'')+`<h3>${GBH[LG]||GBH.en}</h3>`;
-  try{ const SI=SELI(); members.forEach((m,i)=>{ if(!SI.includes(i)) return; t0=m.t0; const pc=Math.round(apc(t0+dd)), e=pc>=60?'🟢':pc>=40?'🟡':'🔴', cr=P.some(p=>crit(t0+dd,p))?' ⚠️':'';
-    const body=bioHtml(dd).replace(/<h3>.*?<\/h3>/,''), rows=P.map((p,k)=>{const w=m.w[k]??1;return `<div class="rt" style="margin-top:6px;opacity:${w<.3?.72:w<.7?.86:1}"><span style="display:inline-block;width:10px;height:10px;border-radius:5px;background:${COL[k]};margin-right:6px"></span><b>${X.n[k][0]}</b>${X.act?` <span style="font-size:12px;color:#5a544a">(${X.act(w)})</span>`:''} — ${rText(k,dd)}</div>`}).join('');   // all rhythms; low-activity ones paler (potential, not removed)
+  try{ const SI=SELI(); members.forEach((m,i)=>{ if(!SI.includes(i)) return; t0=m.t0; const TO=TON(), pc=Math.round(pcI(i,dd)), e=pc>=60?'🟢':pc>=40?'🟡':'🔴', cr=P.some((p,k)=>(!TO||TO.includes(k))&&crit(t0+dd,p))?' ⚠️':'';
+    const body=bioHtml(dd).replace(/<h3>.*?<\/h3>/,''), rows=P.map((p,k)=>{if(TO&&!TO.includes(k)) return ''; const w=m.w[k]??1;return `<div class="rt" style="margin-top:6px;opacity:${w<.3?.72:w<.7?.86:1}"><span style="display:inline-block;width:10px;height:10px;border-radius:5px;background:${COL[k]};margin-right:6px"></span><b>${X.n[k][0]}</b>${X.act?` <span style="font-size:12px;color:#5a544a">(${X.act(w)})</span>`:''} — ${rText(k,dd)}</div>`}).join('');   // all rhythms; low-activity ones paler (potential, not removed)
     h+=`<details class="gm"><summary><span class="gt"><b>👤 ${String(m.n).replace(/</g,'&lt;')}</b> — ${e} ${pc}%${cr}<small>${GHINT[LG]||GHINT.en}</small></span><span class="gi">▼</span></summary><div class="gb"><div style="margin-top:2px">${body}</div>${rows}${upBtn('gmUp(this)')}</div></details>`; }); }
   finally{ t0=keep; }
   return h; }
@@ -598,9 +600,9 @@ const CALT={ru:{lg:'🟩 подъём · 🟨 середина · 🟥 спад 
   en:{lg:'🟩 rising · 🟨 middle · 🟥 low · <span class="zz">⚡</span> tense day · <span class="sw" style="background:var(--rd-calWinHi)"></span> on top — power window · <span class="sw" style="background:var(--rd-calWinLo)"></span> on top — quiet',st:'<span class="zs">'+DZ+'</span> best day — the highest background in 2 weeks, no tension',cy:'<span class="sw" style="background:var(--rd-cycPeriod)"></span> 🩸 at the bottom — period · <span class="sw" style="background:var(--rd-cycOvul)"></span> 🥚 at the bottom — fertile window',tap:'Tap a day to open it on the chart'},
   es:{lg:'🟩 subida · 🟨 medio · 🟥 bajada · <span class="zz">⚡</span> día tenso · <span class="sw" style="background:var(--rd-calWinHi)"></span> arriba — ventana de fuerza · <span class="sw" style="background:var(--rd-calWinLo)"></span> arriba — calma',st:'<span class="zs">'+DZ+'</span> mejor día — el fondo más alto en 2 semanas, sin tensión',cy:'<span class="sw" style="background:var(--rd-cycPeriod)"></span> 🩸 abajo — regla · <span class="sw" style="background:var(--rd-cycOvul)"></span> 🥚 abajo — ventana fértil',tap:'Toque un día para abrirlo en el gráfico'},
   pt:{lg:'🟩 alta · 🟨 meio · 🟥 baixa · <span class="zz">⚡</span> dia tenso · <span class="sw" style="background:var(--rd-calWinHi)"></span> em cima — janela de força · <span class="sw" style="background:var(--rd-calWinLo)"></span> em cima — calma',st:'<span class="zs">'+DZ+'</span> melhor dia — o fundo mais alto em 2 semanas, sem tensão',cy:'<span class="sw" style="background:var(--rd-cycPeriod)"></span> 🩸 embaixo — menstruação · <span class="sw" style="background:var(--rd-cycOvul)"></span> 🥚 embaixo — janela fértil',tap:'Toque num dia para abri-lo no gráfico'}};
-const dayPc=d=>GROUP?members.reduce((a,m)=>a+apc(m.t0+d),0)/members.length:apc(t0+d);
+const dayPc=d=>{ const I=SELI(); return GROUP?I.reduce((a,i)=>a+pcI(i,d),0)/I.length:pcI(0,d); };   // фон дня — по выбранным людям и чакрам (владелец 06.12)
 // 🌼 лучший день (один человек, пара, круг): самый высокий общий фон в ±7 днях, среднее ≥52 %, ни у кого ниже 45 %, без ⚡ (≈ раз в месяц). То же правило в боте: bestday.mjs
-const isStar=(d,th)=>{ const m=dayPc(d); if(m<52||(GROUP?members.some(x=>apc(x.t0+d)<45):apc(t0+d)<45)||dayScore(d)>=th) return false; for(let k=-7;k<=7;k++) if(k&&dayPc(d+k)>m) return false; return true; };
+const isStar=(d,th)=>{ const m=dayPc(d); if(m<52||(GROUP?SELI().some(i=>pcI(i,d)<45):pcI(0,d)<45)||dayScore(d)>=th) return false; for(let k=-7;k<=7;k++) if(k&&dayPc(d+k)>m) return false; return true; };
 // ---- К5: 🔎 best day (circle: nearest 🌼 within 2 months) · 📌 notes on days (this phone only, localStorage) ----
 const CK5={ru:{best:(d,w,pk)=>DZ+(w<0?' Лучший день был: ':w>0?' Лучший день будет: ':' Лучший день: ')+d+(pk?' — пик окна силы':''),none:d=>'До '+d+' лучшего дня нет',note:'📌 Пометка',ph:d=>'Пометка на '+d,save:'Сохранить',del:'Удалить',dots:'Точки под числом — каждый участник: зелёная — подъём, жёлтая — середина, красная — спад'},
   en:{best:(d,w,pk)=>DZ+(w<0?' Best day was: ':w>0?' Next best day: ':' Best day: ')+d+(pk?' — peak of a power window':''),none:d=>'No best day until '+d,note:'📌 Note',ph:d=>'Note for '+d,save:'Save',del:'Delete',dots:'Dots under the date — each member: green rising, yellow middle, red low'},
@@ -613,7 +615,7 @@ let NOTEOPEN=false, BEST={};
 // владелец 06.12: сначала лучший день, видимый в 3 неделях на экране (ближайший к отметке, при равенстве — позже); если не виден — ближайший впереди, до 90 дней
 const pickBest=(s,n,sel,isB)=>{ let r=null; for(let d=s;d<s+n;d++) if(isB(d)&&(r==null||Math.abs(d-sel)<Math.abs(r-sel)||(Math.abs(d-sel)===Math.abs(r-sel)&&d>r))) r=d; if(r!=null) return r; const f=sel>=s&&sel<s+n?sel:s; for(let d=s+n;d<=f+90;d++) if(isB(d)) return d; return null; };
 const bestFrom=()=>{ const s=center-BEFORE; return sel>=s&&sel<s+N?sel:s; };
-const bestDay=()=>{ const s=center-BEFORE, k=s+'|'+sel; if(k in BEST) return BEST[k]; const th=thr(TS()); return BEST[k]=pickBest(s,N,sel,d=>isStar(d,th)); };
+const bestDay=()=>{ const s=center-BEFORE, k=s+'|'+sel+'|'+TSK(); if(k in BEST) return BEST[k]; const th=thr(TS()); return BEST[k]=pickBest(s,N,sel,d=>isStar(d,th)); };
 function calTools(){ const K=CK5[LG]||CK5.ru, fm=d=>{const t=new Date(today+d*DAY);return t.getUTCDate()+'\u00a0'+X.mon[t.getUTCMonth()]}, esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
   let h='<div class="tl">'; { const b=bestDay(); h+=b!=null?`<button id="cbest">${K.best(fm(b),Math.sign(b-sel),wins().some(o=>o.type==='hi'&&o.start<=b&&b<=o.end))}</button>`:`<button disabled>${K.none(fm(bestFrom()+90))}</button>`; }
   h+=`<button id="cnote">${K.note}</button></div>`; const cur=NOTES[iso(sel)]||'';
@@ -640,7 +642,7 @@ function calDraw(){ const box=el('cal'); if(!box) return; if(WM||EMB){ box.style
     const w=winAt(d); if(w) top=w.type==='hi'?PL.calWinHi:PL.calWinLo;
     if(cyOn()){ const c=cyDay(today+d*DAY); if(c){ if(c.n<=c.P){ bot=PL.cycPeriod; cyc=1; ic.push('<span class="zc">🩸</span>'); } else if(c.n>=c.ov-5&&c.n<=c.ov){ bot=PL.cycOvul; cyc=1; ic.push('<span class="zc">🥚</span>'); } } }
     const bg=(top?`linear-gradient(to bottom,${top} 0 10px,transparent 10px),`:'')+(bot?`linear-gradient(to top,${bot} 0 10px,transparent 10px),`:'')+cols[pc>=60?0:pc>=40?1:2];
-    const md=GROUP?'<u class="pd">'+members.map(m=>{const v=apc(m.t0+d);return `<em style="background:${PL.tone[v>=60?0:v>=40?1:2]}"></em>`}).join('')+'</u>':'', nt=NOTES[iso(d)]?' pn':'';   // 👥 one dot per member (their own tone) · 📌 corner mark for a note
+    const md=GROUP?'<u class="pd">'+SELI().map(i=>{const v=pcI(i,d);return `<em style="background:${PL.tone[v>=60?0:v>=40?1:2]}"></em>`}).join('')+'</u>':'', nt=NOTES[iso(d)]?' pn':'';   // 👥 one dot per member (their own tone) · 📌 corner mark for a note
     h+=`<div class="c${d===0?' t':''}${d===sel?' s':''}${dt.getUTCDay()===0?' su':''}${nt}${GROUP?' gp':''}" data-d="${d}" style="background:${bg}"><b>${dt.getUTCDate()}</b><i>${ic.join('')}</i>${md}</div>`; }
   if(NTH) box.classList.add("nt"); box.innerHTML=h+`</div>${calTools()}<div class="lg">${T.lg}<br>${T.st}${cyc?'<br>'+T.cy:''}${GROUP?'<br>'+(CK5[LG]||CK5.ru).dots:''}<br>${T.tap}</div>`; box.style.display=''; calToolsWire();
 }
