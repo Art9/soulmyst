@@ -809,11 +809,11 @@ if(!GROUP&&!SH&&q.get('b')){
   const ME={n:(LG==='ru'?'Я':LG==='en'?'Me':'Yo'),b:q.get('b'),r:q.get('r'),x:q.get('x')||'',who:(q.get('n')||'').trim()};
   const PL=[ME,...(q.get('p')||'').split('|').map(s=>s.split('~')).filter(a=>a.length>=2&&pd(a[1])!=null).map(([n,b,r,x])=>({n,b,r,x,who:n}))];
   let PI=Math.max(0,Math.min(PL.length-1,+q.get('pi')||0));
-  const TX={ru:{add:'➕ Добавить',all:'☰ Все',find:'Поиск по имени',az:'А–Я',hard:'Сначала трудный день',leg:'🟢 подъём · 🟡 середина · 🔴 спад · ⚠️ переходный день',none:'Никого не нашлось',close:'Закрыть',star:'♡ — закрепить вверху'},
+  const TX={ru:{add:'➕ Добавить человека',all:'☰ Все',find:'Поиск по имени',az:'А–Я',hard:'Сначала трудный день',leg:'🟢 подъём · 🟡 середина · 🔴 спад · ⚠️ переходный день',none:'Никого не нашлось',close:'Закрыть',star:'♡ — закрепить вверху'},
     en:{add:'➕ Add',all:'☰ All',find:'Search by name',az:'A–Z',hard:'Hard day first',leg:'🟢 rising · 🟡 middle · 🔴 low · ⚠️ transition day',none:'Nobody found',close:'Close',star:'♡ — pin to the top'},
     es:{add:'➕ Añadir',all:'☰ Todos',find:'Buscar por nombre',az:'A–Z',hard:'Día difícil primero',leg:'🟢 subida · 🟡 medio · 🔴 bajada · ⚠️ día de transición',none:'No se encontró a nadie',close:'Cerrar',star:'♡ — fijar arriba'},
     pt:{add:'➕ Adicionar',all:'☰ Todos',find:'Buscar pelo nome',az:'A–Z',hard:'Dia difícil primeiro',leg:'🟢 alta · 🟡 meio · 🔴 baixa · ⚠️ dia de transição',none:'Ninguém encontrado',close:'Fechar',star:'♡ — fixar no topo'}}[LG]||null;
-  const tx=TX||{add:'➕ Добавить',all:'☰ Все',find:'Поиск',az:'А–Я',hard:'Сначала трудный день',leg:'',none:'—',close:'×',star:''};
+  const tx=TX||{add:'➕ Добавить человека',all:'☰ Все',find:'Поиск',az:'А–Я',hard:'Сначала трудный день',leg:'',none:'—',close:'×',star:''};
   const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'), key=p=>p.n+'~'+p.b;
   // favourites and recently opened people are kept on the phone only (localStorage), never sent anywhere
   const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem('sm_'+k))||d}catch(e){return d}}, lsw=(k,v)=>{try{localStorage.setItem('sm_'+k,JSON.stringify(v))}catch(e){}};
