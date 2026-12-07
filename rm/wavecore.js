@@ -14,5 +14,10 @@
       a=d; side=s; }
     return out;
   }
-  g.WAVECORE={find,bg,WEAK};
+  // ядро той полуволны, в которой лежит день d (личные волны: вокруг Окна силы и Периода тишины)
+  function around(f,d){ const side=Math.sign(f(d)-50); if(!side) return null; let a=d,b=d;
+    while(d-a<PAD&&Math.sign(f(a-1)-50)===side) a--; while(b-d<PAD&&Math.sign(f(b+1)-50)===side) b++;
+    let h=0; for(let i=a;i<=b;i++) h=Math.max(h,Math.abs(f(i)-50)); if(h<WEAK) return null;
+    let s=a,e=b; while(Math.abs(f(s)-50)<h/2) s++; while(Math.abs(f(e)-50)<h/2) e--; return {s,e,a,b}; }
+  g.WAVECORE={find,around,bg,WEAK};
 })(typeof window!=='undefined'?window:globalThis);
