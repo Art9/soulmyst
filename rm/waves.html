@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Rhythm Me — Волны на год</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script><script src="theme.js?v=tpkhmy"></script>
-<script src="pairviz.js?v=tpmacd"></script><script src="ring.js?v=tphpfs"></script><script src="ringview.js?v=tpmacd"></script><script src="tuner.js?v=tpn7fc"></script><script src="pairday.js?v=tpkl5q"></script><script src="pyidx.js?v=tpn7eb"></script>
+<script src="pairviz.js?v=tpnqnq"></script><script src="ring.js?v=tphpfs"></script><script src="ringview.js?v=tpmacd"></script><script src="tuner.js?v=tpn7fc"></script><script src="pairday.js?v=tpkl5q"></script><script src="pyidx.js?v=tpn7eb"></script>
 <style>
 html,body{margin:0;background:#f8f4ea;color:#1f2a4a;font-family:"DejaVu Sans",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none}
 #wrap{max-width:720px;margin:0 auto;padding:8px 8px 16px}
@@ -258,5 +258,6 @@ var b=document.getElementById('fbk'),l=(h.get('l')||'ru').slice(0,2);b.textConte
 function upd(){var d=document.documentElement,H=Math.max(d.scrollHeight,document.body.scrollHeight),v=window.innerHeight;b.hidden=H<=v+40;var end=window.scrollY+v>=H-48;b.style.opacity=end?'0':'1';b.style.pointerEvents=end?'none':'auto'}
 function look(){var r=document.getElementById('bm')||document.querySelector('#bb button')||document.querySelector('button:not(#fbk)');if(!r)return;var c=getComputedStyle(r);b.style.background=c.backgroundImage!=='none'?c.backgroundImage:c.backgroundColor;b.style.color=c.color;b.style.border=c.borderTopWidth+' solid '+c.borderTopColor}
 setTimeout(look,350);addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);if(window.ResizeObserver)new ResizeObserver(upd).observe(document.body);setTimeout(upd,300);upd();
-b.onclick=function(){try{var W=Telegram.WebApp;if(W&&W.initData){W.close();return}}catch(e){}if(history.length>1)history.back()};})();</script>
+b.onclick=function(){try{if(sessionStorage.getItem('sm_wfrom')==='1'&&history.length>1){sessionStorage.removeItem('sm_wfrom');history.back();return}}catch(e){}   /* пришли из «Биоритмов круга» этого же окна — вернуть туда, а не закрыть (владелец 07.12) */
+try{var W=Telegram.WebApp;if(W&&W.initData){W.close();return}}catch(e){}if(history.length>1)history.back()};})();</script>
 </body></html>
