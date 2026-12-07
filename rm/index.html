@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Rhythm Me</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script><script src="backto.js?v=tpgvxj"></script><script src="legend.js?v=tpgyho"></script><script src="tuner.js?v=tpn7fc"></script><script src="whose.js?v=tpgu2q"></script><script src="theme.js?v=tpkhmy"></script>
-<script src="astronomy.min.js?v=tp6e25"></script><script src="daydata.js?v=tpkl5q"></script><script src="help.js?v=tplxz1"></script><script src="daytype.js?v=tp9wl5"></script><script src="dayvar.js?v=tp9vnr"></script><script src="pairday.js?v=tpkl5q"></script><script src="ring.js?v=tphpfs"></script><script src="ringview.js?v=tpmacd"></script><script src="pairviz.js?v=tpmacd"></script>
+<script src="astronomy.min.js?v=tp6e25"></script><script src="daydata.js?v=tpkl5q"></script><script src="help.js?v=tplxz1"></script><script src="daytype.js?v=tp9wl5"></script><script src="dayvar.js?v=tp9vnr"></script><script src="pairday.js?v=tpkl5q"></script><script src="ring.js?v=tphpfs"></script><script src="ringview.js?v=tpmacd"></script><script src="pairviz.js?v=tpnqnq"></script>
 <style>
 html,body{margin:0;background:#f8f4ea;color:#1f2a4a;font-family:"DejaVu Sans",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none}
 #wrap{max-width:720px;margin:0 auto;padding:8px 8px 16px}
@@ -339,6 +339,7 @@ function draw(){
       if(sc>0){const a=Math.min(1,sc/th);s+=`<rect x="${L+i*CW+2}" y="14" width="${CW-4}" height="52" rx="8" fill="${sup?'#c0392b':'#e0a030'}" opacity="${sup?1:.25+.5*a}"/>`;
         s+=`<text x="${cx}" y="${sup?40:50}" font-size="${sup?26:24}" font-weight="bold" fill="${sup?'#fff':PL.superTxt}" text-anchor="middle">${sup?'⚡':Math.max(1,Math.round(sc))}</text>`;if(sup)s+=`<text x="${cx}" y="62" font-size="18" fill="#fff" text-anchor="middle">${Math.round(sc)}</text>`;}}
   }
+  const PILL=(()=>{ if(WM||EMB) return null; const dt=new Date(today+sel*DAY), tx='◆ '+dt.getUTCDate()+' '+X.mon[dt.getUTCMonth()].slice(0,3)+', '+X.wd[dt.getUTCDay()], wv=tx.length*18+30; return {tx,wv,cx:Math.max(L+wv/2+2,Math.min(R-wv/2-2,x(sel)))}; })();   // ◆ label of the chosen day; drag the finger to move it
   for(let i=0;i<N;i++){
     const d=center-BEFORE+i, dt=new Date(today+d*DAY), cx=L+(i+.5)*CW, sun=dt.getUTCDay()===0, isT=d===0, isS=d===sel;
     if(i) s+=`<line x1="${L+i*CW}" y1="${TT}" x2="${L+i*CW}" y2="${B+80}" stroke="#d9cfb6" opacity=".8"/>`;
@@ -346,7 +347,7 @@ function draw(){
     s+=`<text x="${cx}" y="${B+38}" fill="${c}" font-size="31" font-weight="${fw}" text-anchor="middle"${isT?' text-decoration="underline"':''}>${dt.getUTCDate()}</text>`;
     s+=`<text x="${cx}" y="${B+70}" fill="${c}" font-size="${X.wd[0].length>2?21:24}" font-weight="${fw}" text-anchor="middle">${X.wd[dt.getUTCDay()]}</text>`;
     { const w=winAt(d); if(w) s+=`<rect x="${L+i*CW}" y="${TT}" width="${CW}" height="${B-TT}" fill="${w.type==='hi'?PL.winHi:PL.winLo}" opacity="${w.type==='hi'?PL.winHiOp:PL.winLoOp}"/><rect x="${L+i*CW}" y="${TT}" width="${CW}" height="10" fill="${w.type==='hi'?PL.winStripHi:PL.winStripLo}"/>`;
-      {const cv=wins().find(o=>o.conv===d);if(cv) s+=`<line x1="${cx}" y1="${TT}" x2="${cx}" y2="${B}" stroke="#7a5c00" stroke-width="3" stroke-dasharray="10 8" opacity=".7"/><text x="${cx}" y="${TT+34}" font-size="26" text-anchor="middle" fill="#7a5c00">${cv.type==='hi'?'↗':'↘'}</text>`;} }
+      {const cv=wins().find(o=>o.conv===d);if(cv) s+=`<line x1="${cx}" y1="${TT}" x2="${cx}" y2="${B}" stroke="#7a5c00" stroke-width="3" stroke-dasharray="10 8" opacity=".7"/><text x="${cx}" y="${PILL&&Math.abs(cx-PILL.cx)<PILL.wv/2+16?TT+82:TT+34}" font-size="26" text-anchor="middle" fill="#7a5c00">${cv.type==='hi'?'↗':'↘'}</text>`;} }
     if(cyOn()){const c=cyDay(today+d*DAY);if(c){const ph=cyPhase(c),fw=c.n>=c.ov-5&&c.n<=c.ov,pm=c.n>=c.L-CYPM()&&c.n>c.P,zc=c.n<=c.P?PL.cycPeriod:fw?PL.cycOvul:pm?PL.cycPms:null;
       if(zc){const op=(c.n<=c.P?.26:c.n===c.ov?.28:fw?.16:.15)*(c.fut?.75:1);s+=`<rect x="${L+i*CW}" y="${TT}" width="${CW}" height="${B-TT}" fill="${zc}" opacity="${op}"/>`;
         const prev=cyDay(today+(d-1)*DAY),pz=prev&&(prev.n<=prev.P?1:(prev.n>=prev.ov-5&&prev.n<=prev.ov)?2:(prev.n>=prev.L-CYPM()&&prev.n>prev.P)?3:0),cz=c.n<=c.P?1:fw?2:3;
@@ -381,7 +382,7 @@ function draw(){
     const pcD=dayPc(sel);
     if(sel!==0&&0>=center-BEFORE&&0<center-BEFORE+N) s+=tri(0,'none','#9a9385');
     s+=tri(sel,PL.tone[pcD>=60?0:pcD>=40?1:2],'#fff'); }
-  if(!WM&&!EMB){ const dt=new Date(today+sel*DAY), tx='◆ '+dt.getUTCDate()+' '+X.mon[dt.getUTCMonth()].slice(0,3)+', '+X.wd[dt.getUTCDay()], wv=tx.length*18+30, cx=Math.max(L+wv/2+2,Math.min(R-wv/2-2,x(sel)));   // ◆ label of the chosen day; drag the finger to move it
+  if(PILL){ const {tx,wv,cx}=PILL;
     s+=`<rect x="${cx-wv/2}" y="${TT+4}" width="${wv}" height="48" rx="24" fill="#1f2a4a" stroke="#fff" stroke-width="3"/><text x="${cx}" y="${TT+38}" font-size="31" font-weight="bold" fill="#fff" text-anchor="middle">${tx}</text>`; }
   el('c').innerHTML=s; calDraw();
   const dt=new Date(today+sel*DAY); el('date').textContent=(PIN?'📌 ':'')+X.fd(dt.getUTCDate(),X.mon[dt.getUTCMonth()],dt.getUTCFullYear())+' · '+X.wd[dt.getUTCDay()];
@@ -592,7 +593,7 @@ function rememberPlace(){ if(GROUP||SH||!window.BACKTO) return ''; const s={t:Da
   el('bb').innerHTML=`<button id="bm">${LX.menu}</button>`+(GROUP||SH?'':`<button id="bd">${LX.bd}</button>`);
   el('bm').onclick=()=>go('menu'); if(SH&&!(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData)) el('bm').style.display='none';   // shared chart in a plain browser: no bot menu
   if(!GROUP&&!SH) el('bd').onclick=()=>go('addperson'); window._go=go;
-  if(GROUP&&!EMB&&q.get('wz')){ const b=document.createElement('button'); b.textContent='🌊 Волны на год'; b.onclick=()=>{ location.href='waves.html?v='+(q.get('wv')||'1')+'#'+location.hash.slice(1); }; const v=el('vsw'); v.appendChild(b); v.style.display=''; } }
+  if(GROUP&&!EMB&&q.get('wz')){ const b=document.createElement('button'); b.textContent='🌊 Волны на год'; b.onclick=()=>{ try{ sessionStorage.setItem('sm_wfrom','1'); }catch(e){} location.href='waves.html?v='+(q.get('wv')||'1')+'#'+location.hash.slice(1); }; const v=el('vsw'); v.appendChild(b); v.style.display=''; } }
 // ---- 📅 calendar under the chart: exactly the chart's 21 days, weeks from Monday; cell colour = tone of the day (same as the ▲ marker) ----
 // 🌼 лучший день — белая ромашка (владелец 06.12.2026: без звёздочек): 12 белых лепестков, жёлтая середина
 const DZ=(z=>`<svg class="dz" width="${z}" height="${z}" viewBox="-10 -10 20 20" style="width:${z}px;height:${z}px;display:inline-block;vertical-align:-3px;touch-action:auto" aria-hidden="true">${[...Array(16)].map((_,i)=>`<ellipse cx="0" cy="-6" rx="1.25" ry="3.8" style="fill:rgb(255,255,255);stroke:#8a7f6a;stroke-width:.4" transform="rotate(${i*22.5})"/>`).join('')}<circle r="2.9" style="fill:#f2c230;stroke:#b8860b;stroke-width:.6"/></svg>`)(17);
