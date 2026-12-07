@@ -125,8 +125,8 @@ function body(cx, sex, band = 3) {
 }
 
 // name + rank above a figure (rank only when the person has passed the test)
-const RKN = { ru: ['Профан', 'Дилетант', 'Профессионал', 'Оригинал', 'Манипулятор-комбинатор', 'Организатор', 'Концентратор', 'Стимулятор', 'Реформатор', 'Стратег-Координатор', 'Мессия', 'Идеолог', 'Оракул'],
-  en: ['Uninitiated', 'Dilettante', 'Professional', 'Original', 'Combinator', 'Organizer', 'Concentrator', 'Stimulator', 'Reformer', 'Strategist-Coordinator', 'Messiah', 'Ideologist', 'Oracle'] };
+const RKN = { ru: ['Профан', 'Дилетант', 'Профессионал', 'Оригинал', 'Манипулятор-комбинатор', 'Организатор', 'Концентратор', 'Стимулятор', 'Реформатор', 'Стратег-Координатор', 'Просветитель', 'Идеолог', 'Оракул'],
+  en: ['Uninitiated', 'Dilettante', 'Professional', 'Original', 'Combinator', 'Organizer', 'Concentrator', 'Stimulator', 'Reformer', 'Strategist-Coordinator', 'Enlightener', 'Ideologist', 'Oracle'] };
 const VRN = { ru: ['вне варн', 'Шудра', 'Вайшья', 'Кшатрий', 'Брахман'], en: ['outside the varnas', 'Shudra', 'Vaishya', 'Kshatriya', 'Brahmin'] };
 const hasRank = r => r != null && r !== '' && !isNaN(+r) && +r >= 0 && +r <= 12;
 function nameHead(x, p, lang, day) {
