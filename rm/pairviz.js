@@ -7,7 +7,7 @@ window.PV=(()=>{
 // pairVizSvg(..., { t }) renders one frame at time t (seconds); the Mini App redraws it every frame, the server makes a GIF.
 const PER = [23.6884, 28.426125, 33.163812, 37.901499, 42.6392, 47.3769, 52.1146];
 const PULSE = [2.4, 1.6, 1.2, 0.96, 0.8, 0.48, 0.24];   // seconds per beat: root … crown (all divide 4.8 s → seamless loop)
-const COL = ['#e0403a', '#f08a1c', '#e0b81a', '#3aa86a', '#22b2f5', '#3d5cf5', '#b43cff'];   // brightened for the dark «Сияние» background
+const COL = ['#e0403a', '#f08a1c', '#e0b81a', '#3aa86a', '#22b2f5', '#4d6dff', '#bd4dff'];   // brightened for the dark «Сияние» background
 const NM = { ru: ['Тело', 'Эмоции', 'Воля', 'Сердце', 'Общение', 'Интуиция', 'Смысл'], en: ['Body', 'Emotions', 'Will', 'Heart', 'Expression', 'Intuition', 'Meaning'] };
 // Слова слева от сидящей фигуры (тексты владельца, 2026-12-03), снизу вверх; элемент — строка на экране.
 const FIGW = { ru: [['Тело, Мощь'], ['Эмоции,', 'Наслаждение,', 'Чувственность'], ['Воля, Власть,', 'Эго-Интеллект'], ['Любовь, Чувства,', 'Эмпатия'], ['Творчество, Общение,', 'Гармония'], ['Интуиция, Разум,', 'Видение'], ['Духовность, Смыслы']] };
