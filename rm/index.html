@@ -848,9 +848,9 @@ if(!GROUP&&!SH&&q.get('b')){
       sh.querySelector('#px').onclick=closeSheet; sh.querySelector('#pq').oninput=renderList;
       sh.querySelectorAll('.ps button').forEach(b=>b.onclick=()=>{SORT=b.dataset.s;lsw('sort',SORT);renderList()});
       try{Telegram.WebApp.BackButton.onClick(closeSheet)}catch(e){} }
-    sh.querySelector('#pq').value=''; sh.style.display='flex'; document.body.style.overflow='hidden'; renderList();
+    sh.querySelector('#pq').value=''; sh.style.display='flex'; document.body.style.overflow='hidden'; window.rdSheet=closeSheet; renderList();
     try{Telegram.WebApp.BackButton.show()}catch(e){} }
-  function closeSheet(){ if(sh) sh.style.display='none'; document.body.style.overflow=''; try{Telegram.WebApp.BackButton.hide()}catch(e){} }
+  function closeSheet(){ window.rdSheet=null; if(sh) sh.style.display='none'; document.body.style.overflow=''; try{Telegram.WebApp.BackButton.hide()}catch(e){} }
   function renderList(){
     sh.querySelectorAll('.ps button').forEach(b=>{b.textContent=tx[b.dataset.s];b.className=b.dataset.s===SORT?'on':''});
     const qs=sh.querySelector('#pq').value.trim().toLowerCase();
@@ -984,5 +984,6 @@ var b=document.getElementById('fbk'),l=(h.get('l')||'ru').slice(0,2);b.textConte
 function upd(){var d=document.documentElement,H=Math.max(d.scrollHeight,document.body.scrollHeight),v=window.innerHeight;b.hidden=H<=v+40;var end=window.scrollY+v>=H-48;b.style.opacity=end?'0':'1';b.style.pointerEvents=end?'none':'auto'}
 function look(){var r=document.getElementById('bm')||document.querySelector('#bb button')||document.querySelector('button:not(#fbk)');if(!r)return;var c=getComputedStyle(r);b.style.background=c.backgroundImage!=='none'?c.backgroundImage:c.backgroundColor;b.style.color=c.color;b.style.border=c.borderTopWidth+' solid '+c.borderTopColor}
 setTimeout(look,350);addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);if(window.ResizeObserver)new ResizeObserver(upd).observe(document.body);setTimeout(upd,300);upd();
-b.onclick=function(){try{var W=Telegram.WebApp;if(W&&W.initData){W.close();setTimeout(function(){if(history.length>1)history.back()},900);return}}catch(e){}if(history.length>1)history.back()};})();</script>
+b.onclick=function(){if(window.rdSheet){window.rdSheet();return}   /* открыт список людей: «Назад» закрывает только его (владелец 07.12.2026) */
+try{var W=Telegram.WebApp;if(W&&W.initData){W.close();setTimeout(function(){if(history.length>1)history.back()},900);return}}catch(e){}if(history.length>1)history.back()};})();</script>
 </body></html>
