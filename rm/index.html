@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Rhythm Me</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script><script src="backto.js?v=tpgvxj"></script><script src="legend.js?v=tpgyho"></script><script src="tuner.js?v=tpn7fc"></script><script src="whose.js?v=tpgu2q"></script><script src="theme.js?v=tpo3ns"></script>
-<script src="astronomy.min.js?v=tp6e25"></script><script src="daydata.js?v=tpo3qg"></script><script src="help.js?v=tplxz1"></script><script src="daytype.js?v=tp9wl5"></script><script src="dayvar.js?v=tp9vnr"></script><script src="pairday.js?v=tpo3qg"></script><script src="ring.js?v=tphpfs"></script><script src="ringview.js?v=tpmacd"></script><script src="pairviz.js?v=tpo8xb"></script>
+<script src="astronomy.min.js?v=tp6e25"></script><script src="daydata.js?v=tpo3qg"></script><script src="help.js?v=tplxz1"></script><script src="daytype.js?v=tp9wl5"></script><script src="wavecore.js?v=tpp3pl"></script><script src="dayvar.js?v=tp9vnr"></script><script src="pairday.js?v=tpo3qg"></script><script src="ring.js?v=tphpfs"></script><script src="ringview.js?v=tpmacd"></script><script src="pairviz.js?v=tpo8xb"></script>
 <style>
 html,body{margin:0;background:#f8f4ea;color:#1f2a4a;font-family:"DejaVu Sans",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none}
 #wrap{max-width:720px;margin:0 auto;padding:8px 8px 16px}
@@ -755,12 +755,15 @@ function ribbon(){ const W0=1080,H0=150,LL=L,RR=R,D0=-7,D1=365,cw=(RR-LL)/(D1-D0
       let bi=0,bd=1e9; YW.forEach((o,i)=>{const dd=d<o.start?o.start-d:d>o.end+1?d-o.end-1:0; if(dd<bd){bd=dd;bi=i}}); if(bi!==WI){goWave(bi);try{Telegram.WebApp.HapticFeedback.selectionChanged()}catch(e){}}};
     hDrag(sv,at); }
   sv.innerHTML=s; }
+// ядро всей волны вокруг окна — по той же линии, что и окна (владелец 07.12.2026, пока он и тестовые: wc=1)
+function kernLine(o,fm){ if(q.get('wc')!=='1'||GROUP||typeof WAVECORE==='undefined') return ''; const k=WAVECORE.around(d=>TON()?pcI(0,d):apc(t0+d),o.start);
+  return k?`<div style="margin-top:4px">Ядро всей волны: <b>${fm(k.s)} – ${fm(k.e)}</b> · ${WMT.len(k.e-k.s+1)}</div>`:''; }
 function waveCard(){ const o=YW[WI]; if(!o){el('wv').innerHTML=WMT.none;return}
   const fm=d=>{const t=new Date(today+d*DAY);return t.getUTCDate()+' '+X.mon[t.getUTCMonth()]}, hi=o.type==='hi';
   let ext=hi?-1:101; for(let d=o.start;d<=o.end;d++){const v=apc(t0+d); ext=hi?Math.max(ext,v):Math.min(ext,v);}
   const when=o.end<0?WMT.past:o.start<=0?WMT.now(o.end+1):WMT.in(o.start);
   el('wv').innerHTML=`<h3>${hi?'✨':'🌙'} ${hz(hi?'wave_hi':'wave_lo',wName(o))}${o.strong?(hi?' 🔆':' 💤'):''}</h3><b>${fm(o.start)} – ${fm(o.end)}</b> · ${WMT.len(o.end-o.start+1)} · ${when}`
-   +`<div style="margin-top:6px">${WMT.ext(hi,Math.round(ext))}</div>`+(o.conv!=null&&o.conv<o.start?`<div style="margin-top:4px">${hz('porog',WMT.porog(hi,fm(o.conv)))}</div>`:'')+cyWave(o,hi); }
+   +`<div style="margin-top:6px">${WMT.ext(hi,Math.round(ext))}</div>`+kernLine(o,fm)+(o.conv!=null&&o.conv<o.start?`<div style="margin-top:4px">${hz('porog',WMT.porog(hi,fm(o.conv)))}</div>`:'')+cyWave(o,hi); }
 const CYW={ru:{p:(h,n)=>`🩸 На ${n} дн. этого периода приходятся ваши месячные — `+(h?'силы окна могут ощущаться мягче, а эмоции острее: берите мощь окна для дел головой и общения, без тяжёлых нагрузок.':'тишина и месячные совпадают: особенно бережное время — отдых, тепло, минимум обязательств.'),m:(h,n)=>`🌙 ${n} дн. периода — перед месячными: чувствительность выше, `+(h?'берегите силы от споров и перегрузок.':'тишина может ощущаться глубже — заранее снимите лишнее.'),w:(h,n)=>`🥚 ${n} дн. периода — окно зачатия: энергия и общительность выше.`},
  en:{p:(h,n)=>`🩸 Your period falls on ${n} days of this period — `+(h?'the power may feel softer and emotions sharper: use it for thinking and talking, not heavy loads.':'quiet and period coincide: an especially gentle time — rest, warmth, few obligations.'),m:(h,n)=>`🌙 ${n} days are just before your period: more sensitive, `+(h?'guard your energy from arguments and overload.':'the quiet may feel deeper — clear extras in advance.'),w:(h,n)=>`🥚 ${n} days fall in your fertile window: more energy and sociability.`}};
 CYW.es={p:(h,n)=>`🩸 Su regla cae en ${n} días de este periodo: `+(h?'la fuerza puede sentirse más suave y las emociones más intensas; úsela para pensar y conversar, sin cargas pesadas.':'calma y regla coinciden: un tiempo especialmente delicado — descanso, calor, pocas obligaciones.'),m:(h,n)=>`🌙 ${n} días son justo antes de la regla: más sensibilidad y emociones, `+(h?'proteja su energía de discusiones y sobrecargas.':'la calma puede sentirse más profunda; quite lo que sobra con antelación.'),w:(h,n)=>`🥚 ${n} días caen en su ventana fértil: más energía y sociabilidad.`};
