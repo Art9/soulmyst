@@ -161,7 +161,7 @@ function chart(){ const o=VIS[PI]; let s=`<rect width="1080" height="800" fill="
   s+=`<polyline points="${ip.join(' ')}" fill="none" stroke="#f8f4ea" stroke-width="17" stroke-linejoin="round"/><polyline points="${ip.join(' ')}" fill="none" stroke="#1f2a4a" stroke-width="9" stroke-linejoin="round"/>`;
   s+=`<line x1="${cx(sel)}" y1="${CT}" x2="${cx(sel)}" y2="${CB}" stroke="#1f2a4a" stroke-width="3"/>`; if(ix(sel)!=null) s+=`<circle cx="${cx(sel)}" cy="${cy(PR[sel])}" r="13" fill="#1f2a4a" stroke="#fff" stroke-width="4"/>`;
   // legend
-  let lx=CL; s+=`<line x1="${lx}" y1="${CB+90}" x2="${lx+44}" y2="${CB+90}" stroke="#1f2a4a" stroke-width="9"/><text x="${lx+52}" y="${CB+98}" font-size="22" fill="#1f2a4a">взаимодействие</text>`; lx+=260;
+  let lx=CL; s+=`<line x1="${lx}" y1="${CB+90}" x2="${lx+44}" y2="${CB+90}" stroke="#1f2a4a" stroke-width="9"/><text x="${lx+52}" y="${CB+98}" font-size="22" fill="#1f2a4a">взаимодействие${CORE?' — отдельная оценка':''}</text>`; lx+=CORE?480:260;
   s+=`<line x1="${lx}" y1="${CB+90}" x2="${lx+44}" y2="${CB+90}" stroke="#b8860b" stroke-width="7"/><text x="${lx+52}" y="${CB+98}" font-size="22" fill="#1f2a4a">${gn}</text>`; lx=CL; let LY=CB+132;   // люди — второй строкой легенды, чтобы все поместились
   members.forEach((m,i)=>{ if(lx>980){ lx=CL; LY+=36; } s+=`<line x1="${lx}" y1="${LY}" x2="${lx+40}" y2="${LY}" stroke="${MCOL[i%MCOL.length]}" stroke-width="5" stroke-dasharray="${DASH[i%DASH.length]}"/><text x="${lx+46}" y="${LY+8}" font-size="22" fill="#1f2a4a">${esc(m.n).slice(0,14)}</text>`; lx+=70+Math.min(14,m.n.length)*13; });
   const sv=el('c'), HH=Math.max(800,LY+30); s=s.replace('height="800" fill="#f8f4ea"',`height="${HH}" fill="#f8f4ea"`); sv.setAttribute('viewBox',`0 0 1080 ${HH}`); sv.innerHTML=s; postBio(); }
@@ -203,7 +203,7 @@ function pdwHtml(x){ try{ const si=SWHO(), mi=q.get('mi'), ct=q.get('ct')||'othe
 function dayCard(){ const v=ix(sel), x=dt(sel), ymd=x.toISOString().slice(0,10).replace(/-/g,'');
   const lab=v==null?'':v>=90?'🟢 один из самых лёгких дней года для общения':v>=70?'🟢 лёгкий день для общения':v<=10?'🟠 один из самых трудных дней года — больше бережности':v<=30?'🟠 непростой день — больше бережности':'⚪ обычный день';
   el('day').innerHTML=`<h3>${x.getUTCDate()} ${MON[x.getUTCMonth()]} ${x.getUTCFullYear()}, ${WD[x.getUTCDay()]}${sel===TOD?' · сегодня':''}</h3>`
-    +(v!=null?`<div>Индекс взаимодействия${SEL()?' (для выбранных людей и чакр)':''}: <b>${v}</b> из 100 — ${lab}</div>`:'')
+    +(v!=null?`<div>Индекс взаимодействия${SEL()?' (для выбранных людей и чакр)':''}: <b>${v}</b> из 100 — ${lab}</div>`+(CORE?`<div class="m">Отдельная оценка: на даты подъёмов, спадов и ядра не влияет.</div>`:'')+``:'')
     +members.map((m,i)=>{if(!SWHO().includes(i)) return ''; const b=Math.round(bgOf(m,sel,SKS()));return `<div class="row"><span class="dot" style="background:${MCOL[i%MCOL.length]}"></span><span class="n">${esc(m.n)} — общий фон</span><span class="v">${b>=60?'🟢':b>=40?'🟡':'🔴'} ${b}%</span></div>`}).join('')
     +(q.get('ci')?`<button class="pdbtn" id="pdg">💬 Как вы взаимодействуете в этот день ${PDWO?'▲':'▼'}</button>${PDWO?pdwHtml(x):''}`:'');
   const b=el('pdg'); if(b) b.onclick=()=>{ PDWO=!PDWO; dayCard(); };   // описание открывается тут же, в этом окне (владелец 06.12); выбранные вверху люди учитываются
