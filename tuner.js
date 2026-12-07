@@ -40,8 +40,5 @@ function html(s,o){ css(); const {names,pct,up,colors,dashes,rhythms,all}=o, now
 const avgHead=n=>n>=2?'Средний уровень биоритмов всех членов круга:':'';
 const split=n=>n>=2&&n<=4;
 const perPerson=(rows,tone)=>rows.map(r=>`<div class="pp" style="display:flex;justify-content:space-between;font-size:14px;opacity:.85;margin:3px 0 0 21px"><span>${esc(r.n)}</span><span><b>${r.pc}%</b> <span style="color:${r.up?tone[0]:tone[1]}">${r.up?'▲':'▼'}</span></span></div>`).join('');
-// кто выбран (пустой выбор = все) и неполный ли выбор — по ним считаются напряжение, окна, календарь и индекс «Волн» (владелец 06.12)
-const pick=(s,n)=>s.who.length?s.who.filter(i=>i<n):Array.from({length:Math.max(1,n)},(_,i)=>i);
-const part=(s,n)=>s.on.length<ALL.length||(n>1&&pick(s,n).length<n);
-g.TUNER={ZONES,CHN,TTL,size,head,start,load,chakra,zone,person,lines,mean,html,avgHead,split,perPerson,pick,part};
+g.TUNER={ZONES,CHN,TTL,size,head,start,load,chakra,zone,person,lines,mean,html,avgHead,split,perPerson};
 })(globalThis);
