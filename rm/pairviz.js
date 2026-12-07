@@ -268,7 +268,7 @@ function pairVizSvg(a, b, flows, day, { lang = 'ru', t = 0, title = '', dbg = nu
   const tone = tt => Math.round(PER.reduce((q, p) => q + pcOf(tt, p), 0) / 7);
   for (const [x, p, tt] of [[LX, a, st.ta], [RX, b, st.tb]]) {
     s += headDark(x, p, lang, day);
-    s += `<text x="${x}" y="${OY + 830}" font-size="27" fill="#cfc8b8" text-anchor="middle">${lang === 'ru' ? 'Общий фон' : 'Overall tone'}: <tspan font-weight="bold" fill="#fff">${tone(tt)}%</tspan></text>`;
+    s += `<text x="${x}" y="${OY + 830}" font-size="27" fill="#cfc8b8" stroke="${BGD}" stroke-width="6" paint-order="stroke" text-anchor="middle">${lang === 'ru' ? 'Общий фон' : 'Overall tone'}: <tspan font-weight="bold" fill="#fff">${tone(tt)}%</tspan></text>`;
   }
   // legend: real icons from the picture, two columns over the full width
   const ic = { ...IC, big: y => `<circle cx="35" cy="${y}" r="34" fill="#3fbf7f" fill-opacity=".45" filter="url(#g1)"/><circle cx="35" cy="${y}" r="14" fill="#3fbf7f"/>`, small: y => `<circle cx="35" cy="${y}" r="9" fill="#3fbf7f" fill-opacity=".35"/>`, pale: y => `<circle cx="35" cy="${y}" r="7" fill="#3fbf7f" fill-opacity=".9"/>` };
@@ -390,7 +390,7 @@ function soloGlowSvg(p, day, { lang = 'ru', t = 0 } = {}) {
     s += `${words(k, y)}<text x="${W - 36}" y="${y + 10}" font-size="30" font-weight="bold" fill="${c}" text-anchor="end">${pctText(r)}</text>`;
   });
   const { tone, up: tup } = figTone(p, day);
-  s += `<text x="${W / 2}" y="${OY + 830}" font-size="30" fill="#cfc8b8" text-anchor="middle">${ru ? 'Общий фон' : 'Overall tone'}: <tspan font-weight="bold" fill="#fff">${tone}% ${tup ? '↑' : '↓'}</tspan></text>`;
+  s += `<text x="${W / 2}" y="${OY + 830}" font-size="30" fill="#cfc8b8" stroke="${BGD}" stroke-width="6" paint-order="stroke" text-anchor="middle">${ru ? 'Общий фон' : 'Overall tone'}: <tspan font-weight="bold" fill="#fff">${tone}% ${tup ? '↑' : '↓'}</tspan></text>`;
   const G = '#3fbf7f', dot = (r, op, hl) => y => `<circle cx="35" cy="${y}" r="${hl}" fill="${G}" fill-opacity="${op * .5}" filter="url(#g1)"/><circle cx="35" cy="${y}" r="${r}" fill="${G}" fill-opacity="${op}"/>`;
   [[dot(14, 1, 36), 'яркая, «дышит», искры — активна'], [dot(9, .35, 11), 'тусклая, почти неподвижна — спад'], [dot(18, .9, 22), 'крупная точка — центр раскрыт (ранг)'], [dot(9, .9, 12), 'мелкая точка — раскрыт слабо'], [y => `<text x="35" y="${y + 11}" font-size="30" text-anchor="middle" fill="#e8b866">⚡</text>`, 'мерцает неровно — переходный день']]
     .forEach(([f, txt], i) => { const y = OY + 900 + i * 66; s += `<g transform="translate(40,0)">${f(y)}<text x="104" y="${y + 12}" font-size="34" fill="#e6e0d2">${txt}</text></g>`; });
