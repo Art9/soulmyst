@@ -120,6 +120,17 @@ function ribbon(){ let s=`<rect width="1080" height="150" fill="#f8f4ea"/>`;
     hDrag(sv,ev=>{const r=sv.getBoundingClientRect(),d=((ev.clientX-r.left)/r.width*1080-RL)/RW; if(!VIS.length) return; let bi=0,bd=1e9;
       VIS.forEach((o,i)=>{const z=d<o.s?o.s-d:d>o.e+1?d-o.e-1:0; if(z<bd){bd=z;bi=i}}); if(bi!==PI){goP(bi);try{W.HapticFeedback.selectionChanged()}catch(e){}}}); }
   sv.innerHTML=s; }
+// общий фон выбранных вверху людей и чакр — та же линия, что на графике
+function groupBg(){ let GW=null; try{ GW=TU()||SEL()?TS:null; }catch(e){}
+  const gi=GW&&GW.who.length?GW.who:members.map((_,i)=>i), gk=GW?GW.on:[0,1,2,3,4,5,6];
+  return d=>{ let a=0,n=0; for(const i of gi){ const t=(base+d*DAY-pd(members[i].b))/DAY; for(const k of gk){ a+=(Math.sin(2*Math.PI*t/P[k])+1)*50; n++; } } return n?a/n:50; }; }
+// «общий подъём / спад» вокруг ядра: дни подряд, когда фон по ту же сторону от 50% (владелец 07.12.2026)
+function waveSpan(o,f){
+  const on=d=>o.best?f(d)>50:f(d)<50;
+  for(let d=o.s;d<=o.e;d++) if(!on(d)) return null;
+  let s=o.s,e=o.e; while(o.s-s<60&&on(s-1)) s--; while(e-o.e<60&&on(e+1)) e++;
+  return s<o.s||e>o.e?{s,e}:null;
+}
 // ---- chart around the period ----
 const CL=70,CR=1066,CT=40,CB=640, cx=d=>CL+(d-LO+.5)*(CR-CL)/(HI-LO+1), cy=v=>CB-(v/100)*(CB-CT);
 function chart(){ const o=VIS[PI]; let s=`<rect width="1080" height="800" fill="#f8f4ea"/>`;
@@ -132,9 +143,7 @@ function chart(){ const o=VIS[PI]; let s=`<rect width="1080" height="800" fill="
   members.forEach((m,i)=>{ if(!SWHO().includes(i)) return; const pts=[]; for(let d=LO-.5;d<=HI+.5;d+=.25) pts.push(cx(d).toFixed(1)+','+cy(bgOf(m,d,SKS())).toFixed(1));
     s+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${MCOL[i%MCOL.length]}" stroke-width="5" stroke-dasharray="${DASH[i%DASH.length]}" opacity=".8"/>`; });
   // общий фон пары/семьи/компании — среднее по людям и чакрам, которые выбраны вверху (владелец 06.12.2026); линия «взаимодействие» остаётся
-  let GW=null; try{ GW=TU()||SEL()?TS:null; }catch(e){}
-  const gi=GW&&GW.who.length?GW.who:members.map((_,i)=>i), gk=GW?GW.on:[0,1,2,3,4,5,6], gn=members.length===2?'общий фон пары':ct==='family'?'общий фон семьи':'общий фон компании';
-  const gbg=d=>{ let a=0,n=0; for(const i of gi){ const t=(base+d*DAY-pd(members[i].b))/DAY; for(const k of gk){ a+=(Math.sin(2*Math.PI*t/P[k])+1)*50; n++; } } return n?a/n:50; };
+  const gn=members.length===2?'общий фон пары':ct==='family'?'общий фон семьи':'общий фон компании', gbg=groupBg();
   { const gp=[]; for(let d=LO-.5;d<=HI+.5;d+=.25) gp.push(cx(d).toFixed(1)+','+cy(gbg(d)).toFixed(1));
     s+=`<polyline points="${gp.join(' ')}" fill="none" stroke="#f8f4ea" stroke-width="14" stroke-linejoin="round"/><polyline points="${gp.join(' ')}" fill="none" stroke="#b8860b" stroke-width="7" stroke-linejoin="round"/>`; }
   const ip=[]; for(let d=Math.max(0,LO);d<=Math.min(N-1,HI);d++) ip.push(cx(d).toFixed(1)+','+cy(PR[d]).toFixed(1));
@@ -169,8 +178,10 @@ function pName(o,cap){ const near=PER.filter(p=>p.best===o.best&&p.e>=TOD).sort(
 function perCard(){ const o=VIS[PI]; if(!o){el('per').className='card';el('per').innerHTML='В этом году таких периодов нет.';return}
   const when=o.e<TOD?'уже прошёл':o.s<=TOD?`идёт сейчас · осталось ${o.e-TOD+1} дн.`:`через ${o.s-TOD} дн.`;
   el('per').className='card '+(o.best?'best':'worst');
-  el('per').innerHTML=`<h3>${o.best?'✨ ':'🌙 '}${pName(o,1)}</h3><b>${rng(o)}</b> · ${o.e-o.s+1} дн. · <span class="m">${when}</span>`
-    +`<div class="m">${o.best?'Самый лёгкий день':'Самый трудный день'}: <b>${fd(o.pk)}</b></div>`+(o.sel?`<div class="p">${esc(o.who)}</div><div class="m">Период рассчитан для выбранных людей и чакр. Пояснение и совет — для всего круга: включите всех на панели над графиком.</div>`:`<div class="w">${esc(o.why)}</div><div class="p">${esc(o.who)}</div><div class="t">💬 ${esc(o.tip)}</div>`); }
+  const w=waveSpan(o,groupBg());
+  el('per').innerHTML=`<h3>${o.best?'✨ ':'🌙 '}${pName(o,1)}</h3><div><b>Ядро:</b> <b>${rng(o)}</b> · <span style="white-space:nowrap">${o.e-o.s+1} дн.</span> · <span class="m" style="white-space:nowrap">${when}</span></div>`
+    +(w?`<div><b>Общий ${o.best?'подъём':'спад'}:</b> ${rng(w)} · <span style="white-space:nowrap">${w.e-w.s+1} дн.</span></div>`:'')
+    +`<div class="m">${o.best?'Самый лёгкий день':'Самый трудный день'}: <b>${fd(o.pk)}</b></div>`+(o.sel?`<div class="p">${esc(o.who)}</div><div class="m">Период рассчитан для выбранных людей и чакр. Пояснение и совет — для всего круга: включите всех на панели над графиком.</div>`:`<div class="w">${esc(o.why)}</div><div class="p">${esc(o.who)}</div><div class="t">💬 ${esc(o.tip)}</div>`+`<div class="m" style="margin-top:10px">Ядро — самые ${o.best?'лёгкие':'трудные'} дни года для этого состава (примерно каждый десятый). Учтены общий фон, созвучие ритмов и дни напряжения ⚡.${w?` Общий ${o.best?'подъём':'спад'} — дни подряд, когда общий фон ${o.best?'выше':'ниже'} 50%.`:''}</div>`); }
 let PDWO=false;
 function pdwHtml(x){ try{ const si=SWHO(), mi=q.get('mi'), ct=q.get('ct')||'other', HRL=(q.get('hr')||'').split('.').filter(Boolean).map(Number), day=x.getTime();
     const ps=members.map((m,i)=>({name:esc(mi!=null&&+mi===i&&q.get('mn')?q.get('mn'):m.n),date:m.b,rank:m.r,hr:HRL.includes(i)})).filter((_,i)=>si.includes(i));
