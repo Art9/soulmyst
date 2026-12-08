@@ -833,15 +833,18 @@ if(!GROUP&&!SH&&q.get('b')){
     el('ppl').querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>pickPerson(+b.dataset.i));
     const ab=el('ppl').querySelector('.all'); if(ab) ab.onclick=openSheet;
     el('ppl').querySelector('.add').onclick=()=>{try{window._go('addperson')}catch(e){}}; };
-  // ---- удаление добавленных вручную: PL[1..PM]; люди из кругов удаляются в самом круге ----
-  const PM=SH||GROUP?0:Math.min(+q.get('pm')||0,PL.length-1);
+  // ---- удаление: PL[1..PM]; pa=1 — любого, кроме себя (из кругов он уходит тоже) ----
+  const PM=SH||GROUP?0:q.get('pa')?PL.length-1:Math.min(+q.get('pm')||0,PL.length-1);
   function delPerson(i){ const p=PL[i], W=window.Telegram&&Telegram.WebApp, msg=t=>{try{W.showAlert(t)}catch(e){alert(t)}};
     const fail=()=>msg('Не получилось удалить. Закройте график, откройте его из бота заново и повторите.');
-    const send=ok=>{ if(!ok) return; if(!W||!W.initData) return fail();
-      fetch('https://rhythm.51-20-86-87.sslip.io/ta',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:W.initData,pl:'delperson',who:{n:p.n,d:p.b}})})
-        .then(r=>{if(!r.ok)throw 0;return r.text()}).then(h=>{ try{sessionStorage.setItem('sm_delopen','1')}catch(e){} history.replaceState(null,'',location.pathname+location.search+'#'+h); location.reload(); }).catch(fail); };
-    const t='Удалить из списка: '+p.n+', '+p.b.split('-').reverse().join('.')+'?';
-    try{ if(W&&W.initData&&W.showConfirm) return W.showConfirm(t,send); }catch(e){} send(confirm(t)); }
+    if(!W||!W.initData) return fail();
+    const post=pl=>fetch('https://rhythm.51-20-86-87.sslip.io/ta',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:W.initData,pl,who:{n:p.n,d:p.b}})}).then(r=>{if(!r.ok)throw 0;return r.text()});
+    const ask=(t,f)=>{const g=ok=>{if(ok)f()}; try{ if(W.showConfirm) return W.showConfirm(t,g); }catch(e){} g(confirm(t)); };
+    post('delinfo').then(x=>{ const i=JSON.parse(x), t='Удалить: '+p.n+', '+p.b.split('-').reverse().join('.')+'?'+(i.text?'\n'+i.text:'');
+      // партнёр по приглашению: что ему оставить, бот спрашивает в чате
+      if(i.linked) return ask(t+'\nОдин вопрос придёт в чат.',()=>post('delask').then(()=>W.close()).catch(fail));
+      ask(t.slice(0,250),()=>post('delperson').then(h=>{ try{sessionStorage.setItem('sm_delopen','1')}catch(e){} history.replaceState(null,'',location.pathname+location.search+'#'+h); location.reload(); }).catch(fail));
+    }).catch(fail); }
   // ---- «Все» sheet ----
   let SORT=ls('sort','az'), sh=null;
   function openSheet(){
