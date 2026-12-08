@@ -828,7 +828,7 @@ if(!GROUP&&!SH&&q.get('b')){
     const rank=i=>{const r=REC0.indexOf(key(PL[i]));return r<0?1e6+fav.indexOf(i):r};
     fav.slice().sort((a,b)=>rank(a)-rank(b)).slice(0,MAXCHIPS).forEach(i=>{if(!out.includes(i))out.push(i)}); return out; };
   const chips=()=>{ const ids=chipIdx(), more=PL.length>1;
-    el('ppl').innerHTML=ids.map(i=>`<button data-i="${i}" class="${i===PI?'on':''}">${i===0?'👤 ':''}${esc(PL[i].n)}</button>`).join('')+(more?`<button class="all">${tx.all} (${PL.length-1})</button>`:'')+`<button class="add">${tx.add}</button>`+(PM?`<button class="del" aria-label="Удалить человека">🗑 Удалить</button>`:'');
+    el('ppl').innerHTML=ids.map(i=>`<button data-i="${i}" class="${i===PI?'on':''}">${i===0?'👤 ':''}${esc(PL[i].n)}</button>`).join('')+(more?`<button class="all">${tx.all} (${PL.length-1})</button>`:'')+`<button class="add">${tx.add}</button>`+(PM?`<button class="del" aria-label="Удалить человека">🗑 Удалить человека</button>`:'');
     { const db=el('ppl').querySelector('.del'); if(db) db.onclick=openSheet; }
     el('ppl').querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>pickPerson(+b.dataset.i));
     const ab=el('ppl').querySelector('.all'); if(ab) ab.onclick=openSheet;
