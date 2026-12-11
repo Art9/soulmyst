@@ -17,7 +17,7 @@ function cw(r) { if (r == null || r === '' || isNaN(+r)) r = 5; r = +r; if (r <=
   return c.map((v, k) => Math.max(.05, Math.min(1, st === 0 ? (v + pv[k]) / 2 : st === 2 ? (v + nx[k]) / 2 : v))); }
 const days = (day, d, time, at) => globalThis.LIVED.days(d, day, time, at);
 const pcOf = (t, p) => (Math.sin(2 * Math.PI * t / p) + 1) * 50;
-const crit = (t, p) => { const h = p / 2, r = ((t % h) + h) % h; return Math.min(r, h - r) <= 0.5; };
+const crit = (t, p) => globalThis.LIVED.crit(t, p);   // lived.js: день целиком, хотя t — к текущему часу
 const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
 const SKIN = { m: '#cdbb98', f: '#e0c7b5', x: '#d6ccb8' }, HAIR = { m: '#7a6248', f: '#6b4a3a', x: '#9a8f7c' };
 
