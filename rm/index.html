@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Rhythm Me</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script><script src="backto.js?v=tpgvxj"></script><script src="legend.js?v=tpgyho"></script><script src="tuner.js?v=tpn7fc"></script><script src="whose.js?v=tpgu2q"></script><script src="theme.js?v=tpvipw"></script>
-<script src="astronomy.min.js?v=tp6e25"></script><script src="lived.js?v=tpvpmn"></script><script src="daydata.js?v=tpo3qg"></script><script src="help.js?v=tplxz1"></script><script src="daytype.js?v=tpvpmn"></script><script src="wavecore.js?v=tpp3pl"></script><script src="dayvar.js?v=tp9vnr"></script><script src="pairday.js?v=tpvm3n"></script><script src="ring.js?v=tphpfs"></script><script src="ringview.js?v=tpvm0y"></script><script src="pairviz.js?v=tpvm3n"></script>
+<script src="astronomy.min.js?v=tp6e25"></script><script src="lived.js?v=tpvrvi"></script><script src="daydata.js?v=tpo3qg"></script><script src="help.js?v=tplxz1"></script><script src="daytype.js?v=tpvpmn"></script><script src="wavecore.js?v=tpp3pl"></script><script src="dayvar.js?v=tp9vnr"></script><script src="pairday.js?v=tpvm3n"></script><script src="ring.js?v=tphpfs"></script><script src="ringview.js?v=tpvm0y"></script><script src="pairviz.js?v=tpvm3n"></script>
 <style>
 html,body{margin:0;background:#f8f4ea;color:#1f2a4a;font-family:"DejaVu Sans",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none}
 #wrap{max-width:720px;margin:0 auto;padding:8px 8px 16px}
@@ -915,6 +915,9 @@ if(GROUP&&!EMB&&!SH&&members.length>2&&LG==='ru'&&typeof RINGV!=='undefined'&&ty
   const r=JSON.parse(sessionStorage.getItem('sm_ringb')||'null');   // вернулись от человека: тот же день и снова у круга
   if(r&&r.ix){ sessionStorage.removeItem('sm_ringb'); if(r.d!=null){ sel=r.d; center=r.d; PIN=false; draw(); } let stop=false; addEventListener('touchstart',()=>stop=true,{once:true}); for(const ms of [50,500,1200]) setTimeout(()=>{ if(!stop) el('rgc').scrollIntoView({block:'start'}); },ms); }
 }catch(e){ el('rgc').style.display='none'; console.error('rgv '+e.message); }
+
+// часовой пояс телефона — боту молча при каждом открытии из бота: «сегодня» и проценты считаются по часам человека (бот примет только у владельца и тестовых)
+{ try{ const W=window.Telegram&&Telegram.WebApp, z=Intl.DateTimeFormat().resolvedOptions().timeZone||''; if(!SH&&W&&W.initData&&/^[A-Za-z_]+(\/[A-Za-z0-9_+-]+){1,2}$/.test(z)) fetch('https://rhythm.51-20-86-87.sslip.io/app',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:W.initData,tz:z}),keepalive:true}).catch(()=>{}); }catch(e){} }
 
 // ---- subscribers: offer the morning forecast at 8:00 of the phone's timezone (bot passes s=1 and its current tz in ut) ----
 { const ptz=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){return ''}})(), ut=q.get('ut')||'Europe/Kyiv';
