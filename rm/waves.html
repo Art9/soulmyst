@@ -70,6 +70,14 @@ svg{width:100%;height:auto;display:block;touch-action:pan-y}
 const W=window.Telegram&&Telegram.WebApp; try{W.ready();W.expand()}catch(e){}
 const el=id=>document.getElementById(id), DAY=864e5, esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const q=new URLSearchParams(location.hash.slice(1)), LG=q.get('l')||'ru'; if(q.get('bz')) LIVED.setZones(q.get('bz'));
+// 🌸 цикл участницы (владелец 11.12.2026): та же модель, что на «Ритмах дня» (index.html cyDay) — полоса фаз под графиком; без &cy= ничего не рисуется
+const CY=(()=>{const v=q.get('cy');if(!v)return null;const a=v.split('.');const s=a[0].split('_').map(x=>Date.UTC(+x.slice(0,4),+x.slice(4,6)-1,+x.slice(6,8))).filter(x=>!isNaN(x));
+  if(!s.length)return null;return {s,L:+a[1]||28,LP:+a[2]||14,P:+a[3]||5,ov:+a[5]||0};})();
+function cyDay(t){if(!CY)return null;const s=CY.s,i=s.findIndex(x=>x<=t);if(i<0)return null;const n0=Math.floor((t-s[i])/DAY)+1;
+  if(i>0){const L=Math.round((s[i-1]-s[i])/DAY);return {n:n0,L,P:CY.P,ov:Math.max(CY.P+3,L-CY.LP)};}
+  const Lc=CY.ov?Math.min(45,Math.max(20,CY.ov+CY.LP)):CY.L;if(n0<=Lc)return {n:n0,L:Lc,P:CY.P,ov:CY.ov||Math.max(CY.P+3,Lc-CY.LP)};
+  const n=((n0-Lc-1)%CY.L)+1;return {n,L:CY.L,P:CY.P,ov:Math.max(CY.P+3,CY.L-CY.LP),fut:1};}
+const CYCOL={p:'#d9534f',o:'#3a9d58',m:'#8e6cc0'};
 const pd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?Date.UTC(+m[1],m[2]-1,+m[3]):null};
 const MON=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],MN=['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'],WD=['вс','пн','вт','ср','чт','пт','сб'];
 const P=[23.6884,28.426125,33.163812,37.901499,42.6392,47.3769,52.1146], MCOL=['#c62828','#1e88c8','#2e8b57','#8e3fc0','#e67e00','#1f3c9e','#c9a000','#d81b60'], DASH=['','22 10','5 9','24 8 5 8','12 6','2 6'];
@@ -165,9 +173,14 @@ function chart(){ const o=VIS[PI]; let s=`<rect width="1080" height="800" fill="
       +`<rect x="${X0-gw}" y="${CT}" width="${gw}" height="${hh}" fill="url(#sgl)"/><rect x="${X0+cw}" y="${CT}" width="${gw}" height="${hh}" fill="url(#sgr)"/><rect x="${X0}" y="${CT}" width="${cw}" height="${hh}" fill="#a9cdf2" opacity=".6"/>`
       +`<rect x="${X0}" y="${CT}" width="${cw}" height="${hh}" rx="9" fill="none" stroke="#1f2a4a" stroke-width="3" stroke-opacity=".75"/>`; }
   if(ix(sel)!=null) s+=`<circle cx="${cx(sel)}" cy="${cy(PR[sel])}" r="13" fill="#1f2a4a" stroke="#fff" stroke-width="4"/>`;
+  const LOF=CY?34:0;
+  if(CY){ const cw=(CR-CL)/(HI-LO+1), y0=CB+70; s+=`<text x="${CL-8}" y="${y0+17}" font-size="20" fill="#5a5040" text-anchor="end">🌸</text>`;
+    for(let d=LO;d<=HI;d++){ const c=cyDay(base+d*DAY); if(!c) continue; const fw=c.n>=c.ov-5&&c.n<=c.ov, pm=c.n>=c.L-3&&c.n>c.P, k=c.n<=c.P?'p':fw?'o':pm?'m':null; if(!k) continue;
+      s+=`<rect x="${cx(d)-cw/2+1}" y="${y0}" width="${cw-2}" height="24" rx="4" fill="${CYCOL[k]}" fill-opacity="${c.fut?.55:.85}"${c.n===c.ov&&!c.fut?` stroke="#1f2a4a" stroke-width="2"`:''}/>`; }
+    s+=`<text x="${CR}" y="${y0+44}" font-size="17" fill="#8a7a5a" text-anchor="end">🌸 цикл: красное — месячные, зелёное — окно зачатия, сиреневое — дни перед месячными (расчёт примерный)</text>`; }
   // legend
-  let lx=CL; s+=`<line x1="${lx}" y1="${CB+90}" x2="${lx+44}" y2="${CB+90}" stroke="#1f2a4a" stroke-width="9"/><text x="${lx+52}" y="${CB+98}" font-size="22" fill="#1f2a4a">взаимодействие${CORE?' — отдельная оценка':''}</text>`; lx+=CORE?480:260;
-  s+=`<line x1="${lx}" y1="${CB+90}" x2="${lx+44}" y2="${CB+90}" stroke="#b8860b" stroke-width="7"/><text x="${lx+52}" y="${CB+98}" font-size="22" fill="#1f2a4a">${gn}</text>`; lx=CL; let LY=CB+132;   // люди — второй строкой легенды, чтобы все поместились
+  let lx=CL; s+=`<line x1="${lx}" y1="${CB+90+LOF}" x2="${lx+44}" y2="${CB+90+LOF}" stroke="#1f2a4a" stroke-width="9"/><text x="${lx+52}" y="${CB+98+LOF}" font-size="22" fill="#1f2a4a">взаимодействие${CORE?' — отдельная оценка':''}</text>`; lx+=CORE?480:260;
+  s+=`<line x1="${lx}" y1="${CB+90+LOF}" x2="${lx+44}" y2="${CB+90+LOF}" stroke="#b8860b" stroke-width="7"/><text x="${lx+52}" y="${CB+98+LOF}" font-size="22" fill="#1f2a4a">${gn}</text>`; lx=CL; let LY=CB+132+LOF;   // люди — второй строкой легенды, чтобы все поместились
   members.forEach((m,i)=>{ if(lx>980){ lx=CL; LY+=36; } s+=`<line x1="${lx}" y1="${LY}" x2="${lx+40}" y2="${LY}" stroke="${MCOL[i%MCOL.length]}" stroke-width="5" stroke-dasharray="${DASH[i%DASH.length]}"/><text x="${lx+46}" y="${LY+8}" font-size="22" fill="#1f2a4a">${esc(m.n).slice(0,14)}</text>`; lx+=70+Math.min(14,m.n.length)*13; });
   const sv=el('c'), HH=Math.max(800,LY+30); s=s.replace('height="800" fill="#f8f4ea"',`height="${HH}" fill="#f8f4ea"`); sv.setAttribute('viewBox',`0 0 1080 ${HH}`); sv.innerHTML=s; postBio(); }
 hDrag(el('c'),ev=>{const r=el('c').getBoundingClientRect(),xx=(ev.clientX-r.left)/r.width*1080,d=Math.round(LO+(xx-CL)/((CR-CL)/(HI-LO+1))-.5); const nd=Math.max(LO,Math.min(HI,d)); if(nd!==sel){sel=nd;chart();dayCard();try{W.HapticFeedback.selectionChanged()}catch(e){}}});
