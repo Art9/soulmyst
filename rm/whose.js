@@ -7,7 +7,7 @@
     return body.startsWith(name+':') ? text : pre+name+': '+body.replace(OWN,''); }
   // the open person lives in the address too, so «Волны на год» and every reload keep showing them
   function withPi(hash, i){ return hash.replace(/^#/,'').split('&').filter(x=>x&&!/^pi=/.test(x)).concat(i>0?['pi='+i]:[]).join('&'); }
-  const SEL='h1#h,#covt,#wrap h3,summary .gt>b';
+  const SEL='h1#h,#wrap h3,summary .gt>b';
   // name '' → the owner of the phone: headings are left exactly as they were
   function apply(root, name){ root.querySelectorAll(SEL).forEach(h=>{
     const old=h.querySelector('.whose');
