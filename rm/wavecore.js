@@ -19,5 +19,8 @@
     while(d-a<PAD&&Math.sign(f(a-1)-50)===side) a--; while(b-d<PAD&&Math.sign(f(b+1)-50)===side) b++;
     let h=0; for(let i=a;i<=b;i++) h=Math.max(h,Math.abs(f(i)-50)); if(h<WEAK) return null;
     let s=a,e=b; while(Math.abs(f(s)-50)<h/2) s++; while(Math.abs(f(e)-50)<h/2) e--; return {s,e,a,b}; }
-  g.WAVECORE={find,around,bg,WEAK};
+  // «Все волны» для одного человека: полуволны вокруг линии фона; те, где есть Окно силы/Период тишины, помечены (win/wins, strong), остальные — малые (small)
+  function allWaves(f,wins,from,to){ return find(f,to).filter(w=>w.e>=from&&w.s<=to).map(w=>{ const type=w.best?'hi':'lo', ws=wins.filter(o=>o.type===type&&o.start<=w.e&&o.end>=w.s), win=ws[0]||null;
+    return {type,start:w.s,end:w.e,pk:w.pk,win,wins:ws,small:!win,strong:ws.some(o=>o.strong),conv:win?win.conv:null}; }).sort((a,b)=>a.start-b.start); }
+  g.WAVECORE={find,around,bg,allWaves,WEAK};
 })(typeof window!=='undefined'?window:globalThis);
