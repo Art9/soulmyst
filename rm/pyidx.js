@@ -6,7 +6,7 @@ const P=[23.6884,28.426125,33.163812,37.901499,42.6392,47.3769,52.1146], N=365, 
 const pct=(t,p)=>(Math.sin(2*Math.PI*t/p)+1)*50;
 const zoneOf=(v,up)=>v>=Z.HI?(up?'hi':null):v<=Z.LO?(up?null:'lo'):Math.abs(v-50)<=Z.MID?'mid':null;
 const dep=(v,z)=>Math.max(0,Math.min(1,z==='mid'?1-Math.abs(v-50)/7:z==='hi'?(v-Z.HI)/(100-Z.HI):(Z.LO-v)/Z.LO));
-function states(t){ const out=[]; P.forEach((p,k)=>{ const v=pct(t,p),h=p/2,r=((t%h)+h)%h,z=g.LIVED.zone(t,p); if(z) out.push({k,v:Math.round(v),z,d:dep(v,z)}); }); return out; }
+function states(t){ const out=[]; P.forEach((p,k)=>{ const v=pct(g.LIVED.noon(t),p),h=p/2,r=((t%h)+h)%h,z=g.LIVED.zone(t,p); if(z) out.push({k,v:Math.round(v),z,d:dep(v,z)}); }); return out; }
 function score(ts,ws){ const S=ts.map(states), W=(st,w)=>st.reduce((a,o)=>a+(o.z==='mid'?2:1)*(.85+.3*o.d)*w[o.k],0);   // = crisis.score
   if(ts.length===1) return Math.round(W(S[0],ws[0])*1000)/1000; let s=0;
   for(let a=0;a<S.length;a++) for(let b=a+1;b<S.length;b++){ s+=W(S[a],ws[a])*W(S[b],ws[b]); s+=S[a].filter(x=>S[b].some(y=>y.k===x.k)).reduce((q,x)=>q+Math.min(ws[a][x.k],ws[b][x.k]),0); }
