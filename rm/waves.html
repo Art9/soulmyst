@@ -2,7 +2,7 @@
 <html><head><meta charset="utf-8"><script>/* переход между вкладками без мигания: сразу цвет темы, страницу показываем готовой */(function(){try{if(!/[?&]tb=\d/.test(location.search)&&!sessionStorage.getItem('sm_tb'))return;var h=new URLSearchParams(location.hash.slice(1)).get('th')||JSON.parse(localStorage.getItem('rd_ui')||'{}').th,c={night:'#151a28',lav:'#e3dbf6',light:'#e4e9f2'}[h]||(matchMedia('(prefers-color-scheme:dark)').matches?'#151a28':'#e4e9f2'),v='@view-transition{navigation:auto}html{background:'+c+'}',s=document.createElement('style');s.textContent=v+'body{opacity:0}';document.head.appendChild(s);var off=function(){s.textContent=v};addEventListener('DOMContentLoaded',function(){requestAnimationFrame(off)});setTimeout(off,2500)}catch(e){}})()</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Rhythm Me — Волны на год</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script><script src="theme.js?v=tpw4cw"></script>
+<script src="https://telegram.org/js/telegram-web-app.js"></script><script src="theme.js?v=tpwj9x"></script>
 <script src="lived.js?v=tpvtzv"></script><script src="pairviz.js?v=tpw4cw"></script><script src="ring.js?v=tpw4cw"></script><script src="ringview.js?v=tpw4cw"></script><script src="tuner.js?v=tpw3bi"></script><script src="pairday.js?v=tpvm3n"></script><script src="pyidx.js?v=tpvpmn"></script><script src="wavecore.js?v=tpwfxk"></script>
 <style>
 html,body{margin:0;background:#f8f4ea;color:#1f2a4a;font-family:"DejaVu Sans",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none}
@@ -160,7 +160,11 @@ function chart(){ const o=VIS[PI]; let s=`<rect width="1080" height="800" fill="
     s+=`<polyline points="${gp.join(' ')}" fill="none" stroke="#f8f4ea" stroke-width="14" stroke-linejoin="round"/><polyline points="${gp.join(' ')}" fill="none" stroke="#b8860b" stroke-width="7" stroke-linejoin="round"/>`; }
   const ip=[]; for(let d=Math.max(0,LO);d<=Math.min(N-1,HI);d++) ip.push(cx(d).toFixed(1)+','+cy(PR[d]).toFixed(1));
   s+=`<polyline points="${ip.join(' ')}" fill="none" stroke="#f8f4ea" stroke-width="17" stroke-linejoin="round"/><polyline points="${ip.join(' ')}" fill="none" stroke="#1f2a4a" stroke-width="9" stroke-linejoin="round"/>`;
-  s+=`<line x1="${cx(sel)}" y1="${CT}" x2="${cx(sel)}" y2="${CB}" stroke="#1f2a4a" stroke-width="3"/>`; if(ix(sel)!=null) s+=`<circle cx="${cx(sel)}" cy="${cy(PR[sel])}" r="13" fill="#1f2a4a" stroke="#fff" stroke-width="4"/>`;
+  { const cw=(CR-CL)/(HI-LO+1), gw=cw*.7, X0=cx(sel)-cw/2, hh=CB-CT+46;   // рамка выбранного дня — как на графике «Ритмов дня» (владелец 11.12.2026)
+    s+=`<defs><linearGradient id="sgl"><stop offset="0" stop-color="#8fbde8" stop-opacity="0"/><stop offset="1" stop-color="#8fbde8" stop-opacity=".45"/></linearGradient><linearGradient id="sgr"><stop offset="0" stop-color="#8fbde8" stop-opacity=".45"/><stop offset="1" stop-color="#8fbde8" stop-opacity="0"/></linearGradient></defs>`
+      +`<rect x="${X0-gw}" y="${CT}" width="${gw}" height="${hh}" fill="url(#sgl)"/><rect x="${X0+cw}" y="${CT}" width="${gw}" height="${hh}" fill="url(#sgr)"/><rect x="${X0}" y="${CT}" width="${cw}" height="${hh}" fill="#a9cdf2" opacity=".6"/>`
+      +`<rect x="${X0}" y="${CT}" width="${cw}" height="${hh}" rx="9" fill="none" stroke="#1f2a4a" stroke-width="3" stroke-opacity=".75"/>`; }
+  if(ix(sel)!=null) s+=`<circle cx="${cx(sel)}" cy="${cy(PR[sel])}" r="13" fill="#1f2a4a" stroke="#fff" stroke-width="4"/>`;
   // legend
   let lx=CL; s+=`<line x1="${lx}" y1="${CB+90}" x2="${lx+44}" y2="${CB+90}" stroke="#1f2a4a" stroke-width="9"/><text x="${lx+52}" y="${CB+98}" font-size="22" fill="#1f2a4a">взаимодействие${CORE?' — отдельная оценка':''}</text>`; lx+=CORE?480:260;
   s+=`<line x1="${lx}" y1="${CB+90}" x2="${lx+44}" y2="${CB+90}" stroke="#b8860b" stroke-width="7"/><text x="${lx+52}" y="${CB+98}" font-size="22" fill="#1f2a4a">${gn}</text>`; lx=CL; let LY=CB+132;   // люди — второй строкой легенды, чтобы все поместились
