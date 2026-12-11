@@ -133,7 +133,7 @@ TX.ru.R3.forEach((m,k)=>{for(const s in m)TX.ru.R2[k][s].push(...m[s]);});
 const pick=(a,n)=>a[((n%a.length)+a.length)%a.length];
 const ARW={pk:'⤒',up:'↑',dn:'↓',lo:'⤓'};
 // state of every active rhythm on day t (days lived)
-function rstates(t,w){const o=[];P.forEach((p,k)=>{if(w&&w[k]<.3)return;const v=(Math.sin(2*Math.PI*t/p)+1)*50,up=Math.cos(2*Math.PI*t/p)>0;
+function rstates(t,w){const o=[];P.forEach((p,k)=>{if(w&&w[k]<.3)return;const n=globalThis.LIVED.noon(t),v=(Math.sin(2*Math.PI*n/p)+1)*50,up=Math.cos(2*Math.PI*n/p)>0;
   // одно правило зоны дня на всех — lived.js
   const z=globalThis.LIVED.zone(t,p), s=z==='mid'?(up?'up':'dn'):z==='hi'?'pk':z; if(s)o.push({k,s,v:Math.round(v),w:w?w[k]:1})});return o;}
 function classify(st){const n=st.length;if(!n)return 'flat';const u=st.filter(o=>o.s==='pk'||o.s==='up').length,d=n-u;
