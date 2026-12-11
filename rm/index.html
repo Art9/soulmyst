@@ -6,8 +6,8 @@
 <meta name="twitter:card" content="summary_large_image"><meta name="description" content="7 ритмов, совместимость, переходные дни и окна силы: посмотрите, что происходит с вами в выбранный день.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Rhythm Me</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script><script src="backto.js?v=tpgvxj"></script><script src="legend.js?v=tpgyho"></script><script src="tuner.js?v=tpw3bi"></script><script src="whose.js?v=tpgu2q"></script><script src="theme.js?v=tpvipw"></script>
-<script src="astronomy.min.js?v=tp6e25"></script><script src="lived.js?v=tpvtzv"></script><script src="daydata.js?v=tpo3qg"></script><script src="help.js?v=tplxz1"></script><script src="daytype.js?v=tpvpmn"></script><script src="wavecore.js?v=tpp3pl"></script><script src="dayvar.js?v=tp9vnr"></script><script src="pairday.js?v=tpvm3n"></script><script src="ring.js?v=tphpfs"></script><script src="ringview.js?v=tpvm0y"></script><script src="pairviz.js?v=tpvm3n"></script>
+<script src="https://telegram.org/js/telegram-web-app.js"></script><script src="backto.js?v=tpgvxj"></script><script src="legend.js?v=tpgyho"></script><script src="tuner.js?v=tpw3bi"></script><script src="whose.js?v=tpw4hc"></script><script src="theme.js?v=tpw4cw"></script>
+<script src="astronomy.min.js?v=tp6e25"></script><script src="lived.js?v=tpvtzv"></script><script src="daydata.js?v=tpo3qg"></script><script src="help.js?v=tplxz1"></script><script src="daytype.js?v=tpvpmn"></script><script src="wavecore.js?v=tpp3pl"></script><script src="dayvar.js?v=tp9vnr"></script><script src="pairday.js?v=tpvm3n"></script><script src="ring.js?v=tpw4cw"></script><script src="ringview.js?v=tpw4cw"></script><script src="pairviz.js?v=tpw4cw"></script>
 <style>
 html,body{margin:0;background:#f8f4ea;color:#1f2a4a;font-family:"DejaVu Sans",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none}
 #wrap{max-width:720px;margin:0 auto;padding:8px 8px 16px}
@@ -424,7 +424,7 @@ function draw(){
     k.innerHTML=LEGEND.html({names:members.map(m=>m.n),all:tab===-2,dashes:DASH,colors:MCOL,lang:LG}); }
   if(tab===-2) el('leg').innerHTML=legMatrix(members.map((_,i)=>i),P.map((_,k)=>k));
 }
-// ---- "Мой день": lunar day (tithi) + biorhythm description (texts: daydata.js, built from daily*.mjs) ----
+// ---- "Ритмы дня": lunar day (tithi) + biorhythm description (texts: daydata.js, built from daily*.mjs) ----
 const DTL=()=>DAYTYPE.TX[LG]||DAYTYPE.TX.ru;
 const LG=q.get('l')||'ru', DL=typeof DD!=='undefined'?(DD[LG]||DD.ru):null, AS=typeof Astronomy!=='undefined'?Astronomy:null;
 const LU={ru:{h1:'1. Лунный день',h2:'2. Ваши биоритмы',from:'с',to:'до',next:(n,nm,t)=>`С ${t} наступает <b>${n}-й лунный день — ${nm}</b>.`,
@@ -522,7 +522,7 @@ function bioHtml(dd){ const st=P.map(p=>rSt(t0+dd,p,0)), avg=P.reduce((a,p)=>a+v
   if(strong.length) h+='<div style="margin-top:6px">'+DL.lean+strong.map(i=>DL.leanItem(X.n[i][0],vpick(DL.T[i].good,DVL&&DVL.T[i].good,n+i))).join('; ')+'.</div>';
   if(weak.length) h+='<div style="margin-top:6px">'+DL.avoid+weak.map(i=>DL.avoidItem(vpick(DL.T[i].care,DVL&&DVL.T[i].care,n+i),X.n[i][0],st[i].crit)).join('; ')+'.</div>';
   return strip(h); }
-// circle: the same day cards as «Мой день» — lunar day once, then for every member their day text + each active rhythm (collapsible)
+// circle: the same day cards as «Ритмы дня» — lunar day once, then for every member their day text + each active rhythm (collapsible)
 
 // wiggle the ▼ icons once, when the member cards first scroll into view
 const GWS={};
@@ -566,7 +566,7 @@ function pvTick(ts){ const box=document.getElementById('pvz');
       box.innerHTML=PV.pairVizSvg(ps[0],ps[1],fl.length===7?fl:null,today+sel*DAY,{lang:LG==='ru'?'ru':'en',t:(ts-PVT0)/1000}).replace(/ width="1080" height="\d+"/,' width="100%"'); }catch(e){ box.style.display='none'; } }
   setTimeout(()=>requestAnimationFrame(pvTick),66); }
 if(typeof PV!=='undefined'&&members.length===2) requestAnimationFrame(pvTick);
-// «Мой день»: one seated figure with 7 pulsing chakras (name + rank on top; sex from x=)
+// «Ритмы дня»: one seated figure with 7 pulsing chakras (name + rank on top; sex from x=)
 let SOLO=GROUP?null:{n:PVME[LG]||PVME.en,b:q.get('b'),r:q.get('r'),x:q.get('x')||'',tm:q.get('bt')}, SVT0=null;
 const SVH={ru:'Ваши чакры в этот день',en:'Your chakras this day',es:'Tus chakras este día',pt:'Seus chakras neste dia'}, SVO={ru:'Чакры в этот день',en:'Chakras this day',es:'Chakras este día',pt:'Chakras neste dia'};
 function svHtml(){ return typeof PV!=='undefined'&&PV.soloGlowSvg&&SOLO&&pd(SOLO.b)!=null?`<h3>${SOLO.n===(PVME[LG]||PVME.en)?(SVTT[LG]||SVTT.en)[0][tIdx()](pvDate()):String(SOLO.n).replace(/[<>&]/g,'')+': '+(x=>x[0].toLowerCase()+x.slice(1))((SVTT[LG]||SVTT.en)[1][tIdx()](pvDate()))}</h3><div style="position:relative;margin:4px -4px 10px;border-radius:10px;overflow:hidden;line-height:0;background:#2e3036;contain:paint;will-change:transform;transform:translateZ(0)"><div id="svz"></div><div style="position:absolute;inset:0;touch-action:pan-y"></div></div>`:''; }
@@ -736,7 +736,7 @@ if(EMB){ const st=document.createElement('style'); st.textContent='html,body{bac
 // ---- «Волны на год» mode (#w=1): year ribbon + one wave per screen + prev/next ----
 const WMT={h:'Волны на год',hint:'Ведите пальцем по ленте вправо-влево — переход к волне. По графику — выбор дня',prev:'◀ Предыдущая',next:'Следующая ▶',of:(i,n)=>`Волна ${i} из ${n}`,none:'В ближайший год волн нет',
   now:n=>`идёт сейчас · осталось ${n} дн.`,in:n=>`через ${n} дн.`,past:'уже прошла',len:n=>`${n} дн.`,prep:'подготовка',avg:'общий фон',
-  ext:(hi,v)=>hi?`Максимум общего фона: ${v}%`:`Минимум общего фона: ${v}%`,porog:(hi,d)=>`${hi?'↗ Порог силы':'↘ Порог тишины'}: ${d}`,toDay:'◂ Мой день',toWaves:'🌊 Волны на год'};
+  ext:(hi,v)=>hi?`Максимум общего фона: ${v}%`:`Минимум общего фона: ${v}%`,porog:(hi,d)=>`${hi?'↗ Порог силы':'↘ Порог тишины'}: ${d}`,toDay:'◂ Ритмы дня',toWaves:'🌊 Волны на год'};
 let YW=[],WI=0;
 function wmOverlay(S){ let s=''; const o=YW[WI];
   if(o){ for(let d=o.start-7;d<o.start;d++){ if(d<center-BEFORE||d>center-BEFORE+N-1) continue; const i=d-(center-BEFORE);
@@ -780,11 +780,11 @@ const CYW={ru:{p:(h,n)=>`🩸 На ${n} дн. этого периода прих
 CYW.es={p:(h,n)=>`🩸 Su regla cae en ${n} días de este periodo: `+(h?'la fuerza puede sentirse más suave y las emociones más intensas; úsela para pensar y conversar, sin cargas pesadas.':'calma y regla coinciden: un tiempo especialmente delicado — descanso, calor, pocas obligaciones.'),m:(h,n)=>`🌙 ${n} días son justo antes de la regla: más sensibilidad y emociones, `+(h?'proteja su energía de discusiones y sobrecargas.':'la calma puede sentirse más profunda; quite lo que sobra con antelación.'),w:(h,n)=>`🥚 ${n} días caen en su ventana fértil: más energía y sociabilidad.`};
 CYW.pt={p:(h,n)=>`🩸 Sua menstruação cai em ${n} dias deste período: `+(h?'a força pode parecer mais suave e as emoções mais intensas; use-a para pensar e conversar, sem cargas pesadas.':'calma e menstruação coincidem: um tempo especialmente delicado — descanso, calor, poucas obrigações.'),m:(h,n)=>`🌙 ${n} dias são logo antes da menstruação: mais sensibilidade e emoção, `+(h?'proteja sua energia de discussões e sobrecargas.':'a calma pode parecer mais profunda; tire o excesso com antecedência.'),w:(h,n)=>`🥚 ${n} dias caem na sua janela fértil: mais energia e sociabilidade.`};
 function cyWave(o,hi){ const r=cyRange(o.start,o.end); if(!r) return ''; const T=CYW[LG]||CYW.en, out=[]; if(r.p) out.push(T.p(hi,r.p)); if(r.m) out.push(T.m(hi,r.m)); if(r.w) out.push(T.w(hi,r.w)); return out.map(x=>`<div style="margin-top:6px">${x}</div>`).join(''); }
-// ---- К4: year map in «Волны на год» — 12 mini-months (tone colours + ✨/🌙 windows); tap a day → «Мой день» on that date ----
-const YMT={ru:['🗓 Карта года','✨ рамка золотая — Окно силы · 🌙 сиреневая — Период тишины · цвет — общий фон дня','Нажмите на день — откроется «Мой день» на эту дату'],
-  en:['🗓 Year map','✨ gold frame — power window · 🌙 lilac — quiet period · colour — the day\'s overall tone','Tap a day to open «My day» on that date'],
-  es:['🗓 Mapa del año','✨ marco dorado — ventana de fuerza · 🌙 lila — período de calma · color — tono del día','Toque un día para abrir «Mi día» en esa fecha'],
-  pt:['🗓 Mapa do ano','✨ moldura dourada — janela de força · 🌙 lilás — período de calma · cor — tom do dia','Toque num dia para abrir «Meu dia» nessa data']};
+// ---- К4: year map in «Волны на год» — 12 mini-months (tone colours + ✨/🌙 windows); tap a day → «Ритмы дня» on that date ----
+const YMT={ru:['🗓 Карта года','✨ рамка золотая — Окно силы · 🌙 сиреневая — Период тишины · цвет — общий фон дня','Нажмите на день — откроются «Ритмы дня» на эту дату'],
+  en:['🗓 Year map','✨ gold frame — power window · 🌙 lilac — quiet period · colour — the day\'s overall tone','Tap a day to open «Daily rhythms» on that date'],
+  es:['🗓 Mapa del año','✨ marco dorado — ventana de fuerza · 🌙 lila — período de calma · color — tono del día','Toque un día para abrir «Ritmos del día» en esa fecha'],
+  pt:['🗓 Mapa do ano','✨ moldura dourada — janela de força · 🌙 lilás — período de calma · cor — tom do dia','Toque num dia para abrir «Ritmos do dia» nessa data']};
 function yearMap(){ const box=el('ymap'); if(!box||!WM) return; const T=YMT[LG]||YMT.ru, t0d=new Date(today), cols=PL.yearTone;
   let h=`<h3>${T[0]}</h3><div class="yg">`;
   for(let m=0;m<12;m++){ const m0=Date.UTC(t0d.getUTCFullYear(),t0d.getUTCMonth()+m,1), md=new Date(m0), n=new Date(Date.UTC(md.getUTCFullYear(),md.getUTCMonth()+1,0)).getUTCDate(), lead=(md.getUTCDay()+6)%7;
@@ -798,7 +798,7 @@ function yearMap(){ const box=el('ymap'); if(!box||!WM) return; const T=YMT[LG]|
 function goWave(i){ if(!YW.length) return; WI=Math.max(0,Math.min(YW.length-1,i)); const o=YW[WI];
   center=Math.min(o.start+3,Math.max(o.end-10,Math.round((o.start-7+o.end)/2))); sel=o.start<=0&&o.end>=0?0:o.start; PIN=false;
   el('td').textContent=WMT.of(WI+1,YW.length); el('pv').disabled=WI===0; el('nx').disabled=WI===YW.length-1; ribbon(); waveCard(); draw(); yearMap(); }
-// what «Мой день» set up above, kept so that it can be put back after «Волны на год»
+// what «Ритмы дня» set up above, kept so that it can be put back after «Волны на год»
 const DAYUI={t:['h','hint','note','bars','td','pv','nx'].map(i=>[i,el(i).textContent]), f:['pv','nx','td'].map(i=>[i,el(i).onclick])};
 function wavesUI(){ YW=windows(t0,-7,365).filter(o=>o.end>=-7&&o.start<=365); WI=Math.max(0,YW.findIndex(o=>o.end>=0));
   el('h').textContent=WMT.h; el('bars').textContent='Красные и зелёные столбики и тёмная линия — общий фон дня'; el('note').textContent='⚠️ — переходный день'; el('yr').style.display='block'; el('wv').style.display='block'; el('pv').textContent=WMT.prev; el('nx').textContent=WMT.next;
@@ -806,17 +806,18 @@ function wavesUI(){ YW=windows(t0,-7,365).filter(o=>o.end>=-7&&o.start<=365); WI
   el('hint').textContent=WMT.hint; el('tabs').style.display='none'; }
 function dayUI(){ DAYUI.t.forEach(([i,x])=>{el(i).textContent=x}); DAYUI.f.forEach(([i,f])=>{el(i).onclick=f}); el('pv').disabled=false; el('nx').disabled=false;
   for(const i of ['yr','wv','ymap']) el(i).style.display='none'; }
-// switch between «Мой день» and «Волны на год» inside the same window — no reload, so nothing blinks
+// switch between «Ритмы дня» and «Волны на год» inside the same window — no reload, so nothing blinks
 function setMode(w){ const btn=el('vsw').querySelector('button'), was=btn?btn.getBoundingClientRect().top:0;
   WM=w; try{history.replaceState(null,'',location.pathname+location.search+'#'+location.hash.slice(1).replace(/&?w=1(?=&|$)/,'').replace(/&?sd=[\d-]+/,'')+(w?'&w=1':''))}catch(_){}
   { const b=el('swb'); if(b) b.style.display='none'; }
   center=0; sel=0; PIN=false; if(w) wavesUI(); else dayUI();
-  if(btn) btn.textContent=w?WMT.toDay:WMT.toWaves; el('tabs').style.display=w?'none':''; el('cov').style.display=!w&&el('covt').textContent?'block':'none';
+  if(btn) btn.textContent=w?dayBtn():WMT.toWaves; el('tabs').style.display=w?'none':''; el('cov').style.display=!w&&el('covt').textContent?'block':'none';
   if(w) goWave(WI); else { tabs(); draw(); }
   if(window.WHOSE) WHOSE.apply(document, window.PI_NOW>0&&SOLO?String(SOLO.n):'');
   if(btn) window.scrollBy(0, btn.getBoundingClientRect().top-was); }   // the button stays under the finger
 if(WM) wavesUI();
-if(!GROUP){ const b=document.createElement('button'); b.textContent=WM?WMT.toDay:WMT.toWaves; b.onclick=()=>setMode(!WM); if(!EMB){ const v=el('vsw'); v.appendChild(b); v.style.display=''; } }
+function dayBtn(){ return WMT.toDay+(window.PI_NOW>0&&SOLO?': '+String(SOLO.n):''); }
+if(!GROUP){ const b=document.createElement('button'); b.textContent=WM?dayBtn():WMT.toWaves; b.id='wmb'; b.onclick=()=>setMode(!WM); if(!EMB){ const v=el('vsw'); v.appendChild(b); v.style.display=''; } }
 
 // ---- person switcher: «Я» + favourites/recent chips + «Все» sheet with search and today's state (p=name~date~rank|…) ----
 if(!GROUP&&!SH&&q.get('b')){
@@ -885,7 +886,7 @@ if(!GROUP&&!SH&&q.get('b')){
     if(window.WHOSE) try{history.replaceState(null,'',location.pathname+location.search+'#'+WHOSE.withPi(location.hash,i))}catch(_){}
     PI=i; const p=PL[i]; SOLO={n:p.n,b:p.b,r:p.r,x:p.x||'',tm:p.tm}; loadNotes(); BEST={}; NOTEOPEN=false; t0=(today-LIVED.start(p.b,p.tm))/DAY; MYW=cwOf(p.r); TH=null; ARR=null; WINS=null;
     if(i>0){ const k=key(p); REC=[k,...REC.filter(x=>x!==k)].slice(0,10); lsw('rec',REC); }
-    el('who').textContent=(p.who?'👤 '+p.who+' · ':'🎂 ')+p.b.split('-').reverse().join('.'); chips();
+    el('who').textContent=(p.who?'👤 '+p.who+' · ':'🎂 ')+p.b.split('-').reverse().join('.'); chips(); if(window.covName) covName(); if(WM&&el('wmb')) el('wmb').textContent=dayBtn();
     try{Telegram.WebApp.HapticFeedback.selectionChanged()}catch(e){}
     if(WM){ YW=windows(t0,-7,365).filter(o=>o.end>=-7&&o.start<=365); goWave(Math.max(0,YW.findIndex(o=>o.end>=0))); return; }
     // another person always opens on TODAY; if a different day was chosen, offer a one-tap return to it for a few seconds
@@ -966,8 +967,10 @@ if(!SH&&!EMB&&window._go&&(!GROUP||/^[0-9a-z]{1,12}$/.test(q.get('ci')||''))){ c
     if(GROUP) return window._go('shc_'+q.get('ci')+'_'+(sel!==0?d8(today+sel*DAY):'0'));
     window._go('sh_'+pi+'_'+String(SOLO.b).replace(/-/g,'')+'_'+(sel!==0?d8(today+sel*DAY):'0')); };
 }
-if(!GROUP&&!SH&&!EMB){ const CV={ru:['Мой день','Луна, накшатра и ваши биоритмы'],en:['My day','The Moon, nakshatra and your biorhythms'],es:['Mi día','La Luna, el nakshatra y tus biorritmos'],pt:['Meu dia','A Lua, o nakshatra e seus biorritmos']}[LG]||['Мой день','Луна, накшатра и ваши биоритмы'];   // section cover: transparent watercolour on a theme-coloured card, title in the page's own fonts
-  el('covt').textContent=CV[0]; el('covs').textContent=CV[1]; el('cov').style.display=WM?'none':'block'; }
+if(!GROUP&&!SH&&!EMB){ const CV={ru:['Ритмы дня','Луна, накшатра и ваши биоритмы'],en:['Daily rhythms','The Moon, nakshatra and your biorhythms'],es:['Ritmos del día','La Luna, el nakshatra y tus biorritmos'],pt:['Ritmos do dia','A Lua, o nakshatra e seus biorritmos']}[LG]||['Ритмы дня','Луна, накшатра и ваши биоритмы'];   // section cover: transparent watercolour on a theme-coloured card, title in the page's own fonts
+  window.covName=()=>{ const o=window.PI_NOW>0&&SOLO?String(SOLO.n):'';   // другой человек — его имя в заголовке (владелец 11.12.2026)
+    el('covt').textContent=CV[0]+(o?': '+o:''); el('covs').textContent=o?CV[1].replace(/ваши |your |tus |seus /,''):CV[1]; };
+  covName(); el('cov').style.display=WM?'none':'block'; }
 { const b=document.createElement('button'); b.id='fsb'; b.textContent=({ru:'A+ размер текста',en:'A+ text size',es:'A+ tamaño',pt:'A+ tamanho'})[LG]||'A+'; b.title='Размер текста';   // the same text size as the test's «A+», for every window
   b.style.cssText='font-size:15px;font-weight:bold;padding:6px 12px;margin-left:6px;border:1px solid #a8863a;border-radius:16px;background:#fffaf0;color:#1f2a4a';
   b.onclick=()=>{ if(window.rdFsNext) rdFsNext(); try{Telegram.WebApp.HapticFeedback.selectionChanged()}catch(e){} };
@@ -982,11 +985,11 @@ if(BACK){ const wr=el('wrap'); wr.style.visibility='hidden';   // no glimpse of 
   // a short note to the bot's journal: where the page was meant to be and where it is
   const told=()=>{ try{const W=Telegram.WebApp; if(W.initData) fetch('https://rhythm.51-20-86-87.sslip.io/ta',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:W.initData,pl:'back_'+Math.round(BACK.y)+'_'+Math.round(window.scrollY)+'_'+(q.get('bk')?1:0)})}).catch(()=>{})}catch(e){} };
   setTimeout(()=>{ wr.style.visibility=''; },900); }
-// the tabbed app: bottom tab bar (stage 1 — only «Мой день» works, the other tabs show what is coming)
-if(APP){ const TD={ru:[['📈','Мой день'],['💞','Пары'],['🌊','Волны'],['👤','Я'],'Скоро здесь',['Ваши пары и круги из бота — с их графиками.','Волны на год для выбранной пары.','Ваш Ранг Души, ссылки, настройки, справка и язык.'],'Пока это можно открыть в боте:','◂ Открыть бот'],
-   en:[['📈','My day'],['💞','Pairs'],['🌊','Waves'],['👤','Me'],'Coming soon',['Your pairs and circles from the bot, with their charts.','Year waves for the chosen pair.','Your rank, links, settings, help and language.'],'For now you can open this in the bot:','◂ Open the bot'],
-   es:[['📈','Mi día'],['💞','Parejas'],['🌊','Ondas'],['👤','Yo'],'Muy pronto',['Tus parejas y círculos del bot, con sus gráficos.','Ondas del año para la pareja elegida.','Tu rango, enlaces, ajustes, ayuda e idioma.'],'Por ahora puedes abrirlo en el bot:','◂ Abrir el bot'],
-   pt:[['📈','Meu dia'],['💞','Pares'],['🌊','Ondas'],['👤','Eu'],'Em breve',['Seus pares e círculos do bot, com seus gráficos.','Ondas do ano para o par escolhido.','Seu rank, links, ajustes, ajuda e idioma.'],'Por enquanto você pode abrir isso no bot:','◂ Abrir o bot']}, TB=TD[q.get('l')]||TD.ru, st=document.createElement('style');
+// the tabbed app: bottom tab bar (stage 1 — only «Ритмы дня» works, the other tabs show what is coming)
+if(APP){ const TD={ru:[['📈','Ритмы дня'],['💞','Пары'],['🌊','Волны'],['👤','Я'],'Скоро здесь',['Ваши пары и круги из бота — с их графиками.','Волны на год для выбранной пары.','Ваш Ранг Души, ссылки, настройки, справка и язык.'],'Пока это можно открыть в боте:','◂ Открыть бот'],
+   en:[['📈','Daily rhythms'],['💞','Pairs'],['🌊','Waves'],['👤','Me'],'Coming soon',['Your pairs and circles from the bot, with their charts.','Year waves for the chosen pair.','Your rank, links, settings, help and language.'],'For now you can open this in the bot:','◂ Open the bot'],
+   es:[['📈','Ritmos del día'],['💞','Parejas'],['🌊','Ondas'],['👤','Yo'],'Muy pronto',['Tus parejas y círculos del bot, con sus gráficos.','Ondas del año para la pareja elegida.','Tu rango, enlaces, ajustes, ayuda e idioma.'],'Por ahora puedes abrirlo en el bot:','◂ Abrir el bot'],
+   pt:[['📈','Ritmos do dia'],['💞','Pares'],['🌊','Ondas'],['👤','Eu'],'Em breve',['Seus pares e círculos do bot, com seus gráficos.','Ondas do ano para o par escolhido.','Seu rank, links, ajustes, ajuda e idioma.'],'Por enquanto você pode abrir isso no bot:','◂ Abrir o bot']}, TB=TD[q.get('l')]||TD.ru, st=document.createElement('style');
   st.textContent='body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}#swb{bottom:calc(80px + env(safe-area-inset-bottom))!important}#apptabs{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;background:#1f2a4a;padding:4px 2px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -2px 10px #0003}#apptabs button{flex:1;background:none;border:0;color:#b9c0d6;font-size:12.5px;line-height:1.2;padding:4px 0 3px;border-radius:10px}#apptabs button b{display:block;font-size:22px;font-weight:normal;filter:grayscale(.6);opacity:.8}#apptabs button.on{color:#fff;background:#ffffff1a}#apptabs button.on b{filter:none;opacity:1}#appsoon{position:fixed;inset:0;padding-bottom:calc(70px + env(safe-area-inset-bottom))!important;z-index:55;background:#f8f4ea;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;color:#1f2a4a;font:17px/1.45 sans-serif}#appsoon .i{font-size:54px}#appsoon h3{margin:8px 0 6px;font-size:22px}#appsoon p{margin:4px 0;max-width:22em}#appsoon button{margin-top:14px;font-size:17px;padding:10px 18px;border:0;border-radius:10px;background:#1f2a4a;color:#fff}';
   document.head.appendChild(st);
   const nav=document.createElement('nav'); nav.id='apptabs'; const soon=document.createElement('div'); soon.id='appsoon'; document.body.append(soon,nav);
