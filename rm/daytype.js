@@ -134,8 +134,8 @@ const pick=(a,n)=>a[((n%a.length)+a.length)%a.length];
 const ARW={pk:'⤒',up:'↑',dn:'↓',lo:'⤓'};
 // state of every active rhythm on day t (days lived)
 function rstates(t,w){const o=[];P.forEach((p,k)=>{if(w&&w[k]<.3)return;const v=(Math.sin(2*Math.PI*t/p)+1)*50,up=Math.cos(2*Math.PI*t/p)>0;
-  const h=p/2,r=((t%h)+h)%h,cross=Math.min(r,h-r)<=.5;   // the 50% crossing falls within this day (same rule as the ⚠️ mark)
-  const s=Math.abs(v-50)<=5||cross?(up?'up':'dn'):v>=95?(up?'pk':null):v<=5?(up?null:'lo'):null; if(s)o.push({k,s,v:Math.round(v),w:w?w[k]:1})});return o;}
+  // одно правило зоны дня на всех — lived.js
+  const z=globalThis.LIVED.zone(t,p), s=z==='mid'?(up?'up':'dn'):z==='hi'?'pk':z; if(s)o.push({k,s,v:Math.round(v),w:w?w[k]:1})});return o;}
 function classify(st){const n=st.length;if(!n)return 'flat';const u=st.filter(o=>o.s==='pk'||o.s==='up').length,d=n-u;
   if(n<=2){if(st.some(o=>o.s==='up'||o.s==='dn'))return 'trans';if(u&&d)return 'span';return u?'rise':'rec';}
   if(!d)return 'allup';if(!u)return 'alldn';if(Math.abs(u-d)>=2)return u>d?'morup':'mordn';return 'cross';}
