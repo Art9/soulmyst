@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Rhythm Me</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script><script src="backto.js?v=tpgvxj"></script><script src="legend.js?v=tpgyho"></script><script src="tuner.js?v=tpn7fc"></script><script src="whose.js?v=tpgu2q"></script><script src="theme.js?v=tpvipw"></script>
-<script src="astronomy.min.js?v=tp6e25"></script><script src="lived.js?v=tpvrvi"></script><script src="daydata.js?v=tpo3qg"></script><script src="help.js?v=tplxz1"></script><script src="daytype.js?v=tpvpmn"></script><script src="wavecore.js?v=tpp3pl"></script><script src="dayvar.js?v=tp9vnr"></script><script src="pairday.js?v=tpvm3n"></script><script src="ring.js?v=tphpfs"></script><script src="ringview.js?v=tpvm0y"></script><script src="pairviz.js?v=tpvm3n"></script>
+<script src="astronomy.min.js?v=tp6e25"></script><script src="lived.js?v=tpvtzv"></script><script src="daydata.js?v=tpo3qg"></script><script src="help.js?v=tplxz1"></script><script src="daytype.js?v=tpvpmn"></script><script src="wavecore.js?v=tpp3pl"></script><script src="dayvar.js?v=tp9vnr"></script><script src="pairday.js?v=tpvm3n"></script><script src="ring.js?v=tphpfs"></script><script src="ringview.js?v=tpvm0y"></script><script src="pairviz.js?v=tpvm3n"></script>
 <style>
 html,body{margin:0;background:#f8f4ea;color:#1f2a4a;font-family:"DejaVu Sans",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none}
 #wrap{max-width:720px;margin:0 auto;padding:8px 8px 16px}
@@ -132,7 +132,7 @@ if(APP){ const h0=location.hash.slice(1), W=window.Telegram&&Telegram.WebApp, l0
   else if(!h){ const v=localStorage.getItem('rd_hash'); if(v) history.replaceState(null,'',location.pathname+location.search+'#'+v);
     else try{ Telegram.WebApp.CloudStorage.getItem('h',(e,x)=>{ if(!e&&x){ location.hash=x; location.reload(); } }); }catch(e){} }
 }catch(e){} })();
-const q=new URLSearchParams(location.hash.slice(1)), SH=q.get('sh')==='1';   // SH: a chart someone shared — no name, no birth date, no person switcher
+const q=new URLSearchParams(location.hash.slice(1)), SH=q.get('sh')==='1'; if(!SH&&q.get('bz')) LIVED.setZones(q.get('bz'));   // точный счёт по поясам городов рождения (владелец 11.12.2026)   // SH: a chart someone shared — no name, no birth date, no person switcher
 // back from «Добавить человека» with nobody added: same person, mode, day and place (backto.js)
 const SQ=new URLSearchParams(location.search), FB=SQ.get('fb')==='1';   // открыто из «Лучшего времени» на нужном дне; в адресе, а не в #hash: hash запоминается для значка
 const BACK=window.BACKTO&&!SH&&!FB&&!q.get('m')?BACKTO.take(Date.now(),q):null;
