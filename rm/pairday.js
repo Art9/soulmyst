@@ -192,7 +192,7 @@ const TX = {   // a few variants per state; picked by chakra index so neighbouri
 };
 const OUT = { pair: 'вне пары', family: 'вне дома', work: 'вне рабочих задач' };
 
-const st = (t, p) => { const h = p / 2, r = ((t % h) + h) % h; if (Math.min(r, h - r) <= 0.5) return 'cr';
+const st = (t, p) => { if (LIVED.crit(t, p)) return 'cr';   // переходный день — на весь день (lived.js)
   const pc = (Math.sin(2 * Math.PI * t / p) + 1) * 50; return pc >= 60 ? 'hi' : pc <= 40 ? 'lo' : 'mid'; };
 
 function combo(sa, sb) {
