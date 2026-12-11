@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Rhythm Me</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script><script src="backto.js?v=tpgvxj"></script><script src="legend.js?v=tpgyho"></script><script src="tuner.js?v=tpw3bi"></script><script src="whose.js?v=tpw4hc"></script><script src="theme.js?v=tpw4cw"></script>
-<script src="astronomy.min.js?v=tp6e25"></script><script src="lived.js?v=tpvtzv"></script><script src="daydata.js?v=tpo3qg"></script><script src="help.js?v=tplxz1"></script><script src="daytype.js?v=tpvpmn"></script><script src="wavecore.js?v=tpp3pl"></script><script src="dayvar.js?v=tp9vnr"></script><script src="pairday.js?v=tpvm3n"></script><script src="ring.js?v=tpw4cw"></script><script src="ringview.js?v=tpw4cw"></script><script src="pairviz.js?v=tpw4cw"></script>
+<script src="astronomy.min.js?v=tp6e25"></script><script src="lived.js?v=tpvtzv"></script><script src="daydata.js?v=tpo3qg"></script><script src="help.js?v=tplxz1"></script><script src="daytype.js?v=tpvpmn"></script><script src="wavecore.js?v=tpwfxk"></script><script src="dayvar.js?v=tp9vnr"></script><script src="pairday.js?v=tpvm3n"></script><script src="ring.js?v=tpw4cw"></script><script src="ringview.js?v=tpw4cw"></script><script src="pairviz.js?v=tpw4cw"></script>
 <style>
 html,body{margin:0;background:#f8f4ea;color:#1f2a4a;font-family:"DejaVu Sans",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none}
 #wrap{max-width:720px;margin:0 auto;padding:8px 8px 16px}
@@ -751,7 +751,7 @@ const RB={W0:1080,H0:150,LL:L,RR:R,D0:-7,D1:365}; RB.cw=(RB.RR-RB.LL)/(RB.D1-RB.
 function ribbon(){ const W0=1080,H0=150,LL=L,RR=R,D0=-7,D1=365,cw=(RR-LL)/(D1-D0+1),xd=d=>LL+(d-D0)*cw; let s=`<rect width="${W0}" height="${H0}" fill="#f9f5eb"/>`;
   for(let d=D0;d<=D1;d++){const a=avg7(t0+d); s+=`<rect x="${xd(d)}" y="30" width="${cw+.6}" height="70" fill="${a>=0?PL.wmUp:PL.wmDn}"/>`;}
   YW.forEach((o,i)=>{const hi=o.type==='hi',x0=xd(Math.max(o.start,D0)),x1=xd(Math.min(o.end,D1)+1);
-    s+=`<rect x="${x0}" y="30" width="${x1-x0}" height="70" fill="${hi?(o.strong?PL.wmHiS:PL.wmHi):(o.strong?PL.wmLoS:PL.wmLo)}"/>`;
+    s+=`<rect x="${x0}" y="30" width="${x1-x0}" height="70" fill="${hi?(o.strong?PL.wmHiS:PL.wmHi):(o.strong?PL.wmLoS:PL.wmLo)}"${o.small?' opacity=".55"':''}/>`;
     {const cx=(x0+x1)/2; s+=`<circle cx="${cx}" cy="15" r="13" fill="${hi?'#2e7d4a':'#5b43a0'}" stroke="#fff" stroke-width="2"/><path d="${hi?`M${cx-6} 19 L${cx} 9 L${cx+6} 19 Z`:`M${cx-6} 11 L${cx+6} 11 L${cx} 21 Z`}" fill="#fff"/>`;}   // метка волны видна на любой теме: тёмный кружок и белая стрелка вместо жёлтого эмодзи (владелец 11.12.2026)
     if(i===WI) s+=`<rect x="${x0-4}" y="27" width="${x1-x0+8}" height="76" fill="none" stroke="#1f2a4a" stroke-width="4" rx="4"/>`;});
   const t0d=new Date(today); for(let m=0;m<=12;m++){const md=Date.UTC(t0d.getUTCFullYear(),t0d.getUTCMonth()+m,1),d=Math.round((md-today)/DAY); if(d<D0||d>D1) continue;
@@ -767,14 +767,15 @@ function ribbon(){ const W0=1080,H0=150,LL=L,RR=R,D0=-7,D1=365,cw=(RR-LL)/(D1-D0
     hDrag(sv,at); }
   sv.innerHTML=s; }
 // ядро всей волны вокруг окна — по той же линии, что и окна (владелец 07.12.2026, пока он и тестовые: wc=1)
-function kernLine(o,fm){ if(q.get('wc')!=='1'||GROUP||typeof WAVECORE==='undefined') return ''; const k=WAVECORE.around(d=>TON()?pcI(0,d):apc(t0+d),o.start);
+function kernLine(o,fm){ if(q.get('wc')!=='1'||GROUP||WALL||typeof WAVECORE==='undefined') return ''; const k=WAVECORE.around(d=>TON()?pcI(0,d):apc(t0+d),o.start);
   return k?`<div style="margin-top:4px">Ядро всей волны: <b>${fm(k.s)} – ${fm(k.e)}</b> · ${WMT.len(k.e-k.s+1)}</div>`:''; }
+const SMALLN=[['Малый подъём','Малый спад'],['Minor rise','Minor dip']];
 function waveCard(){ const o=YW[WI]; if(!o){el('wv').innerHTML=WMT.none;return}
   const fm=d=>{const t=new Date(today+d*DAY);return t.getUTCDate()+' '+X.mon[t.getUTCMonth()]}, hi=o.type==='hi';
   let ext=hi?-1:101; for(let d=o.start;d<=o.end;d++){const v=apc(t0+d); ext=hi?Math.max(ext,v):Math.min(ext,v);}
   const when=o.end<0?WMT.past:o.start<=0?WMT.now(o.end+1):WMT.in(o.start);
-  el('wv').innerHTML=`<h3>${hi?'<span style="color:#2e7d4a;font-weight:bold">▲</span>':'<span style="color:#5b43a0;font-weight:bold">▼</span>'} ${hz(hi?'wave_hi':'wave_lo',wName(o))}${o.strong?(hi?' 🔆':' 💤'):''}</h3><b>${fm(o.start)} – ${fm(o.end)}</b> · ${WMT.len(o.end-o.start+1)} · ${when}`
-   +`<div style="margin-top:6px">${WMT.ext(hi,Math.round(ext))}</div>`+kernLine(o,fm)+(o.conv!=null&&o.conv<o.start?`<div style="margin-top:4px">${hz('porog',WMT.porog(hi,fm(o.conv)))}</div>`:'')+cyWave(o,hi); }
+  el('wv').innerHTML=`<h3>${hi?'<span style="color:#2e7d4a;font-weight:bold">▲</span>':'<span style="color:#5b43a0;font-weight:bold">▼</span>'} ${o.small?(hi?SMALLN[LG==='ru'?0:1][0]:SMALLN[LG==='ru'?0:1][1]):hz(hi?'wave_hi':'wave_lo',wName(o.win||o))}${o.strong?(hi?' 🔆':' 💤'):''}</h3><b>${fm(o.start)} – ${fm(o.end)}</b> · ${WMT.len(o.end-o.start+1)} · ${when}`
+   +`<div style="margin-top:6px">${WMT.ext(hi,Math.round(ext))}</div>`+kernLine(o,fm)+(WALL&&o.win?`<div style="margin-top:4px">${wName(o.win)}: <b>${fm(o.win.start)} – ${fm(o.win.end)}</b></div>`:'')+(o.conv!=null&&o.conv<o.start?`<div style="margin-top:4px">${hz('porog',WMT.porog(hi,fm(o.conv)))}</div>`:'')+cyWave(o,hi); }
 const CYW={ru:{p:(h,n)=>`🩸 На ${n} дн. этого периода приходятся ваши месячные — `+(h?'силы окна могут ощущаться мягче, а эмоции острее: берите мощь окна для дел головой и общения, без тяжёлых нагрузок.':'тишина и месячные совпадают: особенно бережное время — отдых, тепло, минимум обязательств.'),m:(h,n)=>`🌙 ${n} дн. периода — перед месячными: чувствительность выше, `+(h?'берегите силы от споров и перегрузок.':'тишина может ощущаться глубже — заранее снимите лишнее.'),w:(h,n)=>`🥚 ${n} дн. периода — окно зачатия: энергия и общительность выше.`},
  en:{p:(h,n)=>`🩸 Your period falls on ${n} days of this period — `+(h?'the power may feel softer and emotions sharper: use it for thinking and talking, not heavy loads.':'quiet and period coincide: an especially gentle time — rest, warmth, few obligations.'),m:(h,n)=>`🌙 ${n} days are just before your period: more sensitive, `+(h?'guard your energy from arguments and overload.':'the quiet may feel deeper — clear extras in advance.'),w:(h,n)=>`🥚 ${n} days fall in your fertile window: more energy and sociability.`}};
 CYW.es={p:(h,n)=>`🩸 Su regla cae en ${n} días de este periodo: `+(h?'la fuerza puede sentirse más suave y las emociones más intensas; úsela para pensar y conversar, sin cargas pesadas.':'calma y regla coinciden: un tiempo especialmente delicado — descanso, calor, pocas obligaciones.'),m:(h,n)=>`🌙 ${n} días son justo antes de la regla: más sensibilidad y emociones, `+(h?'proteja su energía de discusiones y sobrecargas.':'la calma puede sentirse más profunda; quite lo que sobra con antelación.'),w:(h,n)=>`🥚 ${n} días caen en su ventana fértil: más energía y sociabilidad.`};
@@ -800,12 +801,22 @@ function goWave(i){ if(!YW.length) return; WI=Math.max(0,Math.min(YW.length-1,i)
   el('td').textContent=WMT.of(WI+1,YW.length); el('pv').disabled=WI===0; el('nx').disabled=WI===YW.length-1; ribbon(); waveCard(); draw(); yearMap(); }
 // what «Ритмы дня» set up above, kept so that it can be put back after «Волны на год»
 const DAYUI={t:['h','hint','note','bars','td','pv','nx'].map(i=>[i,el(i).textContent]), f:['pv','nx','td'].map(i=>[i,el(i).onclick])};
-function wavesUI(){ YW=windows(t0,-7,365).filter(o=>o.end>=-7&&o.start<=365); WI=Math.max(0,YW.findIndex(o=>o.end>=0));
+// «Сильные волны» (Окна силы и Периоды тишины) / «Все волны» (и малые) — выбор человека, запоминается (владелец 11.12.2026; пока wc=1)
+const WMF_T={ru:['Сильные волны','Все волны'],en:['Strong waves','All waves'],es:['Olas fuertes','Todas las olas'],pt:['Ondas fortes','Todas as ondas']}[LG]||['Strong waves','All waves'];
+let YWS=[],YWA=[],WALL=false; try{ WALL=localStorage.getItem('sm_wall')==='1'; }catch(e){}
+const WMF_ON=()=>q.get('wc')==='1'&&!GROUP&&typeof WAVECORE!=='undefined'&&!!WAVECORE.allWaves;
+function wmfBuild(){ let b=el('wmf'); if(!WMF_ON()){ if(b) b.style.display='none'; return; }
+  if(!b){ b=document.createElement('div'); b.id='wmf'; b.style.cssText='display:flex;gap:8px;justify-content:center;margin:6px 0'; el('yr').parentNode.insertBefore(b,el('yr')); }
+  b.style.display='flex'; b.innerHTML=[false,true].map(a=>`<button data-a="${a?1:0}" class="${WALL===a?'on':''}" style="flex:1;font-size:15px;font-weight:bold;padding:8px 6px;border-radius:999px;border:2px solid #1f2a4a;${WALL===a?'background:#1f2a4a;color:#fff':'background:#f9f5eb;color:#1f2a4a'}">${WMF_T[a?1:0]} · ${(a?YWA:YWS).length}</button>`).join('');
+  b.querySelectorAll('button').forEach(x=>x.onclick=()=>{ const a=x.dataset.a==='1'; if(a===WALL) return; WALL=a; try{localStorage.setItem('sm_wall',a?'1':'0')}catch(e){} YW=a?YWA:YWS; WI=Math.max(0,YW.findIndex(o=>o.end>=0)); wmfBuild(); goWave(WI); }); }
+function wavesUI(){ YWS=windows(t0,-7,365).filter(o=>o.end>=-7&&o.start<=365);
+  YWA=WMF_ON()?WAVECORE.allWaves(d=>TON()?pcI(0,d):apc(t0+d),YWS,-7,365):YWS; if(!WMF_ON()) WALL=false;
+  YW=WALL?YWA:YWS; WI=Math.max(0,YW.findIndex(o=>o.end>=0)); wmfBuild();
   el('h').textContent=WMT.h; el('bars').textContent='Красные и зелёные столбики и тёмная линия — общий фон дня'; el('note').textContent='⚠️ — переходный день'; el('yr').style.display='block'; el('wv').style.display='block'; el('pv').textContent=WMT.prev; el('nx').textContent=WMT.next;
   el('pv').onclick=()=>goWave(WI-1); el('nx').onclick=()=>goWave(WI+1); el('td').onclick=()=>goWave(Math.max(0,YW.findIndex(o=>o.end>=0)));
   el('hint').textContent=WMT.hint; el('tabs').style.display='none'; }
 function dayUI(){ DAYUI.t.forEach(([i,x])=>{el(i).textContent=x}); DAYUI.f.forEach(([i,f])=>{el(i).onclick=f}); el('pv').disabled=false; el('nx').disabled=false;
-  for(const i of ['yr','wv','ymap']) el(i).style.display='none'; }
+  for(const i of ['yr','wv','ymap','wmf']) if(el(i)) el(i).style.display='none'; }
 // switch between «Ритмы дня» and «Волны на год» inside the same window — no reload, so nothing blinks
 function setMode(w){ const btn=el('vsw').querySelector('button'), was=btn?btn.getBoundingClientRect().top:0;
   WM=w; try{history.replaceState(null,'',location.pathname+location.search+'#'+location.hash.slice(1).replace(/&?w=1(?=&|$)/,'').replace(/&?sd=[\d-]+/,'')+(w?'&w=1':''))}catch(_){}
