@@ -6,7 +6,7 @@
 <meta name="twitter:card" content="summary_large_image"><meta name="description" content="7 ритмов, совместимость, переходные дни и окна силы: посмотрите, что происходит с вами в выбранный день.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Rhythm Me</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script><script src="backto.js?v=tpgvxj"></script><script src="legend.js?v=tpgyho"></script><script src="tuner.js?v=tpw3bi"></script><script src="whose.js?v=tpw4hc"></script><script src="theme.js?v=tpw4cw"></script>
+<script src="https://telegram.org/js/telegram-web-app.js"></script><script src="backto.js?v=tpgvxj"></script><script src="legend.js?v=tpgyho"></script><script src="tuner.js?v=tpw3bi"></script><script src="whose.js?v=tpw4hc"></script><script src="theme.js?v=tpwj9x"></script>
 <script src="astronomy.min.js?v=tp6e25"></script><script src="lived.js?v=tpvtzv"></script><script src="daydata.js?v=tpo3qg"></script><script src="help.js?v=tplxz1"></script><script src="daytype.js?v=tpvpmn"></script><script src="wavecore.js?v=tpwfxk"></script><script src="dayvar.js?v=tp9vnr"></script><script src="pairday.js?v=tpvm3n"></script><script src="ring.js?v=tpw4cw"></script><script src="ringview.js?v=tpw4cw"></script><script src="pairviz.js?v=tpw4cw"></script>
 <style>
 html,body{margin:0;background:#f8f4ea;color:#1f2a4a;font-family:"DejaVu Sans",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none}
@@ -188,6 +188,7 @@ const cySoft=(v,s)=>v+s*(1-v*v);   // full shift mid-scale, fading to zero at th
 const cyAvgD=t=>{if(!cyOn())return 0;let d=0;[P[0],P[1]].forEach((p,k)=>{const s=cyShift(t-T0ME,k);if(!s)return;const v=val(t,p);d+=cySoft(v,s)-v;});return d/7*50;};   // waves/Окно силы: change of the 7-rhythm mean, percentage points (cycphase.avgDelta ×50)
 var CYL=[];
 const cyOn=()=>CY&&!GROUP&&t0===T0ME;
+const cyLane=()=>cyOn()||(GROUP&&!!CY&&!EMB);   // полоса фаз её цикла под графиком: у неё самой и в кругах, где она участница (владелец 11.12.2026); на кривые круга цикл не влияет
 // shift of Физ/Эмоц in curve units (100 % = 2 units); d = days from today, fractional allowed
 const cyShift=(d,k=1)=>{if(!cyOn())return 0;const t=today+Math.floor(d+.5)*DAY,c=cyDay(t);if(!c)return 0;
   const nn=c.n+(d+.5-Math.floor(d+.5))-.5,p=CY.v2?cyPhV2(nn,c.L,c.P,c.ov,k):cyPh(nn,c.L,c.P,c.ov);return CY.w*CYA*p/50;};
@@ -315,10 +316,10 @@ function labels(S,avoid){ // names drawn along curves where they are farthest fr
     if(best&&best.score>FS*.5){const dy=sr.dy||0;placed.push([best.box[0],best.box[1]+dy,best.box[2],best.box[3]+dy]);out+=`<text x="${best.cx}" y="${best.cy+FS*.36+(sr.dy||0)}" transform="rotate(${best.ang*180/Math.PI} ${best.cx} ${best.cy})" font-size="${FS}" font-weight="bold" fill="${txtCol(sr.col)}" stroke="#f8f4ea" stroke-width="7" paint-order="stroke" text-anchor="middle">${best.txt.replace(/</g,'&lt;')}</text>`;}
   }); return out; }
 function draw(){
-  { const HH=cyOn()?1470:1265; el('c').setAttribute('viewBox','0 0 1080 '+HH); }   // +50: подпись столбиков сразу под датами (владелец 11.12.2026)   // 🌸 taller chart: room for a readable cycle-phase strip under the dates
+  { const HH=cyLane()?1470:1265; el('c').setAttribute('viewBox','0 0 1080 '+HH); }   // +50: подпись столбиков сразу под датами (владелец 11.12.2026)   // 🌸 taller chart: room for a readable cycle-phase strip under the dates
   if(!WM&&!EMB){ const wd=(new Date(today+center*DAY).getUTCDay()+6)%7; center+=3-wd; }   // 📅 the chart = exactly 3 calendar weeks, Monday first (center is the Thursday of the middle week)
   if(TN()){ if(GROUP) tab=-1; tunerUI(); }
-  const S=series(); let s=`<rect width="1080" height="${cyOn()?1395:1265}" fill="#f9f5eb"/>`; CYL=[];
+  const S=series(); let s=`<rect width="1080" height="${cyLane()?1395:1265}" fill="#f9f5eb"/>`; CYL=[];
   {const cn=el('cyn');if(cn){const on=cyOn()&&(TN()?tst().on.some(k=>k<2):ptab<2);cn.style.display=cyOn()&&CYI?'block':'none';const T=(CY&&CY.v2?CYN2:CYN)[q.get('l')]||(CY&&CY.v2?CYN2:CYN).ru;cn.textContent=cyOn()?T[0]+(on?' '+T[1](Math.round(CY.w*100)):'')+(CYIRR()&&T[2]?' '+T[2]:''):'';}}
   const sx=L+(sel-center+BEFORE)*CW, GW=CW*0.7;
   s+=`<defs><linearGradient id="gl"><stop offset="0" stop-color="${PL.selGlow}" stop-opacity="0"/><stop offset="1" stop-color="${PL.selGlow}" stop-opacity="${PL.selGlowOp}"/></linearGradient><linearGradient id="gr"><stop offset="0" stop-color="${PL.selGlow}" stop-opacity="${PL.selGlowOp}"/><stop offset="1" stop-color="${PL.selGlow}" stop-opacity="0"/></linearGradient></defs>`;
@@ -352,8 +353,8 @@ function draw(){
     s+=`<text x="${cx}" y="${B+70}" fill="${c}" font-size="${X.wd[0].length>2?21:24}" font-weight="${fw}" text-anchor="middle">${X.wd[dt.getUTCDay()]}</text>`;
     { const w=winAt(d); if(w) s+=`<rect x="${L+i*CW}" y="${TT}" width="${CW}" height="${B-TT}" fill="${w.type==='hi'?PL.winHi:PL.winLo}" opacity="${w.type==='hi'?PL.winHiOp:PL.winLoOp}"/><rect x="${L+i*CW}" y="${TT}" width="${CW}" height="10" fill="${w.type==='hi'?PL.winStripHi:PL.winStripLo}"/>`;
       {const cv=wins().find(o=>o.conv===d);if(cv) s+=`<line x1="${cx}" y1="${TT}" x2="${cx}" y2="${B}" stroke="#7a5c00" stroke-width="3" stroke-dasharray="10 8" opacity=".7"/><text x="${cx}" y="${PILL&&Math.abs(cx-PILL.cx)<PILL.wv/2+16?TT+82:TT+34}" font-size="26" text-anchor="middle" fill="#7a5c00">${cv.type==='hi'?'↗':'↘'}</text>`;} }
-    if(cyOn()){const c=cyDay(today+d*DAY);if(c){const ph=cyPhase(c),fw=c.n>=c.ov-5&&c.n<=c.ov,pm=c.n>=c.L-CYPM()&&c.n>c.P,zc=c.n<=c.P?PL.cycPeriod:fw?PL.cycOvul:pm?PL.cycPms:null;
-      if(zc){const op=(c.n<=c.P?.26:c.n===c.ov?.28:fw?.16:.15)*(c.fut?.75:1);s+=`<rect x="${L+i*CW}" y="${TT}" width="${CW}" height="${B-TT}" fill="${zc}" opacity="${op}"/>`;
+    if(cyLane()){const c=cyDay(today+d*DAY);if(c){const ph=cyPhase(c),fw=c.n>=c.ov-5&&c.n<=c.ov,pm=c.n>=c.L-CYPM()&&c.n>c.P,zc=c.n<=c.P?PL.cycPeriod:fw?PL.cycOvul:pm?PL.cycPms:null;
+      if(zc){const op=(c.n<=c.P?.26:c.n===c.ov?.28:fw?.16:.15)*(c.fut?.75:1);s+=cyOn()?`<rect x="${L+i*CW}" y="${TT}" width="${CW}" height="${B-TT}" fill="${zc}" opacity="${op}"/>`:'';
         const prev=cyDay(today+(d-1)*DAY),pz=prev&&(prev.n<=prev.P?1:(prev.n>=prev.ov-5&&prev.n<=prev.ov)?2:(prev.n>=prev.L-CYPM()&&prev.n>prev.P)?3:0),cz=c.n<=c.P?1:fw?2:3;
         if(pz!==cz||i===0) CYL.push([L+i*CW+6,(CYZ[q.get('l')]||CYZ.ru)[cz-1]]);}s+=fw?`<rect x="${L+i*CW+4}" y="1319" width="${CW-8}" height="68" rx="7" fill="${CYC[ph]}" fill-opacity="${c.fut?.45:.8}" stroke="${PL.cycOvul}" stroke-width="7" stroke-opacity="${c.fut?.6:1}"${CYIRR()?' stroke-dasharray="14 9"':''}/>`   // fertile days: a thick green frame (user 2026-12-02: the 3px one was hard to see)
           :`<rect x="${L+i*CW+1}" y="1316" width="${CW-2}" height="74" rx="8" fill="${CYC[ph]}" opacity="${c.fut?.45:.8}"/>`;
@@ -364,9 +365,9 @@ function draw(){
   // a label never runs into the next phase: full text → full text smaller → short text → just its emoji (user 2026-12-02: «окно зачатия» at the right edge was only 🥚)
   CYL.forEach((e,k)=>{ const nx=k+1<CYL.length?CYL[k+1][0]:R+6, room=nx-e[0]-10, em=e[1].split(' ')[0], sh=(CYS[LG]||CYS.en)[(CYZ[LG]||CYZ.ru).indexOf(e[1])]||e[1], w=(t,f)=>(t.length+.6)*f*.6;
     e[2]=34; if(w(e[1],34)<=room) return; if(w(e[1],27)<=room){e[2]=27;return} if(w(sh,30)<=room){e[1]=sh;e[2]=30;return} if(w(sh,26)<=room){e[1]=sh;e[2]=26;return} e[1]=room>=44?em:''; });
-  if(cyOn()){ const cap=(CYCAP[LG]||CYCAP.en), ix=40;   // ⓘ in the free left margin (user 2026-12-02: at the right edge it was hard to hit), caption after it; the whole line is one tap target
+  if(cyLane()){ const cap=(CYCAP[LG]||CYCAP.en), ix=40;   // ⓘ in the free left margin (user 2026-12-02: at the right edge it was hard to hit), caption after it; the whole line is one tap target
     s+=`<g id="cyi" style="cursor:pointer"><rect x="0" y="1258" width="${W}" height="58" rx="10" fill="#000" fill-opacity="0"/><text x="${W/2}" y="1302" font-size="36" font-weight="bold" fill="${PL.cycCap}" text-anchor="middle">${cap}</text>`   // подпись по центру, прямо над полосой фаз
-      +`<circle cx="${ix}" cy="1289" r="25" fill="${CYI?PL.cycCap:'none'}" stroke="${PL.cycCap}" stroke-width="3.5"/><text x="${ix}" y="1302" font-size="36" font-weight="bold" font-style="italic" text-anchor="middle" fill="${CYI?'#fff':PL.cycCap}" font-family="Georgia,serif">i</text></g>`; }
+      +(cyOn()?`<circle cx="${ix}" cy="1289" r="25" fill="${CYI?PL.cycCap:'none'}" stroke="${PL.cycCap}" stroke-width="3.5"/><text x="${ix}" y="1302" font-size="36" font-weight="bold" font-style="italic" text-anchor="middle" fill="${CYI?'#fff':PL.cycCap}" font-family="Georgia,serif">i</text>`:'')+'</g>'; }
   CYL.forEach(([xx,tx,fz])=>{s+=`<text x="${xx}" y="${1365-(34-fz)*.35}" font-size="${fz}" font-weight="bold" fill="#fff" stroke="#3a2a20" stroke-width="5" paint-order="stroke">${tx}</text>`;});
   s+=`<line x1="${L}" y1="${MID}" x2="${R}" y2="${MID}" stroke="#a8863a" stroke-width="2"/>`;
   S.forEach(sr=>{if(!sr.f0)return;const pts=[];for(let d=center-BEFORE-.5;d<=center-BEFORE+N-.5+1e-9;d+=.25)pts.push(x(d).toFixed(1)+','+y(sr.f0(d)).toFixed(1));
@@ -388,7 +389,8 @@ function draw(){
     if(sel!==0&&0>=center-BEFORE&&0<center-BEFORE+N) s+=tri(0,'none','#9a9385');
     s+=tri(sel,PL.tone[pcD>=60?0:pcD>=40?1:2],'#fff'); }
   // 🌸 выбранный день цикла (владелец 11.12.2026): рамка на весь столбец, жирная рамка в полосе фаз и бегунок с номером дня — едут за пальцем
-  { const c=cyOn()&&cyDay(today+sel*DAY), i=sel-center+BEFORE;
+  { const c=cyLane()&&cyDay(today+sel*DAY), i=sel-center+BEFORE;
+    if(!c&&i>=0&&i<N) s+=`<rect x="${L+i*CW}" y="${TT}" width="${CW}" height="${B-TT+80}" rx="9" fill="none" stroke="${PL.cyFrame}" stroke-width="3" stroke-opacity=".75" pointer-events="none"/>`;   // рамка дня — на любом графике с бегунком, без полосы цикла (владелец 11.12.2026)
     if(c&&i>=0&&i<N){ const X=L+i*CW, cx=X+CW/2, tx=CYDN[LG]?CYDN[LG](c.n):CYDN.ru(c.n), w=tx.length*19+52, px=Math.max(2+w/2,Math.min(W-2-w/2,cx));
       s+=`<g id="cysel" pointer-events="none"><rect x="${X}" y="${TT}" width="${CW}" height="${1396-TT}" rx="9" fill="none" stroke="${PL.cyFrame}" stroke-width="3" stroke-opacity=".75"/>`
         +`<rect x="${X-3}" y="1311" width="${CW+6}" height="85" rx="11" fill="none" stroke="${PL.cyInk}" stroke-width="12"/><rect x="${X-3}" y="1311" width="${CW+6}" height="85" rx="11" fill="none" stroke="${PL.cyFrame}" stroke-width="7"/>`
