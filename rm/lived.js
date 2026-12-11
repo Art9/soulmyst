@@ -1,6 +1,7 @@
 // ЕДИНЫЙ расчёт биоритмов для бота и приложения (владелец 11.12.2026: «методика одна для всех разделов, без исключений»).
-// Старт — точный момент рождения; время неизвестно — 12:00. Будущие и прошлые дни считаются на 12:00,
-// «сейчас» — на текущий час. День напряжения: чувствительная зона в любой час этого дня.
+// Старт — точный момент рождения; время неизвестно — 12:00. ЛЮБОЙ день (сегодня, прошлые, будущие) считается на ТЕКУЩИЙ час
+// (владелец 11.12.2026): приложение — час устройства, бот — час по поясу человека (lived.mjs). Вся кривая сдвигается раз в час.
+// Типы дня (переход, подход к пику/спуску) — на весь день: чувствительная зона в любой час этого дня; zone/crit сами учитывают сдвиг.
 // Своих формул «сколько прожито» и «зона ритма» в других файлах не заводить: это проверяет tests/lived.test.mjs.
 (function(g){
   const DAY=864e5, NOON=12;
@@ -9,21 +10,30 @@
   const inKey=x=>typeof x==='string'?(/^\d{4}-\d\d-\d\d (\d{1,2}:\d\d)$/.exec(x)||[])[1]:undefined;
   // сдвиг от 12:00 до «сейчас» в днях: hour — местный час человека
   const nowShift=hour=>(hour-NOON)/24;
+  // час «сейчас»: setHour(h) — зафиксировать (приложение раз в час, тесты, эталоны); setHourSource(fn) — откуда брать (бот: пояс человека)
+  let FIX=null, SRC=()=>new Date().getHours();
+  const hourNow0=()=>{ const h=FIX!=null?FIX:SRC(); return h==null||isNaN(h)?NOON:h; };
+  const setHour=h=>{ FIX=h==null?null:h; }, setHourSource=fn=>{ SRC=fn; };
+  const shift=()=>nowShift(hourNow0());   // на сколько дней «сейчас» позже 12:00
+  // t на 12:00 того же дня: тип дня и его глубина не зависят от часа
+  const noon=t=>t-shift();
   const dayMs=x=>{ if(typeof x==='string') return Date.parse(x.slice(0,10)+'T00:00:00Z'); const d=new Date(x); return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()); };
-  // сколько дней (дробью) прожито к часу at в день day
-  const days=(birth,day,time,at)=>(dayMs(day)-dayMs(birth))/DAY+((at==null?NOON:at)-hours(time||inKey(birth)))/24;
-  // момент рождения в виде «условной полуночи»: (day − start) / DAY = прожито к 12:00. Для кода, который считает массивами дней.
-  const start=(birth,time)=>dayMs(birth)+(hours(time||inKey(birth))-NOON)*3600e3;
+  // сколько дней (дробью) прожито к часу at в день day; нет at — текущий час
+  const days=(birth,day,time,at)=>(dayMs(day)-dayMs(birth))/DAY+((at==null?hourNow0():at)-hours(time||inKey(birth)))/24;
+  // момент рождения в виде «условной полуночи»: (day − start) / DAY = прожито к текущему часу дня day. Для кода, который считает массивами дней.
+  const start=(birth,time)=>dayMs(birth)+(hours(time||inKey(birth))-hourNow0())*3600e3;
   // «дата время» одной строкой — чтобы передавать рождение туда, где ждут только дату
   const key=(date,time)=>{ const d=String(date||'').slice(0,10), t=time||inKey(date); return t?d+' '+t:d; };
   const pct=(t,p)=>(Math.sin(2*Math.PI*t/p)+1)*50;
-  // значение «сейчас» только у сегодняшней точки; к соседним дням график плавно возвращается к 12:00
-  const nw=(d,shift)=>d+shift*Math.max(0,1-Math.abs(d));
   const rising=(t,p)=>Math.cos(2*Math.PI*t/p)>0;
-  // переход: середина (50 %) пересекается в этот день
-  const crit=(t,p)=>{ const h=p/2,r=((t%h)+h)%h; return Math.min(r,h-r)<=.5; };
+  // переход: середина (50 %) пересекается в этот день. t — прожито к текущему часу (как везде); день проверяется целиком от 12:00
+  const crit0=(t,p)=>{ const h=p/2,r=((t%h)+h)%h; return Math.min(r,h-r)<=.5; };
+  const crit=(t,p)=>crit0(t-shift(),p);
   const at=(t,p)=>{ const v=pct(t,p),up=rising(t,p); return v>=95?(up?'hi':null):v<=5?(up?null:'lo'):Math.abs(v-50)<=5?'mid':null; };
-  // зона дня (t — на 12:00): переход, подход к пику или спуск, если они есть в любой час этого дня
-  const zone=(t,p)=>crit(t,p)?'mid':at(t,p)||at(t-.5,p)||at(t+.5,p);
-  g.LIVED={hours,days,start,key,nowShift,nw,pct,rising,crit,zone,NOON};
+  // зона дня: переход, подход к пику или спуск, если они есть в любой час этого дня (t — к текущему часу, считаем от 12:00 этого дня)
+  const zone=(t,p)=>{ const n=t-shift(); return crit0(n,p)?'mid':at(n,p)||at(n-.5,p)||at(n+.5,p); };
+  // «сейчас» по месту человека (бот): tz — зона IANA; пустая или непонятная — Киев. Час — целый (вниз)
+  const fmt=tz=>new Intl.DateTimeFormat('en-GB',{timeZone:tz,hourCycle:'h23',hour:'2-digit'});
+  const hourNow=(tz,nowMs)=>{ let f; try{ f=fmt(tz||'Europe/Kyiv'); }catch(e){ f=fmt('Europe/Kyiv'); } return +f.format(nowMs==null?Date.now():nowMs)%24; };
+  g.LIVED={hours,days,start,key,nowShift,pct,rising,crit,zone,NOON,hourNow,setHour,setHourSource,shift,noon,hour:hourNow0};
 })(globalThis);
