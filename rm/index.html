@@ -752,7 +752,7 @@ function ribbon(){ const W0=1080,H0=150,LL=L,RR=R,D0=-7,D1=365,cw=(RR-LL)/(D1-D0
   for(let d=D0;d<=D1;d++){const a=avg7(t0+d); s+=`<rect x="${xd(d)}" y="30" width="${cw+.6}" height="70" fill="${a>=0?PL.wmUp:PL.wmDn}"/>`;}
   YW.forEach((o,i)=>{const hi=o.type==='hi',x0=xd(Math.max(o.start,D0)),x1=xd(Math.min(o.end,D1)+1);
     s+=`<rect x="${x0}" y="30" width="${x1-x0}" height="70" fill="${hi?(o.strong?PL.wmHiS:PL.wmHi):(o.strong?PL.wmLoS:PL.wmLo)}"/>`;
-    s+=`<text x="${(x0+x1)/2}" y="24" font-size="22" text-anchor="middle">${hi?'✨':'🌙'}</text>`;
+    {const cx=(x0+x1)/2; s+=`<circle cx="${cx}" cy="15" r="13" fill="${hi?'#2e7d4a':'#5b43a0'}" stroke="#fff" stroke-width="2"/><path d="${hi?`M${cx-6} 19 L${cx} 9 L${cx+6} 19 Z`:`M${cx-6} 11 L${cx+6} 11 L${cx} 21 Z`}" fill="#fff"/>`;}   // метка волны видна на любой теме: тёмный кружок и белая стрелка вместо жёлтого эмодзи (владелец 11.12.2026)
     if(i===WI) s+=`<rect x="${x0-4}" y="27" width="${x1-x0+8}" height="76" fill="none" stroke="#1f2a4a" stroke-width="4" rx="4"/>`;});
   const t0d=new Date(today); for(let m=0;m<=12;m++){const md=Date.UTC(t0d.getUTCFullYear(),t0d.getUTCMonth()+m,1),d=Math.round((md-today)/DAY); if(d<D0||d>D1) continue;
     s+=`<line x1="${xd(d)}" y1="30" x2="${xd(d)}" y2="108" stroke="#a8863a" stroke-width="1.5"/>`; const mm=new Date(md).getUTCMonth();
