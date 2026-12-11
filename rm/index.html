@@ -722,7 +722,7 @@ let EBAND=null;
 function embOverlay(){ let s=''; const lo=center-BEFORE, hi=lo+N-1, o=EBAND;
   if(o){ const a=Math.max(o.s,lo), b=Math.min(o.e,hi); if(b>=a){ const x0=L+(a-lo)*CW, x1=L+(b-lo+1)*CW;
       s+=`<rect x="${x0}" y="${TT}" width="${x1-x0}" height="${B-TT}" fill="${o.best?PL.best:PL.quiet}" opacity=".13"/><rect x="${x0}" y="${TT}" width="${x1-x0}" height="12" fill="${o.best?PL.best:PL.quiet}"/>`;
-      s+=`<text x="${(x0+x1)/2}" y="${TT+44}" font-size="26" font-weight="bold" fill="${o.best?PL.bestTxt:PL.quietTxt}" stroke="#f8f4ea" stroke-width="7" paint-order="stroke" text-anchor="middle">${o.best?'✨ ':'🌙 '}${o.nm||(o.best?'лучший период':'трудный период')}</text>`; } }
+      s+=`<text x="${(x0+x1)/2}" y="${TT+44}" font-size="26" font-weight="bold" fill="${o.best?PL.bestTxt:PL.quietTxt}" stroke="#f8f4ea" stroke-width="7" paint-order="stroke" text-anchor="middle">${o.best?'▲ ':'▼ '}${o.nm||(o.best?'лучший период':'трудный период')}</text>`; } }
   for(const v of [.4,-.4]) s+=`<line x1="${L}" y1="${y(v)}" x2="${R}" y2="${y(v)}" stroke="${v>0?PL.lvHi:PL.lvLo}" stroke-width="2.5" stroke-dasharray="14 9"/><text x="${L+8}" y="${y(v)+(v>0?-8:26)}" font-size="22" font-weight="bold" fill="${v>0?PL.lvHiTxt:PL.lvLo}">${v>0?70:30}%</text>`;
   return s; }
 if(EMB){ const st=document.createElement('style'); st.textContent='html,body{background:#f8f4ea;overflow:hidden}#wrap{padding:0!important;max-width:none!important}#wrap>*:not(#c):not(#tabs):not(#h):not(#who):not(#date):not(#hint){display:none!important}#tabs{margin:2px 0 10px!important}#h{margin-top:2px!important}'; document.head.appendChild(st);
@@ -773,7 +773,7 @@ function waveCard(){ const o=YW[WI]; if(!o){el('wv').innerHTML=WMT.none;return}
   const fm=d=>{const t=new Date(today+d*DAY);return t.getUTCDate()+' '+X.mon[t.getUTCMonth()]}, hi=o.type==='hi';
   let ext=hi?-1:101; for(let d=o.start;d<=o.end;d++){const v=apc(t0+d); ext=hi?Math.max(ext,v):Math.min(ext,v);}
   const when=o.end<0?WMT.past:o.start<=0?WMT.now(o.end+1):WMT.in(o.start);
-  el('wv').innerHTML=`<h3>${hi?'✨':'🌙'} ${hz(hi?'wave_hi':'wave_lo',wName(o))}${o.strong?(hi?' 🔆':' 💤'):''}</h3><b>${fm(o.start)} – ${fm(o.end)}</b> · ${WMT.len(o.end-o.start+1)} · ${when}`
+  el('wv').innerHTML=`<h3>${hi?'<span style="color:#2e7d4a;font-weight:bold">▲</span>':'<span style="color:#5b43a0;font-weight:bold">▼</span>'} ${hz(hi?'wave_hi':'wave_lo',wName(o))}${o.strong?(hi?' 🔆':' 💤'):''}</h3><b>${fm(o.start)} – ${fm(o.end)}</b> · ${WMT.len(o.end-o.start+1)} · ${when}`
    +`<div style="margin-top:6px">${WMT.ext(hi,Math.round(ext))}</div>`+kernLine(o,fm)+(o.conv!=null&&o.conv<o.start?`<div style="margin-top:4px">${hz('porog',WMT.porog(hi,fm(o.conv)))}</div>`:'')+cyWave(o,hi); }
 const CYW={ru:{p:(h,n)=>`🩸 На ${n} дн. этого периода приходятся ваши месячные — `+(h?'силы окна могут ощущаться мягче, а эмоции острее: берите мощь окна для дел головой и общения, без тяжёлых нагрузок.':'тишина и месячные совпадают: особенно бережное время — отдых, тепло, минимум обязательств.'),m:(h,n)=>`🌙 ${n} дн. периода — перед месячными: чувствительность выше, `+(h?'берегите силы от споров и перегрузок.':'тишина может ощущаться глубже — заранее снимите лишнее.'),w:(h,n)=>`🥚 ${n} дн. периода — окно зачатия: энергия и общительность выше.`},
  en:{p:(h,n)=>`🩸 Your period falls on ${n} days of this period — `+(h?'the power may feel softer and emotions sharper: use it for thinking and talking, not heavy loads.':'quiet and period coincide: an especially gentle time — rest, warmth, few obligations.'),m:(h,n)=>`🌙 ${n} days are just before your period: more sensitive, `+(h?'guard your energy from arguments and overload.':'the quiet may feel deeper — clear extras in advance.'),w:(h,n)=>`🥚 ${n} days fall in your fertile window: more energy and sociability.`}};
@@ -781,17 +781,17 @@ CYW.es={p:(h,n)=>`🩸 Su regla cae en ${n} días de este periodo: `+(h?'la fuer
 CYW.pt={p:(h,n)=>`🩸 Sua menstruação cai em ${n} dias deste período: `+(h?'a força pode parecer mais suave e as emoções mais intensas; use-a para pensar e conversar, sem cargas pesadas.':'calma e menstruação coincidem: um tempo especialmente delicado — descanso, calor, poucas obrigações.'),m:(h,n)=>`🌙 ${n} dias são logo antes da menstruação: mais sensibilidade e emoção, `+(h?'proteja sua energia de discussões e sobrecargas.':'a calma pode parecer mais profunda; tire o excesso com antecedência.'),w:(h,n)=>`🥚 ${n} dias caem na sua janela fértil: mais energia e sociabilidade.`};
 function cyWave(o,hi){ const r=cyRange(o.start,o.end); if(!r) return ''; const T=CYW[LG]||CYW.en, out=[]; if(r.p) out.push(T.p(hi,r.p)); if(r.m) out.push(T.m(hi,r.m)); if(r.w) out.push(T.w(hi,r.w)); return out.map(x=>`<div style="margin-top:6px">${x}</div>`).join(''); }
 // ---- К4: year map in «Волны на год» — 12 mini-months (tone colours + ✨/🌙 windows); tap a day → «Ритмы дня» on that date ----
-const YMT={ru:['🗓 Карта года','✨ рамка золотая — Окно силы · 🌙 сиреневая — Период тишины · цвет — общий фон дня','Нажмите на день — откроются «Ритмы дня» на эту дату'],
-  en:['🗓 Year map','✨ gold frame — power window · 🌙 lilac — quiet period · colour — the day\'s overall tone','Tap a day to open «Daily rhythms» on that date'],
-  es:['🗓 Mapa del año','✨ marco dorado — ventana de fuerza · 🌙 lila — período de calma · color — tono del día','Toque un día para abrir «Ritmos del día» en esa fecha'],
-  pt:['🗓 Mapa do ano','✨ moldura dourada — janela de força · 🌙 lilás — período de calma · cor — tom do dia','Toque num dia para abrir «Ritmos do dia» nessa data']};
+const YMT={ru:['🗓 Карта года','▲ рамка золотая — Окно силы · ▼ сиреневая — Период тишины · цвет — общий фон дня','Нажмите на день — откроются «Ритмы дня» на эту дату'],
+  en:['🗓 Year map','▲ gold frame — power window · ▼ lilac — quiet period · colour — the day\'s overall tone','Tap a day to open «Daily rhythms» on that date'],
+  es:['🗓 Mapa del año','▲ marco dorado — ventana de fuerza · ▼ lila — período de calma · color — tono del día','Toque un día para abrir «Ritmos del día» en esa fecha'],
+  pt:['🗓 Mapa do ano','▲ moldura dourada — janela de força · ▼ lilás — período de calma · cor — tom do dia','Toque num dia para abrir «Ritmos do dia» nessa data']};
 function yearMap(){ const box=el('ymap'); if(!box||!WM) return; const T=YMT[LG]||YMT.ru, t0d=new Date(today), cols=PL.yearTone;
   let h=`<h3>${T[0]}</h3><div class="yg">`;
   for(let m=0;m<12;m++){ const m0=Date.UTC(t0d.getUTCFullYear(),t0d.getUTCMonth()+m,1), md=new Date(m0), n=new Date(Date.UTC(md.getUTCFullYear(),md.getUTCMonth()+1,0)).getUTCDate(), lead=(md.getUTCDay()+6)%7;
     let cells='<i style="visibility:hidden"></i>'.repeat(lead), hi=0, lo=0;
     for(let k=1;k<=n;k++){ const d=Math.round((m0-today)/DAY)+k-1, pc=apc(t0+d), w=YW.find(o=>o.start<=d&&d<=o.end); if(w){ if(w.type==='hi')hi=1; else lo=1; }
       cells+=`<i data-d="${d}" class="${w?(w.type==='hi'?'h':'l'):''}${d===0?' t':''}" style="background:${cols[pc>=60?0:pc>=40?1:2]}"></i>`; }
-    h+=`<div class="ym"><div class="yh">${X.mon[md.getUTCMonth()].slice(0,3)} ${String(md.getUTCFullYear()).slice(2)} ${hi?'✨':''}${lo?'🌙':''}</div><div class="yd">${cells}</div></div>`; }
+    h+=`<div class="ym"><div class="yh">${X.mon[md.getUTCMonth()].slice(0,3)} ${String(md.getUTCFullYear()).slice(2)} ${hi?'<span style="color:#2e7d4a;font-weight:bold">▲</span>':''}${lo?'<span style="color:#5b43a0;font-weight:bold">▼</span>':''}</div><div class="yd">${cells}</div></div>`; }
   box.innerHTML=h+`</div><div class="lg">${T[1]}<br>${T[2]}</div>`; box.style.display='';
   if(!box.onclick) box.onclick=ev=>{ const c=ev.target.closest('i[data-d]'); if(!c) return; const t=new Date(today+(+c.dataset.d)*DAY).toISOString().slice(0,10);
     setMode(false); sel=center=Math.round((pd(t)-today)/DAY); PIN=sel!==0; draw(); window.scrollTo(0,0); }; }
