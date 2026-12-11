@@ -29,7 +29,7 @@ function mount(cfg){ const PV=g.PV, RING=g.RING, TUNER=g.TUNER, ms=cfg.members, 
   if(!document.getElementById('rgv-css')){ const s=document.createElement('style'); s.id='rgv-css'; s.textContent=CSS; document.head.appendChild(s); }
   box.classList.add('rgv'); const $=id=>box.querySelector('#'+id);
   let OPEN=-1, RY=0, DRAWN=null, FLD=null;
-  const pOf=i=>({name:ms[i].n,date:ms[i].b,rank:HR.includes(i)?'':ms[i].r,sex:ms[i].x||''}), VB=i=>RING.left(RG,i)?PV.MINIVBL:PV.MINIVB, ts=()=>cfg.ts?cfg.ts():null;
+  const pOf=i=>({name:ms[i].n,date:ms[i].b,time:ms[i].tm,rank:HR.includes(i)?'':ms[i].r,sex:ms[i].x||''}), VB=i=>RING.left(RG,i)?PV.MINIVBL:PV.MINIVB, ts=()=>cfg.ts?cfg.ts():null;
   function fieldDraw(day){ const FS=ms.map((m,i)=>PV.figState(pOf(i),day)), st=FS.map(a=>a.map(r=>r.pc)), AB=ms.map(m=>PV.ageBand(m.b,day)), F=RING.field(ts()||{who:[],on:[0,1,2,3,4,5,6]},st,TUNER?TUNER.ZONES:[],PV.NM.ru), n=F.on.length*F.who.length, act=v=>Math.pow(v/100,1.6), f1=v=>v.toFixed(1), th=n>40?.45:n>20?.6:1; let s=''; FLD={F,run:[],act};
     // канал = вклад человека в эту общую чакру (уровень сегодня × раскрытость по рангу): толщина различается до 8 раз; слабый — бледный пунктир без искр;
     // самый большой вклад по чакре светится (владелец 06.12.2026)
