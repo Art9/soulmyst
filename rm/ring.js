@@ -17,7 +17,7 @@ function rows(n){ const c=3, f=114, h=f*AR+NAME; return {f,p:Array.from({length:
 function layout(n){ const o=n<=7&&circle(n)||n<=12&&n>=7&&long(n)||rows(n), mid=!!o.o, top=mid?8:108, y0=Math.min(...o.p.map(b=>b.y-b.h/2));
   const p=o.p.map(b=>({x:b.x+W/2-b.w/2,y:b.y-b.h/2-y0+top,w:b.w,h:b.h}));   // левый верхний угол
   return {f:o.f,mid,rows:!mid,W,H:Math.ceil(Math.max(...p.map(b=>b.y+b.h))+8),cy:mid?top-y0:24,oy:top-y0,o:o.o?[o.o]:[],p}; }
-// адрес «Моего дня» участника i: данные хозяина приходят от бота (md), остальные участники — как список людей. null — открыть нельзя (дата скрыта)
+// адрес «Ритмов дня» участника i: данные хозяина приходят от бота (md), остальные участники — как список людей. null — открыть нельзя (дата скрыта)
 function dayUrl(q,ms,i,hr,hd,day){ const md=q.get('md'), me=q.get('mi')==null?-1:+q.get('mi'); if(!md||hd.includes(i)) return null;
   const h=new URLSearchParams(md), vis=ms.map((m,k)=>k).filter(k=>k!==me&&!hd.includes(k));
   h.set('p',vis.map(k=>[ms[k].n,ms[k].b,hr.includes(k)?'':ms[k].r||'',ms[k].x||''].join('~')).join('|'));
