@@ -1,6 +1,6 @@
 // Круг людей с фигурками (3–12 и больше) — один код для «🌊 Волны на год» (waves.html) и «📈 Биоритмы круга» под календарём (index.html).
 // Нажатие на фигурку всегда увеличивает её: имя, ранг (если открыт), дата рождения (если открыта), 7 ритмов, общий фон,
-// снизу кнопка «📅 Открыть «Мой день» Имя» — только если дату этого человека можно видеть (владелец 05.12.2026, пока тестовые).
+// снизу кнопка «📅 Открыть «Ритмы дня» Имя» — только если дату этого человека можно видеть (владелец 05.12.2026, пока тестовые).
 // Нужны pairviz.js (PV) и ring.js (RING); tuner.js (TUNER) — по желанию.
 (function(g){
 const CSS=`.rgv{background:#2e3036;position:relative;border-radius:12px;overflow:hidden;line-height:0}
@@ -16,14 +16,14 @@ const CSS=`.rgv{background:#2e3036;position:relative;border-radius:12px;overflow
 .rgv .rgd{line-height:1.35;padding:4px 14px 14px;color:#f1ecdf;font-size:16px;text-align:center}.rgv .rgd p{margin:0 0 10px}.rgv .rgd button{width:100%}`;
 const MON=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]), short=(s,n)=>{const a=[...s];return a.length>n?a.slice(0,n-1).join('')+'…':s};
-// подписи под увеличенной фигуркой: дата рождения (если открыта) и переход в «Мой день» этого человека (только если есть адрес)
+// подписи под увеличенной фигуркой: дата рождения (если открыта) и переход в «Ритмы дня» этого человека (только если есть адрес)
 const info=(m,i,{hr=[],hd=[],me=-1,url=null}={})=>{ const d=hd.includes(i)?'':born(m.b);
-  return (unborn(m)?'<p>👶 <b>Ещё не родился.</b> Дата рождения примерная, поэтому все сведения здесь приблизительные.</p>':'')+(d?`<p>${unborn(m)?'Ожидаемая дата рождения':'Дата рождения'}: <b>${d}</b></p>`:'')+(hr.includes(i)&&i!==me?'<p>Ранг закрыт</p>':'')+(url?`<button id="rgo">📅 Открыть «Мой день»${i===me?'':' '+esc(m.n)}</button>`:''); };
+  return (unborn(m)?'<p>👶 <b>Ещё не родился.</b> Дата рождения примерная, поэтому все сведения здесь приблизительные.</p>':'')+(d?`<p>${unborn(m)?'Ожидаемая дата рождения':'Дата рождения'}: <b>${d}</b></p>`:'')+(hr.includes(i)&&i!==me?'<p>Ранг закрыт</p>':'')+(url?`<button id="rgo">📅 Открыть «Ритмы дня»${i===me?'':': '+esc(m.n)}</button>`:''); };
 // ещё не родился (ожидаемый малыш, владелец 06.12.2026): 👶 у имени и пояснение, что сведения приблизительные
 const unborn=m=>{const x=/^(\d{4})-(\d{2})-(\d{2})$/.exec((m&&m.b)||'');return !!x&&Date.UTC(+x[1],x[2]-1,+x[3])>Date.now();}, nmOf=m=>(unborn(m)?'👶 ':'')+m.n;
 const born=b=>{ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(b||''); return m?`${+m[3]} ${MON[m[2]-1]} ${m[1]}`:''; };
 // cfg: box — контейнер; members [{n,b,r,x}]; hr, hd — номера со скрытым рангом / датой; day() — день (мс UTC);
-// url(i) — адрес «Моего дня» или null; go(i) — открыть его; ts() — выбор «Что смотрим» или null; flh — подпись под кругом;
+// url(i) — адрес «Ритмов дня» или null; go(i) — открыть его; ts() — выбор «Что смотрим» или null; flh — подпись под кругом;
 // after(day,open) — после перерисовки (панель выбора); top — куда прокрутить при увеличении; me — номер «Я» или -1
 function mount(cfg){ const PV=g.PV, RING=g.RING, TUNER=g.TUNER, ms=cfg.members, M=ms.length, HR=cfg.hr||[], HD=cfg.hd||[], box=cfg.box, RG=RING.layout(M);
   if(!document.getElementById('rgv-css')){ const s=document.createElement('style'); s.id='rgv-css'; s.textContent=CSS; document.head.appendChild(s); }
