@@ -139,6 +139,7 @@ function fill0(t, x, y, d = '') {
 }
 
 
+
 // «День круга» для пары: по каждой чакре — как сегодня сочетаются ритмы двоих (резонанс / тишина / перепад / уязвимость…),
 // с учётом Отдающей/Берущей (flows из astro.chakraPair) и активности центра по рангу. Тексты зависят от типа круга. ru (v1).
 
@@ -148,7 +149,7 @@ const PER = [23.6884, 28.426125, 33.163812, 37.901499, 42.6392, 47.3769, 52.1146
 const CHW = ['у основания позвоночника', 'внизу живота', 'в солнечном сплетении', 'в центре груди', 'в области горла', 'между бровями', 'на макушке'];
 const CH = ['Муладхара', 'Свадхистана', 'Манипура', 'Анахата', 'Вишуддха', 'Аджна', 'Сахасрара'];
 const DOT = ['🔴', '🟠', '🟡', '🟢', '🩵', '🔵', '🟣'];
-const ty = t => (t === 'pair' || t === 'work') ? t : t === 'pals' ? 'pair' : 'family';   // other → family wording, as in examples.mjs
+const ty = t => (t === 'pair' || t === 'work') ? t : t === 'pals' || t === 'teen' ? 'pair' : 'family';   // other → family wording, as in examples.mjs
 
 const SPH = {
   pair: ['Телесная близость, быт и отдых', 'Эмоции, нежность, романтика', 'Общие планы и решения', 'Любовь и забота друг о друге', 'Разговоры по душам и совместное творчество', 'Понимание без слов', 'Общие ценности и смысл'],
@@ -204,10 +205,10 @@ function combo(sa, sb) {
 
 // a, b: { name, date: 'YYYY-MM-DD', rank }, flows: 7 × 'a→b'|'b→a'|'both+'|'both−' (or null), day: UTC ms
 function pairDay(a, b, flows, type, day) {
-  const T = ty(type), dl = d => Math.round((day - Date.UTC(...String(d).slice(0, 10).split('-').map((x, i) => i === 1 ? x - 1 : +x))) / 864e5);
-  const ta = dl(a.date), tb = dl(b.date), wa = chakraWeights(a.rank), wb = chakraWeights(b.rank), N = { a: a.name, b: b.name };
+  const T = ty(type), dl = p => LIVED.days(p.date, day, p.time);
+  const ta = dl(a), tb = dl(b), wa = chakraWeights(a.rank), wb = chakraWeights(b.rank), N = { a: a.name, b: b.name };
   const rows = PER.map((p, k) => {
-    const sa = st(ta, p), sb = st(tb, p), c = combo(sa, sb), S = SPH[type === 'pals' ? type : T][k];
+    const sa = st(ta, p), sb = st(tb, p), c = combo(sa, sb), S = SPH[type === 'pals' || type === 'teen' ? 'pals' : T][k];
     const V = TX[c.s][T]; let t = V[k % V.length];
     if (c.C) t = t.replace('{C}', c.C === 'both' ? 'У обоих' : c.C === 'a' ? 'У {X:g}' : 'У {Y:g}');
     for (const r of ['H', 'L', 'M']) if (c[r]) t = t.replace(new RegExp(`\\{${r}(:[ngdaip])?\\}`, 'g'), (m, cs) => `{${c[r] === 'a' ? 'X' : 'Y'}${cs || ''}}`);
@@ -223,7 +224,7 @@ function pairDay(a, b, flows, type, day) {
     } else if (f === 'both+' || f === 'both−') {
       const give = f === 'both+', hi = sa === 'hi' && sb === 'hi', lo = sa === 'lo' && sb === 'lo';
       fl = give ? (hi ? 'Здесь вы оба «отдающие», и оба на подъёме — вести хотят оба. Договоритесь, кто сегодня главный.' : lo ? 'Здесь вы оба «отдающие», но оба в спаде — отдавать сегодня нечем, и это не повод для обид.' : 'Здесь вы оба «отдающие» — точка синхронизации: хорошо делать одно дело вместе.')
-        : (lo ? `Здесь вы оба «берущие», и оба в спаде — подпитка нужна обоим. Ищите её ${type === 'pals' ? 'и вне вашей дружбы' : OUT[T]}: отдых, природа, друзья.` : hi ? 'Здесь вы оба «берущие», но сегодня на подъёме — хороший день вместе набраться новых впечатлений.' : 'Здесь вы оба «берущие» — точка синхронизации: подпитывайтесь вместе.');
+        : (lo ? `Здесь вы оба «берущие», и оба в спаде — подпитка нужна обоим. Ищите её ${type === 'pals' || type === 'teen' ? 'и вне вашей дружбы' : OUT[T]}: отдых, природа, друзья.` : hi ? 'Здесь вы оба «берущие», но сегодня на подъёме — хороший день вместе набраться новых впечатлений.' : 'Здесь вы оба «берущие» — точка синхронизации: подпитывайтесь вместе.');
     }
     // активность центра по рангу: слабо раскрытый центр может не почувствовать состояние другого
     let pe = '';
@@ -252,13 +253,13 @@ const GX = {
   even: { pair: 'Ровный фон — без особых подсказок.', family: 'Ровный фон — обычный день.', work: 'Ровный фон — обычный рабочий режим.' },
 };
 function groupDayText(ms, type, day, title) {
-  const T = ty(type), dl = d => Math.round((day - Date.UTC(...String(d).slice(0, 10).split('-').map((x, i) => i === 1 ? x - 1 : +x))) / 864e5), ts = ms.map(m => dl(m.date));
+  const T = ty(type), dl = p => LIVED.days(p.date, day, p.time), ts = ms.map(dl);
   const rows = PER.map((p, k) => {
     const S = ms.map((m, i) => st(ts[i], p)), by = z => ms.filter((m, i) => S[i] === z).map(m => m.name);
     const hi = by('hi'), lo = by('lo'), cr = by('cr'), n = ms.length;
     const s = hi.length > n / 2 ? 'res' : lo.length > n / 2 ? 'quiet' : hi.length && lo.length ? 'gap' : 'even';
     const who = [hi.length && `на подъёме: ${hi.join(', ')}`, lo.length && `в спаде: ${lo.join(', ')}`].filter(Boolean).join(' · ');
-    return `${DOT[k]} <b>${CH[k]}</b> <i>(${CHW[k]})</i> · ${SPH[type === 'pals' ? type : T][k].toLowerCase()} — ${ICO[s]} <b>${LAB[s]}</b>\n${who ? who[0].toUpperCase() + who.slice(1) + '\n' : ''}${GX[s][T]}` + (cr.length ? `\n⚠️ У ${andList(cr.map(x => fillNames('{X:g}', x, '')))} переходный день — в этой сфере сегодня бережнее друг к другу.` : '');
+    return `${DOT[k]} <b>${CH[k]}</b> <i>(${CHW[k]})</i> · ${SPH[type === 'pals' || type === 'teen' ? 'pals' : T][k].toLowerCase()} — ${ICO[s]} <b>${LAB[s]}</b>\n${who ? who[0].toUpperCase() + who.slice(1) + '\n' : ''}${GX[s][T]}` + (cr.length ? `\n⚠️ У ${andList(cr.map(x => fillNames('{X:g}', x, '')))} переходный день — в этой сфере сегодня бережнее друг к другу.` : '');
   });
   return meOut(`<b>${title}: как вы взаимодействуете в этот день</b>\n\n` + rows.join('\n\n'));
 }
