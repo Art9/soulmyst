@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Rhythm Me — Волны на год</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script><script src="theme.js?v=tpvipw"></script>
-<script src="lived.js?v=tpvh3u"></script><script src="pairviz.js?v=tpvipw"></script><script src="ring.js?v=tphpfs"></script><script src="ringview.js?v=tpvipw"></script><script src="tuner.js?v=tpn7fc"></script><script src="pairday.js?v=tpvipw"></script><script src="pyidx.js?v=tpvipw"></script><script src="wavecore.js?v=tpp3pl"></script>
+<script src="lived.js?v=tpvpmn"></script><script src="pairviz.js?v=tpvm3n"></script><script src="ring.js?v=tphpfs"></script><script src="ringview.js?v=tpvm0y"></script><script src="tuner.js?v=tpn7fc"></script><script src="pairday.js?v=tpvm3n"></script><script src="pyidx.js?v=tpvpmn"></script><script src="wavecore.js?v=tpp3pl"></script>
 <style>
 html,body{margin:0;background:#f8f4ea;color:#1f2a4a;font-family:"DejaVu Sans",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none}
 #wrap{max-width:720px;margin:0 auto;padding:8px 8px 16px}
@@ -84,6 +84,7 @@ let PK=null;
 try{ const b=q.get('wz'); const bin=Uint8Array.from(atob(b.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((b.length+3)%4)),c=>c.charCodeAt(0));
   const st=new Blob([bin]).stream().pipeThrough(new DecompressionStream('deflate-raw')); PK=JSON.parse(await new Response(st).text()); }catch(e){ PK=null; }
 if(!PK||!members.length){ el('err').style.display='block'; el('err').innerHTML='Не удалось открыть прогноз. Обновите Telegram или откройте круг в боте заново и нажмите «🌊 Волны на год».'; return; }
+let HOUR=new Date().getHours(); LIVED.setHour(HOUR);   // все дни — на текущий час устройства (lived.js), раз в час пересчёт
 const base=pd(PK.d), now=new Date(), devToday=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()), TOD=Math.round((devToday-base)/DAY);
 const N=PK.x.length; let IX=[...PK.x].map(c=>(c.charCodeAt(0)-48)/0.75), QLO=PK.q[0]/0.75, QHI=PK.q[1]/0.75;
 const prOf=IX=>{ const SRT=[...IX].sort((a,b)=>a-b); return IX.map(v=>{let lo=0,hi=N;while(lo<hi){const m=(lo+hi)>>1;if(SRT[m]<v)lo=m+1;else hi=m}let e=lo;while(e<N&&SRT[e]===v)e++;return Math.round(100*((lo+e)/2)/(N-1))}); };
@@ -267,6 +268,7 @@ if(RG) try{ const r=JSON.parse(sessionStorage.getItem('sm_ringb')||'null'); sess
     let stop=false; addEventListener('touchstart',()=>stop=true,{once:true}); for(const ms of [50,500,1200,2200]) setTimeout(()=>{ if(!stop) el('pich').scrollIntoView({block:'start'}); },ms); } }catch(e){}
 if(RG) try{ el('pic').insertAdjacentHTML('afterend','<div class="sub"><span id="flh"></span>Нажмите на человека — он увеличится, внизу будут его данные</div>');
   const mi=q.get('mi'); RV=RINGV.mount({box:el('pic'),members,hr:HR,hd:HD,me:mi==null?-1:+mi,day:()=>base+rday()*DAY,url:dayLink,go:openDay,ts:()=>TU()?TS:null,flh:el('flh'),top:el('pich'),after:tunPanel}); }catch(e){ el('pic').style.display='none'; } if(hasPV) requestAnimationFrame(tick);
+setInterval(()=>{ const h=new Date().getHours(); if(h===HOUR) return; HOUR=h; LIVED.setHour(h); try{ chart(); dayCard(); if(RV) RV.redraw(); }catch(e){} },60000);
 })();
 // back after a long pause (window minimized ≥30 min) or on a new day: start fresh on today — stale «today», open lists and the picked day are dropped
 (()=>{ let hid=0; const d0=new Date().toDateString(), off=()=>{ if(!hid) hid=Date.now(); },
