@@ -38,5 +38,15 @@
   // «сейчас» по месту человека (бот): tz — зона IANA; пустая или непонятная — Киев. Час — целый (вниз)
   const fmt=tz=>new Intl.DateTimeFormat('en-GB',{timeZone:tz,hourCycle:'h23',hour:'2-digit'});
   const hourNow=(tz,nowMs)=>{ let f; try{ f=fmt(tz||'Europe/Kyiv'); }catch(e){ f=fmt('Europe/Kyiv'); } return +f.format(nowMs==null?Date.now():nowMs)%24; };
-  g.LIVED={hours,days,start,key,nowShift,pct,rising,crit,zone,NOON,hourNow,setHour,setHourSource,setCorrSource,shift,noon,hour:hourNow0};
+  // приложение: пояса городов рождения из ссылки бота (#bz=ГГГГММДДTЧЧММ~Пояс,…) → точный счёт по мировому времени; «сейчас» — пояс телефона
+  const offAt=(tz,ms)=>{ try{ const p=new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric'}).formatToParts(ms),v=t=>+p.find(x=>x.type===t).value;
+    return Math.round((Date.UTC(v('year'),v('month')-1,v('day'),v('hour')%24,v('minute'))-Math.floor(ms/6e4)*6e4)/6e4); }catch(e){ return null; } };
+  const setZones=str=>{ const Z={}, C={}; String(str||'').split(',').forEach(e=>{ const m=/^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)~([A-Za-z_]+(?:\/[A-Za-z0-9_+-]+){1,2})$/.exec(e); if(m) Z[m[1]+'-'+m[2]+'-'+m[3]+' '+m[4]+':'+m[5]]=m[6]; });
+    if(!Object.keys(Z).length) return 0;
+    setCorrSource((date,time)=>{ const t=/^(\d{1,2}):(\d\d)/.exec(time||''); if(!t) return 0; const k=date+' '+t[1].padStart(2,'0')+':'+t[2], z=Z[k]; if(!z) return 0;
+      const now=Date.now(), ck=k+Math.floor(now/6e5); if(C[ck]!=null) return C[ck];
+      const w=Date.UTC(+date.slice(0,4),+date.slice(5,7)-1,+date.slice(8,10),+t[1],+t[2]), o1=offAt(z,w-(offAt(z,w)||0)*6e4), o2=-new Date(now).getTimezoneOffset();
+      return C[ck]=o1==null?0:(o1-o2)/60; });
+    return Object.keys(Z).length; };
+  g.LIVED={hours,days,start,key,nowShift,pct,rising,crit,zone,NOON,hourNow,setHour,setHourSource,setCorrSource,setZones,offAt,shift,noon,hour:hourNow0};
 })(globalThis);
