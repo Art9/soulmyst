@@ -52,7 +52,7 @@ svg{width:100%;height:auto;display:block;touch-action:pan-y}
 <div class="sub">Тап или ведите пальцем по ленте — откроется ближайший период</div>
 <h2 id="bioh" style="display:none"></h2><iframe id="bio" style="width:100%;height:120vw;border:0;display:block;border-radius:6px" scrolling="no"></iframe>
 <div class="sub" id="bnote">Жирная линия — общий фон. Кого и что показать, выберите на панели над графиком. Ведите пальцем по графику, чтобы выбрать день</div>
-<div class="tabs" id="flt"><button data-f="a" class="on">Все</button><button data-f="1">✨ Лучшие</button><button data-f="0">🌙 Трудные</button></div>
+<div class="tabs" id="flt"><button data-f="a" class="on">Все</button><button data-f="1">▲ Лучшие</button><button data-f="0">▼ Трудные</button></div>
 <div class="nav"><button id="pv">◀</button><button id="td" style="flex:1"></button><button id="nx">▶</button></div><div class="nav" id="vsw" style="justify-content:center"><button id="gc">📈 Биоритмы круга</button></div>
 <div class="card" id="per"></div>
 <div id="pich"></div><div id="tabs"></div><div id="pic"></div>
@@ -60,7 +60,7 @@ svg{width:100%;height:auto;display:block;touch-action:pan-y}
 <div class="sub">Ведите пальцем по графику, чтобы выбрать день</div>
 <div class="card" id="day"></div>
 <h2>По месяцам</h2><div id="mons"></div>
-<div class="note">🟢 благоприятный · ⚪ ровный · 🟠 сниженный фон · ✨/🌙 — в месяце есть лучший/трудный период</div>
+<div class="note">🟢 благоприятный · ⚪ ровный · 🟠 сниженный фон · <span style="color:#2e7d4a;font-weight:bold">▲</span>/<span style="color:#5b43a0;font-weight:bold">▼</span> — в месяце есть лучший/трудный период</div>
 <div class="card" id="err"></div>
 <div class="note" id="meth"></div>
 <div id="bb"></div>
@@ -113,7 +113,7 @@ el('meth').textContent='Индекс взаимодействия показыв
 if(CORE){ recalc();
   el('meth').textContent='Подъём — дни, когда общий фон круга выше середины (50%), спад — ниже. Ядро — дни, когда фон отошёл от середины хотя бы на половину самого большого отхода этой волны. Слабые волны не отмечены. Линия «взаимодействие» и оценка дня считаются отдельно и на даты ядра не влияют.';
   el('mons').nextElementSibling.textContent='🟢 фон месяца выше середины · ⚪ около середины · 🟠 ниже';
-  el('flt').querySelector('[data-f="1"]').textContent='✨ Подъёмы'; el('flt').querySelector('[data-f="0"]').textContent='🌙 Спады'; }
+  el('flt').querySelector('[data-f="1"]').textContent='▲ Подъёмы'; el('flt').querySelector('[data-f="0"]').textContent='▼ Спады'; }
 let FLT='a', VIS=PER.slice(), PI=0, sel=0, LO=0, HI=30;
 const ix=d=>d>=0&&d<N?PR[d]:null, tone=v=>v==null?'':v>=QHI?'🟢':v<=QLO?'🟠':'⚪';
 // ---- year ribbon ----
@@ -122,7 +122,7 @@ const coreCol=d=>{ const w=WV.find(o=>d>=o.a&&d<=o.b); return !w?'#ece4d0':d>=w.
 const colOf=p=>p>=90?'#3d9a5a':p>=70?'#a9d4b4':p<=10?'#6a50a8':p<=30?'#c9bde3':'#ece4d0';
 function ribbon(){ let s=`<rect width="1080" height="150" fill="#f8f4ea"/>`;
   for(let d=0;d<N;d++) s+=`<rect x="${rx(d)}" y="34" width="${RW+.6}" height="64" fill="${CORE?coreCol(d):colOf(PR[d])}"/>`;
-  PER.forEach(o=>{const x0=rx(Math.max(0,o.s)),x1=rx(Math.min(N,o.e+1)); s+=`<text x="${(x0+x1)/2}" y="27" font-size="22" text-anchor="middle">${o.best?'✨':'🌙'}</text>`;
+  PER.forEach(o=>{const x0=rx(Math.max(0,o.s)),x1=rx(Math.min(N,o.e+1)); {const cx=(x0+x1)/2,hi=o.best; s+=`<circle cx="${cx}" cy="15" r="13" fill="${hi?'#2e7d4a':'#5b43a0'}" stroke="#fff" stroke-width="2"/><path d="${hi?`M${cx-6} 19 L${cx} 9 L${cx+6} 19 Z`:`M${cx-6} 11 L${cx+6} 11 L${cx} 21 Z`}" fill="#fff"/>`;}
     if(VIS[PI]===o) s+=`<rect x="${x0-5}" y="30" width="${x1-x0+10}" height="72" fill="none" stroke="#1f2a4a" stroke-width="5" rx="5"/>`;});
   for(let m=0;m<=13;m++){ const md=Date.UTC(dt(0).getUTCFullYear(),dt(0).getUTCMonth()+m,1),d=Math.round((md-base)/DAY); if(d<0||d>=N) continue;
     s+=`<line x1="${rx(d)}" y1="34" x2="${rx(d)}" y2="108" stroke="#a8863a" stroke-width="1.5"/>`; if(d+14<N) s+=`<text x="${rx(d+15)}" y="130" font-size="21" fill="#5a5040" text-anchor="middle">${MN[new Date(md).getUTCMonth()]}</text>`; }
@@ -146,7 +146,7 @@ function waveSpan(o,f){
 // ---- chart around the period ----
 const CL=70,CR=1066,CT=40,CB=640, cx=d=>CL+(d-LO+.5)*(CR-CL)/(HI-LO+1), cy=v=>CB-(v/100)*(CB-CT);
 function chart(){ const o=VIS[PI]; let s=`<rect width="1080" height="800" fill="#f8f4ea"/>`;
-  if(o) s+=`<rect x="${cx(o.s-.5)}" y="${CT}" width="${cx(o.e+.5)-cx(o.s-.5)}" height="${CB-CT}" fill="${o.best?'#d6ecd9':'#e4ddf0'}"/><text x="${(cx(o.s-.5)+cx(o.e+.5))/2}" y="${o.best?CB-16:CT+34}" font-size="26" font-weight="bold" text-anchor="middle" fill="${o.best?'#2d6e41':'#4a3880'}" stroke="#f8f4ea" stroke-width="6" paint-order="stroke">${o.best?'✨ ':'🌙 '}${pName(o)}</text>`;
+  if(o) s+=`<rect x="${cx(o.s-.5)}" y="${CT}" width="${cx(o.e+.5)-cx(o.s-.5)}" height="${CB-CT}" fill="${o.best?'#d6ecd9':'#e4ddf0'}"/><text x="${(cx(o.s-.5)+cx(o.e+.5))/2}" y="${o.best?CB-16:CT+34}" font-size="26" font-weight="bold" text-anchor="middle" fill="${o.best?'#2d6e41':'#4a3880'}" stroke="#f8f4ea" stroke-width="6" paint-order="stroke">${o.best?'<span style="color:#2e7d4a;font-weight:bold">▲</span> ':'<span style="color:#5b43a0;font-weight:bold">▼</span> '}${pName(o)}</text>`;
   for(const v of [90,10]) s+=`<line x1="${CL}" y1="${cy(v)}" x2="${CR}" y2="${cy(v)}" stroke="${v>50?'#3d9a5a':'#6a50a8'}" stroke-width="2.5" stroke-dasharray="14 9"/>`;
   for(const v of [0,25,50,75,100]) s+=`<line x1="${CL}" y1="${cy(v)}" x2="${CR}" y2="${cy(v)}" stroke="#e2d6bb" stroke-width="1.5"/><text x="${CL-8}" y="${cy(v)+8}" font-size="22" fill="#8a7a5a" text-anchor="end">${v}</text>`;
   for(let d=LO;d<=HI;d++){ const x=cx(d),wd=dt(d).getUTCDay(); if(wd===1) s+=`<line x1="${x-(CR-CL)/(HI-LO+1)/2}" y1="${CT}" x2="${x-(CR-CL)/(HI-LO+1)/2}" y2="${CB}" stroke="#eadfc6" stroke-width="2"/>`;
@@ -191,7 +191,7 @@ function perCard(){ const o=VIS[PI]; if(!o){el('per').className='card';el('per')
   const when=o.e<TOD?'уже прошёл':o.s<=TOD?`идёт сейчас · осталось ${o.e-TOD+1} дн.`:`через ${o.s-TOD} дн.`;
   el('per').className='card '+(o.best?'best':'worst');
   const w=waveSpan(o,groupBg());
-  el('per').innerHTML=`<h3>${o.best?'✨ ':'🌙 '}${pName(o,1)}</h3><div><b>Ядро:</b> <b>${rng(o)}</b> · <span style="white-space:nowrap">${o.e-o.s+1} дн.</span> · <span class="m" style="white-space:nowrap">${when}</span></div>`
+  el('per').innerHTML=`<h3>${o.best?'<span style="color:#2e7d4a;font-weight:bold">▲</span> ':'<span style="color:#5b43a0;font-weight:bold">▼</span> '}${pName(o,1)}</h3><div><b>Ядро:</b> <b>${rng(o)}</b> · <span style="white-space:nowrap">${o.e-o.s+1} дн.</span> · <span class="m" style="white-space:nowrap">${when}</span></div>`
     +(w?`<div><b>${CORE?'Весь':'Общий'} ${o.best?'подъём':'спад'}:</b> ${rng(w)} · <span style="white-space:nowrap">${w.e-w.s+1} дн.</span></div>`:'')
     +`<div class="m">${CORE?(o.best?'Лучший день':'Самый низкий день'):o.best?'Самый лёгкий день':'Самый трудный день'}: <b>${fd(o.pk)}</b></div>`+(o.sel?`<div class="p">${esc(o.who)}</div><div class="m">Период рассчитан для выбранных людей и чакр. Пояснение и совет — для всего круга: включите всех на панели над графиком.</div>`:`<div class="w">${esc(o.why)}</div><div class="p">${esc(o.who)}</div><div class="t">💬 ${esc(o.tip)}</div>`+`<div class="m" style="margin-top:10px">${CORE?`Ядро — дни, когда общий фон отошёл от середины (50%) хотя бы на половину самого большого отхода этой волны.`:`Ядро — самые ${o.best?'лёгкие':'трудные'} дни года для этого состава (примерно каждый десятый). Учтены общий фон, созвучие ритмов и дни напряжения ⚡.${w?` Общий ${o.best?'подъём':'спад'} — дни подряд, когда общий фон ${o.best?'выше':'ниже'} 50%.`:''}`}</div>`); }
 let PDWO=false;
@@ -212,7 +212,7 @@ function dayCard(){ const v=ix(sel), x=dt(sel), ymd=x.toISOString().slice(0,10).
 function months(){ const ms=[]; for(let d=0;d<N;d++){const x=dt(d),k=x.getUTCFullYear()*12+x.getUTCMonth();let m=ms[ms.length-1];if(!m||m.k!==k)ms.push(m={k,mo:x.getUTCMonth(),y:x.getUTCFullYear(),s:d,sum:0,n:0});m.sum+=CORE?groupBg()(d):IX[d];m.n++;m.e=d}
   const full=ms.filter(m=>m.n>=10), vs=full.map(m=>m.sum/m.n).sort((a,b)=>a-b), q1=vs[Math.floor(vs.length/4)], q3=vs[Math.floor(vs.length*3/4)];
   el('mons').innerHTML=full.map(m=>{const v=m.sum/m.n,e=(CORE?v>=53:v>=q3)?'🟢':(CORE?v<=47:v<=q1)?'🟠':'⚪',hb=PER.some(o=>o.best&&o.s<=m.e&&o.e>=m.s),hw=PER.some(o=>!o.best&&o.s<=m.e&&o.e>=m.s);
-    return `<div data-s="${m.s}" data-e="${m.e}"><b>${e}</b>${MN[m.mo]} ${String(m.y).slice(2)}<br>${!CORE&&hb?'✨':''}${!CORE&&hw?'🌙':''}&nbsp;</div>`}).join('');
+    return `<div data-s="${m.s}" data-e="${m.e}"><b>${e}</b>${MN[m.mo]} ${String(m.y).slice(2)}<br>${!CORE&&hb?'<span style="color:#2e7d4a;font-weight:bold">▲</span>':''}${!CORE&&hw?'<span style="color:#5b43a0;font-weight:bold">▼</span>':''}&nbsp;</div>`}).join('');
   el('mons').querySelectorAll('div').forEach(t=>t.onclick=()=>{const s=+t.dataset.s,e=+t.dataset.e; FLT='a'; setF(); const i=VIS.findIndex(o=>o.s<=e&&o.e>=s); if(i>=0) goP(i); else {LO=s;HI=Math.min(N-1,s+30);sel=Math.max(s,Math.min(e,TOD>=s&&TOD<=e?TOD:s+14));ribbon();chart();dayCard();} el('c').scrollIntoView({behavior:'smooth',block:'center'});}); }
 // ---- pictures: pair = chakra exchange; group = one figure per member ----
 const FL={a:'a→b',b:'b→a',p:'both+',m:'both−'}, flows=(q.get('fl')||'').split('').map(c=>FL[c]||null);
@@ -229,7 +229,7 @@ function openDay(i){ const u=dayLink(i); if(!u) return; try{ sessionStorage.setI
 let TS=null; const TU=()=>RV&&LG==='ru'&&typeof TUNER!=='undefined'&&RING.field&&PV.figState&&TS;
 function tunSet(s,from){ if(typeof TUNER==='undefined') return; TS=TUNER.load(s,members.length); if(!from&&RG) try{ el('bio').contentWindow.postMessage({t:'tun',s:TS},'*'); }catch(e){} if(RV) RV.redraw();
   try{ recalc(); months(); setF(); const o=VIS[PI]; let i=VIS.findIndex(p=>p.s<=sel&&sel<=p.e); if(i<0) i=VIS.findIndex(p=>p.e>=sel); PI=i<0?Math.max(0,VIS.length-1):i;   // день и окно графика не сдвигаем
-    if(VIS.length){ el('td').textContent=`${VIS[PI].best?'✨':'🌙'} Период ${PI+1} из ${VIS.length}`; el('pv').disabled=PI===0; el('nx').disabled=PI===VIS.length-1; } else { el('td').textContent='Периодов нет'; el('pv').disabled=el('nx').disabled=true; } ribbon(); perCard(); chart(); dayCard(); }catch(e){} }
+    if(VIS.length){ el('td').textContent=`${VIS[PI].best?'▲':'▼'} Период ${PI+1} из ${VIS.length}`; el('pv').disabled=PI===0; el('nx').disabled=PI===VIS.length-1; } else { el('td').textContent='Периодов нет'; el('pv').disabled=el('nx').disabled=true; } ribbon(); perCard(); chart(); dayCard(); }catch(e){} }
 function tunPanel(day,open){ const bx=el('tabs'); if(!TU()||open){ bx.innerHTML=''; return; } const who=TS.who.length?TS.who:members.map((_,i)=>i), at=(ks,d)=>{ let a=0; for(const i of who){ const f=PV.figState(RV.pOf(i),d); for(const k of ks) a+=f[k].pc; } return a/who.length/ks.length; };
   const rk=r=>r!=null&&r!==''&&!isNaN(+r), wk=k=>{ const ws=who.filter(i=>rk(members[i].r)).map(i=>members[i].w[k]); return ws.length?ws.reduce((x,y)=>x+y,0)/ws.length:.5; };
   const head=TUNER.head(members.length,who.length,members[who[0]].n,day===TOD,members.length===1&&!(mi!=null&&+mi===0)?String(members[0].n).replace(/[<>&]/g,''):'');
@@ -244,7 +244,7 @@ function tick(ts){ if(!document.hidden&&hasPV){ try{ if(T0==null)T0=ts; const t=
 function goP(i){ if(!VIS.length){ perCard(); ribbon(); LO=Math.max(0,TOD-10);HI=LO+30;sel=Math.max(0,TOD);chart();dayCard();return; }
   PI=Math.max(0,Math.min(VIS.length-1,i)); const o=VIS[PI], len=o.e-o.s+1, pad=Math.max(8,Math.round((28-len)/2));
   LO=o.s-pad; HI=o.e+pad; sel=o.s<=TOD&&TOD<=o.e?TOD:o.pk;
-  el('td').textContent=`${o.best?'✨':'🌙'} Период ${PI+1} из ${VIS.length}`; el('pv').disabled=PI===0; el('nx').disabled=PI===VIS.length-1;
+  el('td').textContent=`${o.best?'▲':'▼'} Период ${PI+1} из ${VIS.length}`; el('pv').disabled=PI===0; el('nx').disabled=PI===VIS.length-1;
   ribbon(); perCard(); chart(); dayCard(); }
 function setF(){ VIS=PER.filter(o=>FLT==='a'||String(+o.best)===FLT); el('flt').querySelectorAll('button').forEach(b=>b.className=b.dataset.f===FLT?'on':''); }
 el('flt').querySelectorAll('button').forEach(b=>b.onclick=()=>{FLT=b.dataset.f;setF();goP(Math.max(0,VIS.findIndex(o=>o.e>=TOD)));});
