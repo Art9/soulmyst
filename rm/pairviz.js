@@ -283,7 +283,7 @@ function pairVizSvg(a, b, flows, day, { lang = 'ru', t = 0, title = '', dbg = nu
   return s + '</svg>';
 }
 
-// One person «Мой день»: the same seated figure facing right, 7 pulsing chakras, a ray from each chakra:
+// One person «Ритмы дня»: the same seated figure facing right, 7 pulsing chakras, a ray from each chakra:
 // ray thickness = how open the chakra is (rank), length/brightness = today's level, dashes = low, zigzag = transition day.
 function soloVizSvg(p, day, { lang = 'ru', t = 0 } = {}) {
   const OY = 160, W = 1080, H = OY + 860 + 9 * 66 + 40, CX = 290, L = NM[lang] || NM.en, ru = lang === 'ru';
@@ -316,7 +316,7 @@ function soloVizSvg(p, day, { lang = 'ru', t = 0 } = {}) {
   return s + '</svg>';
 }
 
-// Sketch styles for «Мой день» without rays: 'lotus' (petals + rings) and 'spine' (light channel along the spine).
+// Sketch styles for «Ритмы дня» without rays: 'lotus' (petals + rings) and 'spine' (light channel along the spine).
 const PET = [4, 6, 10, 12, 16, 2, 20];
 function soloSketchSvg(p, day, { lang = 'ru', t = 0, style = 'lotus' } = {}) {
   const OY = 160, W = 1080, H = OY + 860 + 7 * 66 + 40, CX = 290, L = NM[lang] || NM.en, ru = lang === 'ru';
