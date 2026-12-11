@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Rhythm Me — Волны на год</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script><script src="theme.js?v=tpvipw"></script>
-<script src="lived.js?v=tpvrvi"></script><script src="pairviz.js?v=tpvm3n"></script><script src="ring.js?v=tphpfs"></script><script src="ringview.js?v=tpvm0y"></script><script src="tuner.js?v=tpn7fc"></script><script src="pairday.js?v=tpvm3n"></script><script src="pyidx.js?v=tpvpmn"></script><script src="wavecore.js?v=tpp3pl"></script>
+<script src="lived.js?v=tpvtzv"></script><script src="pairviz.js?v=tpvm3n"></script><script src="ring.js?v=tphpfs"></script><script src="ringview.js?v=tpvm0y"></script><script src="tuner.js?v=tpn7fc"></script><script src="pairday.js?v=tpvm3n"></script><script src="pyidx.js?v=tpvpmn"></script><script src="wavecore.js?v=tpp3pl"></script>
 <style>
 html,body{margin:0;background:#f8f4ea;color:#1f2a4a;font-family:"DejaVu Sans",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none}
 #wrap{max-width:720px;margin:0 auto;padding:8px 8px 16px}
@@ -69,7 +69,7 @@ svg{width:100%;height:auto;display:block;touch-action:pan-y}
 (async()=>{
 const W=window.Telegram&&Telegram.WebApp; try{W.ready();W.expand()}catch(e){}
 const el=id=>document.getElementById(id), DAY=864e5, esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
-const q=new URLSearchParams(location.hash.slice(1)), LG=q.get('l')||'ru';
+const q=new URLSearchParams(location.hash.slice(1)), LG=q.get('l')||'ru'; if(q.get('bz')) LIVED.setZones(q.get('bz'));
 const pd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?Date.UTC(+m[1],m[2]-1,+m[3]):null};
 const MON=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],MN=['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'],WD=['вс','пн','вт','ср','чт','пт','сб'];
 const P=[23.6884,28.426125,33.163812,37.901499,42.6392,47.3769,52.1146], MCOL=['#c62828','#1e88c8','#2e8b57','#8e3fc0','#e67e00','#1f3c9e','#c9a000','#d81b60'], DASH=['','22 10','5 9','24 8 5 8','12 6','2 6'];
