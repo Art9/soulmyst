@@ -95,7 +95,7 @@ window.RD_PALS={
       '#rdwho{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:949;max-width:88%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:5px 16px;border-radius:16px;background:'+ac+';color:'+on+';font:700 15px/1.4 system-ui,Roboto,sans-serif;pointer-events:none}#rdwho:empty,#rdwho.off{display:none}'+
       '#rdfoot{position:fixed;left:0;right:0;bottom:0;z-index:950;display:flex;justify-content:space-between;gap:28px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:'+card+';border-top:1px solid '+ln+'}#rdfoot button{min-height:46px;padding:8px 14px;border-radius:13px;border:1px solid '+ac+';background:'+bg+';color:'+tx+';font:16px system-ui,Roboto,sans-serif;box-shadow:none}#rdfoot button:last-child{margin-left:auto}';
     n.id='rdtabs'; document.head.append(s);
-    ['Мой день','Совместимость','Меню'].forEach((x,i)=>{ const b=document.createElement('button'); b.textContent=x; if(t===i+1) b.className='o'; b.onclick=()=>i?open('&t='+(i+1)):t===1?window.scrollTo(0,0):open('&t=1'); n.append(b) });
+    ['Ритмы дня','Совместимость','Меню'].forEach((x,i)=>{ const b=document.createElement('button'); b.textContent=x; if(t===i+1) b.className='o'; b.onclick=()=>i?open('&t='+(i+1)):t===1?window.scrollTo(0,0):open('&t=1'); n.append(b) });
     const f=document.createElement('nav'); f.id='rdfoot';
     if(history.length>1){ const b=document.createElement('button'); b.textContent='↩ Назад'; b.onclick=()=>{ let gone=0; addEventListener('pagehide',()=>{gone=1},{once:true}); history.back(); setTimeout(()=>{ if(!gone&&!document.hidden) open('&t=3') },700) }; f.append(b) }
     const m=document.createElement('button'); m.textContent='◂ Меню'; m.onclick=()=>open('&t=3'); f.append(m);
