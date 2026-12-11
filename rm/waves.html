@@ -2,8 +2,8 @@
 <html><head><meta charset="utf-8"><script>/* переход между вкладками без мигания: сразу цвет темы, страницу показываем готовой */(function(){try{if(!/[?&]tb=\d/.test(location.search)&&!sessionStorage.getItem('sm_tb'))return;var h=new URLSearchParams(location.hash.slice(1)).get('th')||JSON.parse(localStorage.getItem('rd_ui')||'{}').th,c={night:'#151a28',lav:'#e3dbf6',light:'#e4e9f2'}[h]||(matchMedia('(prefers-color-scheme:dark)').matches?'#151a28':'#e4e9f2'),v='@view-transition{navigation:auto}html{background:'+c+'}',s=document.createElement('style');s.textContent=v+'body{opacity:0}';document.head.appendChild(s);var off=function(){s.textContent=v};addEventListener('DOMContentLoaded',function(){requestAnimationFrame(off)});setTimeout(off,2500)}catch(e){}})()</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Rhythm Me — Волны на год</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script><script src="theme.js?v=tpo3ns"></script>
-<script src="pairviz.js?v=tpo8xb"></script><script src="ring.js?v=tphpfs"></script><script src="ringview.js?v=tpmacd"></script><script src="tuner.js?v=tpn7fc"></script><script src="pairday.js?v=tpo3qg"></script><script src="pyidx.js?v=tpn7eb"></script><script src="wavecore.js?v=tpp3pl"></script>
+<script src="https://telegram.org/js/telegram-web-app.js"></script><script src="theme.js?v=tpvipw"></script>
+<script src="lived.js?v=tpvh3u"></script><script src="pairviz.js?v=tpvipw"></script><script src="ring.js?v=tphpfs"></script><script src="ringview.js?v=tpvipw"></script><script src="tuner.js?v=tpn7fc"></script><script src="pairday.js?v=tpvipw"></script><script src="pyidx.js?v=tpvipw"></script><script src="wavecore.js?v=tpp3pl"></script>
 <style>
 html,body{margin:0;background:#f8f4ea;color:#1f2a4a;font-family:"DejaVu Sans",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none}
 #wrap{max-width:720px;margin:0 auto;padding:8px 8px 16px}
@@ -78,7 +78,7 @@ function cwOf(r){if(r==null||r===''||isNaN(+r))r=5;r=+r;if(r<=0)return VW[0].sli
   return c.map((v,k)=>{const x=st===0?(v+pv[k])/2:st===2?(v+nx[k])/2:v;return Math.round(Math.max(.05,Math.min(1,x))*100)/100});}
 const mi=q.get('mi'), ME={ru:'Вы',en:'You'}[LG]||'Вы';
 const HR=(q.get('hr')||'').split('.').filter(Boolean).map(Number);   // members whose rank is not open to the viewer: used in the maths, never written
-const members=(q.get('m')||'').split('|').map(s=>s.split('~')).filter(a=>a.length>=2&&pd(a[1])!=null).map(([n,b,r,x],i)=>({n:mi!=null&&+mi===i?ME:n,pic:mi!=null&&+mi===i?'Я':n,b,r,x,w:cwOf(r)}));
+const members=(q.get('m')||'').split('|').map(s=>s.split('~')).filter(a=>a.length>=2&&pd(a[1])!=null).map(([n,b,r,x,tm],i)=>({tm,n:mi!=null&&+mi===i?ME:n,pic:mi!=null&&+mi===i?'Я':n,b,r,x,w:cwOf(r)}));
 // ---- server pack (texts are computed on the server and travel only inside this link) ----
 let PK=null;
 try{ const b=q.get('wz'); const bin=Uint8Array.from(atob(b.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((b.length+3)%4)),c=>c.charCodeAt(0));
@@ -91,15 +91,15 @@ const CORE=!!PK.c&&typeof WAVECORE!=='undefined';   // ядро по линии 
 let PR=prOf(IX), PER=PK.p.map(([k,s,e,pk,why,who,tip])=>({best:!!k,s,e,pk,why,who,tip})), WV=[];
 const dt=d=>new Date(base+d*DAY), fd=d=>{const x=dt(d);return x.getUTCDate()+' '+MON[x.getUTCMonth()]}, fdy=d=>fd(d)+' '+dt(d).getUTCFullYear();
 const rng=o=>{const a=dt(o.s),b=dt(o.e);return a.getUTCMonth()===b.getUTCMonth()?`${a.getUTCDate()}–${b.getUTCDate()} ${MON[a.getUTCMonth()]}`:`${fd(o.s)} – ${fd(o.e)}`};
-const bgOf=(m,d,ks)=>{const t=(base+d*DAY-pd(m.b))/DAY;let s=0,w=0;P.forEach((p,k)=>{if(ks&&!ks.includes(k))return;s+=(Math.sin(2*Math.PI*t/p)+1)*50*m.w[k];w+=m.w[k]});return w?s/w:50};
+const bgOf=(m,d,ks)=>{const t=(base+d*DAY-LIVED.start(m.b,m.tm))/DAY;let s=0,w=0;P.forEach((p,k)=>{if(ks&&!ks.includes(k))return;s+=(Math.sin(2*Math.PI*t/p)+1)*50*m.w[k];w+=m.w[k]});return w?s/w:50};
 // выбор вверху («Кого смотрим · Что смотрим», владелец 06.12.2026): неполный — индекс, лента, периоды, месяцы и карточки считаются здесь же (pyidx.js = числа pairyear.mjs); полный — как прислал сервер
 const SEL=()=>{ try{ return TS&&typeof PYIDX!=='undefined'&&TUNER.part(TS,members.length)?TS:null; }catch(e){ return null; } }, SWHO=()=>{ const s=SEL(); return s?TUNER.pick(s,members.length):members.map((_,i)=>i); }, SKS=()=>SEL()?SEL().on:null;
 // общий фон человека без весов ранга — как на графике
-const bgOf0=(m,d,ks)=>WAVECORE.bg([(base-pd(m.b))/DAY],P,ks)(d);
+const bgOf0=(m,d,ks)=>WAVECORE.bg([(base-LIVED.start(m.b,m.tm))/DAY],P,ks)(d);
 const stW=v=>(v>=58?'на подъёме':v<=42?'на спаде':'ровно')+` (${Math.round(v)}%)`;   // как stateW в pairyear.mjs
 function recalc(){ const s=SEL();
   if(!s){ IX=[...PK.x].map(c=>(c.charCodeAt(0)-48)/0.75); QLO=PK.q[0]/0.75; QHI=PK.q[1]/0.75; PER=PK.p.map(([k,s,e,pk,why,who,tip])=>({best:!!k,s,e,pk,why,who,tip})); }
-  else { const I=SWHO(), z=PYIDX.pack(I.map(i=>(base-pd(members[i].b))/DAY),I.map(i=>members[i].w),s.on); IX=z.x.map(v=>v/0.75); QLO=z.q[0]/0.75; QHI=z.q[1]/0.75;
+  else { const I=SWHO(), z=PYIDX.pack(I.map(i=>(base-LIVED.start(members[i].b,members[i].tm))/DAY),I.map(i=>members[i].w),s.on); IX=z.x.map(v=>v/0.75); QLO=z.q[0]/0.75; QHI=z.q[1]/0.75;
     PER=z.p.map(([k,a,e,pk,per])=>({best:!!k,s:a,e,pk,why:'',who:I.map((i,j)=>`${members[i].n} — ${stW(per[j])}`).join(', '),tip:'',sel:1})); }
   if(CORE){ WV=WAVECORE.find(groupBg(),N); const I=SWHO(), ks=SKS();
     PER=WV.map(w=>{ const p=s?null:PK.p.find(r=>r[3]===w.pk&&!!r[0]===w.best);
@@ -134,7 +134,7 @@ function ribbon(){ let s=`<rect width="1080" height="150" fill="#f8f4ea"/>`;
 // общий фон выбранных вверху людей и чакр — та же линия, что на графике
 function groupBg(){ let GW=null; try{ GW=TU()||SEL()?TS:null; }catch(e){}
   const gi=GW&&GW.who.length?GW.who:members.map((_,i)=>i), gk=GW?GW.on:[0,1,2,3,4,5,6];
-  return d=>{ let a=0,n=0; for(const i of gi){ const t=(base+d*DAY-pd(members[i].b))/DAY; for(const k of gk){ a+=(Math.sin(2*Math.PI*t/P[k])+1)*50; n++; } } return n?a/n:50; }; }
+  return d=>{ let a=0,n=0; for(const i of gi){ const t=(base+d*DAY-LIVED.start(members[i].b,members[i].tm))/DAY; for(const k of gk){ a+=(Math.sin(2*Math.PI*t/P[k])+1)*50; n++; } } return n?a/n:50; }; }
 // «общий подъём / спад» вокруг ядра: дни подряд, когда фон по ту же сторону от 50% (владелец 07.12.2026)
 function waveSpan(o,f){
   const on=d=>o.best?f(d)>50:f(d)<50;
@@ -195,7 +195,7 @@ function perCard(){ const o=VIS[PI]; if(!o){el('per').className='card';el('per')
     +`<div class="m">${CORE?(o.best?'Лучший день':'Самый низкий день'):o.best?'Самый лёгкий день':'Самый трудный день'}: <b>${fd(o.pk)}</b></div>`+(o.sel?`<div class="p">${esc(o.who)}</div><div class="m">Период рассчитан для выбранных людей и чакр. Пояснение и совет — для всего круга: включите всех на панели над графиком.</div>`:`<div class="w">${esc(o.why)}</div><div class="p">${esc(o.who)}</div><div class="t">💬 ${esc(o.tip)}</div>`+`<div class="m" style="margin-top:10px">${CORE?`Ядро — дни, когда общий фон отошёл от середины (50%) хотя бы на половину самого большого отхода этой волны.`:`Ядро — самые ${o.best?'лёгкие':'трудные'} дни года для этого состава (примерно каждый десятый). Учтены общий фон, созвучие ритмов и дни напряжения ⚡.${w?` Общий ${o.best?'подъём':'спад'} — дни подряд, когда общий фон ${o.best?'выше':'ниже'} 50%.`:''}`}</div>`); }
 let PDWO=false;
 function pdwHtml(x){ try{ const si=SWHO(), mi=q.get('mi'), ct=q.get('ct')||'other', HRL=(q.get('hr')||'').split('.').filter(Boolean).map(Number), day=x.getTime();
-    const ps=members.map((m,i)=>({name:esc(mi!=null&&+mi===i&&q.get('mn')?q.get('mn'):m.n),date:m.b,rank:m.r,hr:HRL.includes(i)})).filter((_,i)=>si.includes(i));
+    const ps=members.map((m,i)=>({name:esc(mi!=null&&+mi===i&&q.get('mn')?q.get('mn'):m.n),date:m.b,time:m.tm,rank:m.r,hr:HRL.includes(i)})).filter((_,i)=>si.includes(i));
     if(ps.length<2) return '<div class="pdtx">Выберите вверху хотя бы двоих — тогда здесь будет описание, как они взаимодействуют.</div>';
     const FL={a:'a→b',b:'b→a',p:'both+',m:'both−'}, fl=(q.get('fl')||'').split('').map(c=>FL[c]||null);
     const t=ps.length===2?PD.pairDayText(ps[0],ps[1],fl.length===7&&members.length===2?fl:null,ct,day):PD.groupDayText(ps,ct,day,esc(q.get('cn')||''));
@@ -235,7 +235,7 @@ function tunPanel(day,open){ const bx=el('tabs'); if(!TU()||open){ bx.innerHTML=
   bx.innerHTML=TUNER.html(TS,{head,per:P,total:who.length,crit:k=>who.filter(i=>PV.figState(RV.pOf(i),day)[k].cr).length,size:k=>TUNER.size(Math.round(at([k],day)),wk(k)),names:[],all:'',pct:ks=>Math.round(at(ks,day)),up:ks=>at(ks,day+DAY)>at(ks,day),colors:PV.COL,dashes:[''],rhythms:PV.NM.ru});
   bx.querySelectorAll('button').forEach(b=>b.onclick=()=>{ const d=b.dataset; tunSet(d.z!=null?TUNER.zone(TS,+d.z):TUNER.chakra(TS,+d.k)); }); }
 function tick(ts){ if(!document.hidden&&hasPV){ try{ if(T0==null)T0=ts; const t=(ts-T0)/1000, day=base+sel*DAY;
-    if(members.length===2){ const ps=members.map((m,i)=>({name:m.pic,date:m.b,rank:m.r,hr:HR.includes(i),sex:m.x||''})); el('pic').innerHTML=PV.pairVizSvg(ps[0],ps[1],flows.length===7?flows:null,day,{lang:'ru',t}).replace(/ width="1080" height="\d+"/,' width="100%"'); }
+    if(members.length===2){ const ps=members.map((m,i)=>({name:m.pic,date:m.b,time:m.tm,rank:m.r,hr:HR.includes(i),sex:m.x||''})); el('pic').innerHTML=PV.pairVizSvg(ps[0],ps[1],flows.length===7?flows:null,day,{lang:'ru',t}).replace(/ width="1080" height="\d+"/,' width="100%"'); }
     else if(RV) RV.tick(t);
   }catch(e){ el('pic').style.display='none'; } }
   setTimeout(()=>requestAnimationFrame(tick),66); }   // один шаг с «Моим днём» и парой: реже — быстрые верхние чакры мигают не в своём ритме
