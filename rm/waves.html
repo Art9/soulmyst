@@ -2,8 +2,8 @@
 <html><head><meta charset="utf-8"><script>/* переход между вкладками без мигания: сразу цвет темы, страницу показываем готовой */(function(){try{if(!/[?&]tb=\d/.test(location.search)&&!sessionStorage.getItem('sm_tb'))return;var h=new URLSearchParams(location.hash.slice(1)).get('th')||JSON.parse(localStorage.getItem('rd_ui')||'{}').th,c={night:'#151a28',lav:'#e3dbf6',light:'#e4e9f2'}[h]||(matchMedia('(prefers-color-scheme:dark)').matches?'#151a28':'#e4e9f2'),v='@view-transition{navigation:auto}html{background:'+c+'}',s=document.createElement('style');s.textContent=v+'body{opacity:0}';document.head.appendChild(s);var off=function(){s.textContent=v};addEventListener('DOMContentLoaded',function(){requestAnimationFrame(off)});setTimeout(off,2500)}catch(e){}})()</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Rhythm Me — Волны на год</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script><script src="theme.js?v=tpvipw"></script>
-<script src="lived.js?v=tpvtzv"></script><script src="pairviz.js?v=tpvm3n"></script><script src="ring.js?v=tphpfs"></script><script src="ringview.js?v=tpvm0y"></script><script src="tuner.js?v=tpw3bi"></script><script src="pairday.js?v=tpvm3n"></script><script src="pyidx.js?v=tpvpmn"></script><script src="wavecore.js?v=tpp3pl"></script>
+<script src="https://telegram.org/js/telegram-web-app.js"></script><script src="theme.js?v=tpw4cw"></script>
+<script src="lived.js?v=tpvtzv"></script><script src="pairviz.js?v=tpw4cw"></script><script src="ring.js?v=tpw4cw"></script><script src="ringview.js?v=tpw4cw"></script><script src="tuner.js?v=tpw3bi"></script><script src="pairday.js?v=tpvm3n"></script><script src="pyidx.js?v=tpvpmn"></script><script src="wavecore.js?v=tpp3pl"></script>
 <style>
 html,body{margin:0;background:#f8f4ea;color:#1f2a4a;font-family:"DejaVu Sans",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none}
 #wrap{max-width:720px;margin:0 auto;padding:8px 8px 16px}
@@ -169,7 +169,7 @@ function chart(){ const o=VIS[PI]; let s=`<rect width="1080" height="800" fill="
 hDrag(el('c'),ev=>{const r=el('c').getBoundingClientRect(),xx=(ev.clientX-r.left)/r.width*1080,d=Math.round(LO+(xx-CL)/((CR-CL)/(HI-LO+1))-.5); const nd=Math.max(LO,Math.min(HI,d)); if(nd!==sel){sel=nd;chart();dayCard();try{W.HapticFeedback.selectionChanged()}catch(e){}}});
 
 
-// ---- the same 7-rhythm chart as in «Мой день» (index.html in embedded mode), kept in sync with the period and the selected day ----
+// ---- the same 7-rhythm chart as in «Ритмы дня» (index.html in embedded mode), kept in sync with the period and the selected day ----
 let BIOREADY=false;
 function postBio(){ if(!BIOREADY) return; const o=VIS[PI]; let c=o?Math.round((o.s+o.e)/2):sel; if(Math.abs(sel-c)>9) c=sel;
   try{ el('bio').contentWindow.postMessage({t:'wv',center:c-TOD,sel:sel-TOD,band:o?{s:o.s-TOD,e:o.e-TOD,best:o.best,nm:pName(o)}:null},'*'); }catch(e){} }
@@ -220,9 +220,9 @@ function pich(){ if(RG){ if(S0==null) S0=sel; else if(sel!==S0) MV=true; const d
     const b=el('rtd'); if(b) b.onclick=()=>{MV=false;S0=sel;pich();if(RV) RV.redraw()}; return; }
   const x=dt(sel); el('pich').innerHTML=`<h2>${members.length===2?'Обмен энергией чакр в паре':'Чакры каждого'} — ${x.getUTCDate()} ${MON[x.getUTCMonth()]}</h2>`; }
 let T0=null; const hasPV=typeof PV!=='undefined';
-// три человека и больше: все стоят в кругу (ringview.js — тот же код, что под календарём круга); нажатие увеличивает человека, там же кнопка в его «Мой день»
+// три человека и больше: все стоят в кругу (ringview.js — тот же код, что под календарём круга); нажатие увеличивает человека, там же кнопка в его «Ритмы дня»
 const RG=hasPV&&members.length>2&&typeof RING!=='undefined'&&typeof RINGV!=='undefined'&&!!PV.miniPct; let RV=null, S0=null, MV=false;
-const HD=(q.get('hd')||'').split('.').filter(Boolean).map(Number), rday=()=>MV?sel:TOD;   // пока день не выбран — сегодня, как в «Моём дне»
+const HD=(q.get('hd')||'').split('.').filter(Boolean).map(Number), rday=()=>MV?sel:TOD;   // пока день не выбран — сегодня, как в «Ритмах дня»
 const dayLink=i=>RING.dayUrl(q,members,i,HR,HD,rday()===TOD?null:dt(rday()).toISOString().slice(0,10));
 function openDay(i){ const u=dayLink(i); if(!u) return; try{ sessionStorage.setItem('sm_ring',JSON.stringify({u:location.href,d:MV?sel:null})); }catch(e){} location.href=u; }
 // «Что смотрим»: общий выбор с панелью над графиком (его хранит график); фигурки всегда полные, выбранное показывает общее поле
@@ -239,7 +239,7 @@ function tick(ts){ if(!document.hidden&&hasPV){ try{ if(T0==null)T0=ts; const t=
     if(members.length===2){ const ps=members.map((m,i)=>({name:m.pic,date:m.b,time:m.tm,rank:m.r,hr:HR.includes(i),sex:m.x||''})); el('pic').innerHTML=PV.pairVizSvg(ps[0],ps[1],flows.length===7?flows:null,day,{lang:'ru',t}).replace(/ width="1080" height="\d+"/,' width="100%"'); }
     else if(RV) RV.tick(t);
   }catch(e){ el('pic').style.display='none'; } }
-  setTimeout(()=>requestAnimationFrame(tick),66); }   // один шаг с «Моим днём» и парой: реже — быстрые верхние чакры мигают не в своём ритме
+  setTimeout(()=>requestAnimationFrame(tick),66); }   // один шаг с «Ритмами дня» и парой: реже — быстрые верхние чакры мигают не в своём ритме
 // ---- navigation ----
 function goP(i){ if(!VIS.length){ perCard(); ribbon(); LO=Math.max(0,TOD-10);HI=LO+30;sel=Math.max(0,TOD);chart();dayCard();return; }
   PI=Math.max(0,Math.min(VIS.length-1,i)); const o=VIS[PI], len=o.e-o.s+1, pad=Math.max(8,Math.round((28-len)/2));
