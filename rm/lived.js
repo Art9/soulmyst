@@ -19,9 +19,12 @@
   const noon=t=>t-shift();
   const dayMs=x=>{ if(typeof x==='string') return Date.parse(x.slice(0,10)+'T00:00:00Z'); const d=new Date(x); return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()); };
   // сколько дней (дробью) прожито к часу at в день day; нет at — текущий час
-  const days=(birth,day,time,at)=>(dayMs(day)-dayMs(birth))/DAY+((at==null?hourNow0():at)-hours(time||inKey(birth)))/24;
+  // точный счёт по мировому времени: поправка в часах = (пояс при рождении − пояс сейчас); setCorrSource(fn(дата, время)) — откуда брать, по умолчанию 0
+  let CORR=()=>0; const setCorrSource=fn=>{ CORR=fn||(()=>0); };
+  const corr=(birth,time)=>{ const t=time||inKey(birth); if(!t) return 0; const c=+CORR(String(birth).slice(0,10),t); return isFinite(c)?c:0; };
+  const days=(birth,day,time,at)=>(dayMs(day)-dayMs(birth))/DAY+((at==null?hourNow0():at)-hours(time||inKey(birth))+corr(birth,time))/24;
   // момент рождения в виде «условной полуночи»: (day − start) / DAY = прожито к текущему часу дня day. Для кода, который считает массивами дней.
-  const start=(birth,time)=>dayMs(birth)+(hours(time||inKey(birth))-hourNow0())*3600e3;
+  const start=(birth,time)=>dayMs(birth)+(hours(time||inKey(birth))-corr(birth,time)-hourNow0())*3600e3;
   // «дата время» одной строкой — чтобы передавать рождение туда, где ждут только дату
   const key=(date,time)=>{ const d=String(date||'').slice(0,10), t=time||inKey(date); return t?d+' '+t:d; };
   const pct=(t,p)=>(Math.sin(2*Math.PI*t/p)+1)*50;
@@ -35,5 +38,5 @@
   // «сейчас» по месту человека (бот): tz — зона IANA; пустая или непонятная — Киев. Час — целый (вниз)
   const fmt=tz=>new Intl.DateTimeFormat('en-GB',{timeZone:tz,hourCycle:'h23',hour:'2-digit'});
   const hourNow=(tz,nowMs)=>{ let f; try{ f=fmt(tz||'Europe/Kyiv'); }catch(e){ f=fmt('Europe/Kyiv'); } return +f.format(nowMs==null?Date.now():nowMs)%24; };
-  g.LIVED={hours,days,start,key,nowShift,pct,rising,crit,zone,NOON,hourNow,setHour,setHourSource,shift,noon,hour:hourNow0};
+  g.LIVED={hours,days,start,key,nowShift,pct,rising,crit,zone,NOON,hourNow,setHour,setHourSource,setCorrSource,shift,noon,hour:hourNow0};
 })(globalThis);
