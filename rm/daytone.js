@@ -19,8 +19,19 @@
   // «Расцвет» (владелец 12.12.2026): общий фон дня выше 75% — тот же pc, что красит столбик и клетку; один порог для человека, пары и круга
   const BLOOM=75, isBloom=pc=>pc>BLOOM;
   const bloomDays=(S,from,to,tm)=>{ const o=[]; for(let d=from;d<=to;d++) if(isBloom(dayPc(S,d,tm))) o.push(d); return o; };
+  // «Затишье» 🍂 (владелец 12.12.2026) — зеркало Расцвета: общий фон дня НИЖЕ 25% (строго); тот же pc, что у столбика и клетки; не то же, что «Период тишины» (слабейшие ~10% дней года)
+  const LULL=25, isLull=pc=>pc<LULL;
+  const lullDays=(S,from,to,tm)=>{ const o=[]; for(let d=from;d<=to;d++) if(isLull(dayPc(S,d,tm))) o.push(d); return o; };
+  // «Впадина» 🌑 — зеркало «Лучшего дня» 👑: самый низкий общий фон в ±7 днях (≈2 недели), не выше 48% (зеркало 52%), и фон следующего дня выше (день поворота).
+  // pcAt(d) — общий фон дня d в %; день у границы, после которого фон ещё падает, впадиной не считается
+  const TROUGH_MAX=48, TROUGH_SPAN=7;
+  const isTrough=(pcAt,d)=>{ const m=pcAt(d); if(m>TROUGH_MAX||!(pcAt(d+1)>m)) return false; for(let k=-TROUGH_SPAN;k<=TROUGH_SPAN;k++) if(k&&pcAt(d+k)<m) return false; return true; };
+  // какую впадину показать кнопкой: ближайшая к выбранному дню среди видимых s..s+n-1 (внутри Периода тишины — в первую очередь), иначе вперёд до 90 дней
+  const pickTrough=(isT,inLo,s,n,sel)=>{ const near=ok=>{ let r=null; for(let d=s;d<s+n;d++) if(ok(d)&&(r==null||Math.abs(d-sel)<Math.abs(r-sel)||(Math.abs(d-sel)===Math.abs(r-sel)&&d>r))) r=d; return r; };
+    const v=near(d=>isT(d)&&inLo(d)); if(v!=null) return v; const w=near(isT); if(w!=null) return w;
+    const f=sel>=s&&sel<s+n?sel:s; let f1=null; for(let d=s+n;d<=f+90;d++) if(isT(d)){ if(f1==null) f1=d; if(inLo(d)) return d; if(d>=f1+14) break; } return f1; };
   // плавный фон графика (12.12.2026): stop на центре каждого дня; цвет = знак дня, прозрачность = насыщенность × GRAD_MAX; около 50% — прозрачно
   const GRAD_MAX=.3;
   const gradStops=(PL,pcs)=>pcs.map((pc,i)=>{ const t=toneOf(pc); return {offset:(i+.5)/pcs.length, color:t.hue==='down'?PL.barDn:PL.barUp, opacity:t.hue==='mid'?0:GRAD_MAX*t.strength}; });
-  g.DAYTONE={gradStops,GRAD_MAX,toneOf,avg,pcOf,dayPc,fill,bar,emoji,DEV,BLOOM,isBloom,bloomDays};
+  g.DAYTONE={gradStops,GRAD_MAX,toneOf,avg,pcOf,dayPc,fill,bar,emoji,DEV,BLOOM,isBloom,bloomDays,LULL,isLull,lullDays,TROUGH_MAX,isTrough,pickTrough};
 })(typeof window!=='undefined'?window:globalThis);
