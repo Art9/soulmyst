@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>Rhythm Me</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script><script src="theme.js?v=tpxysx"></script>
-<script src="infodata.js?v=tpxycu"></script>
+<script src="infodata.js?v=tpxziw"></script>
 <style>
 html,body{margin:0;background:#f8f4ea;color:#1f2a4a;font-family:"DejaVu Sans",Roboto,Arial,sans-serif}
 #tabs{position:sticky;top:0;z-index:5;background:#f8f4ea;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:8px 6px;border-bottom:1px solid #e0d3b0}
@@ -26,7 +26,7 @@ details>div{padding:0 0 10px}
 </style></head><body>
 <div id="cov"><img src="ca_help.png" alt=""><div class="ct"><b id="covt"></b><small id="covs"></small></div></div><div id="tabs"></div><div style="text-align:center;margin:0 0 6px"><button id="fsb" onclick="window.rdFsNext&&rdFsNext()" style="font-size:15px;font-weight:bold;padding:5px 14px;border:1px solid #a8863a;border-radius:16px;background:#fffaf0;color:#1f2a4a">A+ размер текста</button></div><div id="c"></div><div id="bb"><button id="close"></button></div>
 <script>
-const q=new URLSearchParams(location.hash.slice(1)), LG=q.get('l')||'ru', D0=INF[LG]||INF.ru, shown=a=>a.filter(e=>e[2]!=='beta'||q.get('bt')==='1'), D={...D0,gloss:shown(D0.gloss),faq:shown(D0.faq)};
+const q=new URLSearchParams(location.hash.slice(1)), LG=q.get('l')||'ru', D0=INF[LG]||INF.ru, shown=a=>a.filter(e=>e[2]==='old'?q.get('bt')!=='1':e[2]!=='beta'||q.get('bt')==='1'), D={...D0,gloss:shown(D0.gloss),faq:shown(D0.faq)};
 { const CV={ru:['Справка','Методика, глоссарий, ответы'],en:['Help','Method, glossary, answers'],es:['Ayuda','Método, glosario, respuestas'],pt:['Ajuda','Método, glossário, respostas']}[LG]||['Справка','Методика, глоссарий, ответы']; document.getElementById('covt').textContent=CV[0]; document.getElementById('covs').textContent=CV[1]; document.getElementById('cov').style.display='block'; }
 const TL={ru:['Методика','О системе','Глоссарий','Вопросы и ответы','Закрыть','Разделы'],en:['Methodology','About','Glossary','FAQ','Close','Sections'],
  es:['Metodología','Sobre el sistema','Glosario','Preguntas','Cerrar','Secciones'],pt:['Metodologia','Sobre o sistema','Glossário','Perguntas','Fechar','Seções']}[LG]||['Методика','О системе','Глоссарий','Вопросы и ответы','Закрыть','Разделы'];
