@@ -14,6 +14,8 @@
   let FIX=null, SRC=()=>new Date().getHours();
   const hourNow0=()=>{ const h=FIX!=null?FIX:SRC(); return h==null||isNaN(h)?NOON:h; };
   const setHour=h=>{ FIX=h==null?null:h; }, setHourSource=fn=>{ SRC=fn; };
+  // правило окон «сильнейшие 10% дней года группы» (wincore.js): пока у владельца и тестовых; бот — по гейту человека, приложение — по &rw=1
+  let RFIX=null, RSRC=()=>false; const relWin=()=>RFIX!=null?RFIX:!!RSRC(), setRelWin=v=>{ RFIX=v==null?null:!!v; }, setRelWinSource=fn=>{ RSRC=fn; };
   const shift=()=>nowShift(hourNow0());   // на сколько дней «сейчас» позже 12:00
   // t на 12:00 того же дня: тип дня и его глубина не зависят от часа
   const noon=t=>t-shift();
@@ -48,5 +50,5 @@
       const w=Date.UTC(+date.slice(0,4),+date.slice(5,7)-1,+date.slice(8,10),+t[1],+t[2]), o1=offAt(z,w-(offAt(z,w)||0)*6e4), o2=-new Date(now).getTimezoneOffset();
       return C[ck]=o1==null?0:(o1-o2)/60; });
     return Object.keys(Z).length; };
-  g.LIVED={hours,days,start,key,nowShift,pct,rising,crit,zone,NOON,hourNow,setHour,setHourSource,setCorrSource,setZones,offAt,shift,noon,hour:hourNow0};
+  g.LIVED={hours,days,start,key,nowShift,pct,rising,crit,zone,NOON,hourNow,setHour,setHourSource,relWin,setRelWin,setRelWinSource,setCorrSource,setZones,offAt,shift,noon,hour:hourNow0};
 })(globalThis);
