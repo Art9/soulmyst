@@ -6,7 +6,7 @@
 <meta name="twitter:card" content="summary_large_image"><meta name="description" content="7 ритмов, совместимость, переходные дни и окна силы: посмотрите, что происходит с вами в выбранный день.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Rhythm Me</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script><script src="backto.js?v=tpgvxj"></script><script src="legend.js?v=tpgyho"></script><script src="tuner.js?v=tpw3bi"></script><script src="whose.js?v=tpw4hc"></script><script src="theme.js?v=tpxfmo"></script>
+<script src="https://telegram.org/js/telegram-web-app.js"></script><script src="backto.js?v=tpgvxj"></script><script src="legend.js?v=tpgyho"></script><script src="tuner.js?v=tpw3bi"></script><script src="whose.js?v=tpw4hc"></script><script src="theme.js?v=tpxhxn"></script>
 <script src="astronomy.min.js?v=tp6e25"></script><script src="lived.js?v=tpxewm"></script><script src="wincore.js?v=tpxfmo"></script><script src="daydata.js?v=tpo3qg"></script><script src="help.js?v=tplxz1"></script><script src="daytype.js?v=tpvpmn"></script><script src="wavecore.js?v=tpwfxk"></script><script src="dayvar.js?v=tp9vnr"></script><script src="pairday.js?v=tpvm3n"></script><script src="ring.js?v=tpw4cw"></script><script src="ringview.js?v=tpw4cw"></script><script src="pairviz.js?v=tpw4cw"></script>
 <style>
 html,body{margin:0;background:#f8f4ea;color:#1f2a4a;font-family:"DejaVu Sans",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none}
@@ -376,7 +376,7 @@ function draw(){
           :`<rect x="${L+i*CW+1}" y="1316" width="${CW-2}" height="74" rx="8" fill="${CYC[ph]}" opacity="${c.fut?.45:.8}"/>`;
       }}
     const avg=TN()?tmean(d):S.reduce((a,sr)=>a+sr.f(d),0)/S.length, h=Math.abs(avg)*AMP;
-    s+=`<rect x="${L+i*CW+3}" y="${avg>=0?MID-h:MID}" width="${CW-6}" height="${h}" fill="${avg>=0?PL.barUp:PL.barDn}" opacity="${PL.barOp}"/>`;
+    s+=`<rect x="${L+i*CW+3}" y="${avg>=0?MID-h:MID}" width="${CW-6}" height="${h}" fill="${RW()?(avg>=0?PL.barUpW:PL.barDnW):(avg>=0?PL.barUp:PL.barDn)}" opacity="${PL.barOp}"/>`;
   }
   // a label never runs into the next phase: full text → full text smaller → short text → just its emoji (user 2026-12-02: «окно зачатия» at the right edge was only 🥚)
   CYL.forEach((e,k)=>{ const nx=k+1<CYL.length?CYL[k+1][0]:R+6, room=nx-e[0]-10, em=e[1].split(' ')[0], sh=(CYS[LG]||CYS.en)[(CYZ[LG]||CYZ.ru).indexOf(e[1])]||e[1], w=(t,f)=>(t.length+.6)*f*.6;
@@ -396,7 +396,7 @@ function draw(){
   if(WM) s+=wmOverlay(S);
   LBOX=[]; if(EMB) s+=embOverlay(); if(GROUP) s+=groupBold();   // the pair's «общий фон» goes first → the rhythm names avoid it (LBOX)
   if(tab!==-2||!GROUP||members.length<=2) s+=labels(WM?[{name:WMT.avg,col:'#1f2a4a',dy:-27,f:d=>avg7(t0+d)},...S]:S,[...ZBOX,...LBOX]);   // wave mode: «общий фон» is labelled along its own line first   // in wave mode labels also keep clear of the bold average line
-  s+=`<text x="${W/2}" y="${B+152}" font-size="30" fill="#7a7468" text-anchor="middle">${String(el('bars').textContent).replace(/</g,'&lt;')}</text>`;   // «Красные и зелёные столбики…» — сразу под датами, по центру (владелец 11.12.2026)
+  s+=`<text x="${W/2}" y="${B+152}" font-size="30" fill="#7a7468" text-anchor="middle">${RWT(String(el('bars').textContent)).replace(/</g,'&lt;')}</text>`;   // «Красные и зелёные столбики…» — сразу под датами, по центру (владелец 11.12.2026)
   S.forEach(sr=>{s+=`<circle cx="${x(sel)}" cy="${y(sr.f(sel))}" r="10" fill="${sr.col}" stroke="#fff" stroke-width="3"/>`;});
   s+=`<rect x="${L}" y="${TT}" width="${R-L}" height="${B-TT+80}" fill="none" stroke="#a8863a" stroke-width="1.5" rx="4"/>`;
   // markers under the dates: coloured ▲ = selected day (green/yellow/red by the day's tone), grey ▵ = today
@@ -626,6 +626,7 @@ function rememberPlace(){ if(GROUP||SH||!window.BACKTO) return ''; const s={t:Da
 // ---- 📅 calendar under the chart: exactly the chart's 21 days, weeks from Monday; cell colour = tone of the day (same as the ▲ marker) ----
 // 🌼 лучший день — белая ромашка (владелец 06.12.2026: без звёздочек): 12 белых лепестков, жёлтая середина
 const DZ=(z=>`<svg class="dz" width="${z}" height="${z}" viewBox="-10 -10 20 20" style="width:${z}px;height:${z}px;display:inline-block;vertical-align:-3px;touch-action:auto" aria-hidden="true">${[...Array(16)].map((_,i)=>`<ellipse cx="0" cy="-6" rx="1.25" ry="3.8" style="fill:rgb(255,255,255);stroke:#8a7f6a;stroke-width:.4" transform="rotate(${i*22.5})"/>`).join('')}<circle r="2.9" style="fill:#f2c230;stroke:#b8860b;stroke-width:.6"/></svg>`)(17);
+const RWT=x=>RW()?String(x).replace('Красные и зелёные столбики','Золотые и фиолетовые столбики').replace('🟩 подъём · 🟨 середина · 🟥 спад','🟨 подъём · ⬜ середина · 🟪 спад').replace('зелёная — подъём, жёлтая — середина, красная — спад','золотая — подъём, серая — середина, фиолетовая — спад'):x;
 const CALT={ru:{lg:'🟩 подъём · 🟨 середина · 🟥 спад · <span class="zz">⚡</span> напряжённый день · <span class="sw" style="background:var(--rd-calWinHi)"></span> сверху — окно силы · <span class="sw" style="background:var(--rd-calWinLo)"></span> сверху — тишина',st:'<span class="zs">'+DZ+'</span> лучший день — самый высокий общий фон за 2 недели, без напряжения',cy:'<span class="sw" style="background:var(--rd-cycPeriod)"></span> 🩸 снизу — месячные · <span class="sw" style="background:var(--rd-cycOvul)"></span> 🥚 снизу — окно зачатия',tap:'Нажмите на день — он откроется на графике'},
   en:{lg:'🟩 rising · 🟨 middle · 🟥 low · <span class="zz">⚡</span> tense day · <span class="sw" style="background:var(--rd-calWinHi)"></span> on top — power window · <span class="sw" style="background:var(--rd-calWinLo)"></span> on top — quiet',st:'<span class="zs">'+DZ+'</span> best day — the highest background in 2 weeks, no tension',cy:'<span class="sw" style="background:var(--rd-cycPeriod)"></span> 🩸 at the bottom — period · <span class="sw" style="background:var(--rd-cycOvul)"></span> 🥚 at the bottom — fertile window',tap:'Tap a day to open it on the chart'},
   es:{lg:'🟩 subida · 🟨 medio · 🟥 bajada · <span class="zz">⚡</span> día tenso · <span class="sw" style="background:var(--rd-calWinHi)"></span> arriba — ventana de fuerza · <span class="sw" style="background:var(--rd-calWinLo)"></span> arriba — calma',st:'<span class="zs">'+DZ+'</span> mejor día — el fondo más alto en 2 semanas, sin tensión',cy:'<span class="sw" style="background:var(--rd-cycPeriod)"></span> 🩸 abajo — regla · <span class="sw" style="background:var(--rd-cycOvul)"></span> 🥚 abajo — ventana fértil',tap:'Toque un día para abrirlo en el gráfico'},
@@ -660,7 +661,7 @@ function calToolsWire(){ const K=CK5[LG]||CK5.ru, b=el('cbest'), n=el('cnote'), 
   // the tools row must not catch the finger-slide over the calendar cells
   ['cbest','cnote','cnin','cnsv'].forEach(id=>{ const x=el(id); if(x) x.addEventListener('pointerdown',e=>e.stopPropagation()); }); }
 function calDraw(){ const box=el('cal'); if(!box) return; if(WM||EMB){ box.style.display='none'; return; }
-  const T=CALT[LG]||CALT.ru, th=thr(TS()), d0=center-BEFORE, cols=PL.calTone;
+  const T=CALT[LG]||CALT.ru, th=thr(TS()), d0=center-BEFORE, cols=RW()&&PL.calToneW?PL.calToneW:PL.calTone;
   const fm=d=>{const t=new Date(today+d*DAY);return t.getUTCDate()+' '+X.mon[t.getUTCMonth()]};
   let h=`<div class="ch">📅 ${fm(d0)} – ${fm(d0+N-1)}</div><div class="g">`+[1,2,3,4,5,6,0].map(k=>`<div class="w${k?'':' su'}">${X.wd[k]}</div>`).join('');
   let star=0, cyc=0;
@@ -672,9 +673,9 @@ function calDraw(){ const box=el('cal'); if(!box) return; if(WM||EMB){ box.style
     const w=winAt(d); if(w) top=w.type==='hi'?PL.calWinHi:PL.calWinLo;
     if(cyOn()){ const c=cyDay(today+d*DAY); if(c){ if(c.n<=c.P){ bot=CYP().p; cyc=1; ic.push('<span class="zc">🩸</span>'); } else if(c.n>=c.ov-5&&c.n<=c.ov){ bot=CYP().o; cyc=1; ic.push('<span class="zc">🥚</span>'); } } }
     const bg=(top?`linear-gradient(to bottom,${top} 0 10px,transparent 10px),`:'')+(bot?`linear-gradient(to top,${bot} 0 10px,transparent 10px),`:'')+cols[pc>=60?0:pc>=40?1:2];
-    const md=GROUP?'<u class="pd">'+SELI().map(i=>{const v=pcI(i,d);return `<em style="background:${PL.tone[v>=60?0:v>=40?1:2]}"></em>`}).join('')+'</u>':'', nt=NOTES[iso(d)]?' pn':'';   // 👥 one dot per member (their own tone) · 📌 corner mark for a note
+    const md=GROUP?'<u class="pd">'+SELI().map(i=>{const v=pcI(i,d);return `<em style="background:${RW()&&PL.toneW?PL.toneW[v>=60?0:v>=40?1:2]:PL.tone[v>=60?0:v>=40?1:2]}"></em>`}).join('')+'</u>':'', nt=NOTES[iso(d)]?' pn':'';   // 👥 one dot per member (their own tone) · 📌 corner mark for a note
     h+=`<div class="c${d===0?' t':''}${d===sel?' s':''}${dt.getUTCDay()===0?' su':''}${nt}${GROUP?' gp':''}" data-d="${d}" style="background:${bg}"><b>${dt.getUTCDate()}</b><i>${ic.join('')}</i>${md}</div>`; }
-  if(NTH) box.classList.add("nt"); box.innerHTML=h+`</div>${calTools()}<div class="lg">${T.lg}<br>${T.st}${cyc?'<br>'+T.cy:''}${GROUP?'<br>'+(CK5[LG]||CK5.ru).dots:''}<br>${T.tap}</div>`; box.style.display=''; calToolsWire();
+  if(NTH) box.classList.add("nt"); box.innerHTML=h+`</div>${calTools()}<div class="lg">${RWT(T.lg)}<br>${T.st}${cyc?'<br>'+T.cy:''}${GROUP?'<br>'+RWT((CK5[LG]||CK5.ru).dots):''}<br>${T.tap}</div>`; box.style.display=''; calToolsWire();
 }
 const svg=el('c');
 function pick(ev){ if(ev.target&&ev.target.closest&&ev.target.closest('#cyi')){ if(ev.type==='pointerup'||ev.type==='pointerdown'&&ev.pointerType==='mouse'){ CYI=!CYI; draw(); } return; }
@@ -804,7 +805,7 @@ const YMT={ru:['🗓 Карта года','▲ рамка золотая — О�
   en:['🗓 Year map','▲ gold frame — power window · ▼ lilac — quiet period · colour — the day\'s overall tone','Tap a day to open «Daily rhythms» on that date'],
   es:['🗓 Mapa del año','▲ marco dorado — ventana de fuerza · ▼ lila — período de calma · color — tono del día','Toque un día para abrir «Ritmos del día» en esa fecha'],
   pt:['🗓 Mapa do ano','▲ moldura dourada — janela de força · ▼ lilás — período de calma · cor — tom do dia','Toque num dia para abrir «Ritmos do dia» nessa data']};
-function yearMap(){ const box=el('ymap'); if(!box||!WM) return; const T=YMT[LG]||YMT.ru, t0d=new Date(today), cols=PL.yearTone;
+function yearMap(){ const box=el('ymap'); if(!box||!WM) return; const T=YMT[LG]||YMT.ru, t0d=new Date(today), cols=RW()&&PL.yearToneW?PL.yearToneW:PL.yearTone;
   let h=`<h3>${T[0]}</h3><div class="yg">`;
   for(let m=0;m<12;m++){ const m0=Date.UTC(t0d.getUTCFullYear(),t0d.getUTCMonth()+m,1), md=new Date(m0), n=new Date(Date.UTC(md.getUTCFullYear(),md.getUTCMonth()+1,0)).getUTCDate(), lead=(md.getUTCDay()+6)%7;
     let cells='<i style="visibility:hidden"></i>'.repeat(lead), hi=0, lo=0;
