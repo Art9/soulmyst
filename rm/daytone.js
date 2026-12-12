@@ -16,5 +16,11 @@
     return 'rgba('+c[0]+','+c[1]+','+c[2]+','+(lo+(hi-lo)*t.strength).toFixed(3)+')'; };
   const bar=(PL,pc)=>pc>=50?PL.barUp:PL.barDn;   // столбик: тот же знак (над 50% — зелёный)
   const emoji=pc=>{ const h=toneOf(pc).hue; return h==='up'?'🟢':h==='down'?'🔴':'⚪'; };
-  g.DAYTONE={toneOf,avg,pcOf,dayPc,fill,bar,emoji,DEV};
+  // «Расцвет» (владелец 12.12.2026): общий фон дня выше 75% — тот же pc, что красит столбик и клетку; один порог для человека, пары и круга
+  const BLOOM=75, isBloom=pc=>pc>BLOOM;
+  const bloomDays=(S,from,to,tm)=>{ const o=[]; for(let d=from;d<=to;d++) if(isBloom(dayPc(S,d,tm))) o.push(d); return o; };
+  // плавный фон графика (12.12.2026): stop на центре каждого дня; цвет = знак дня, прозрачность = насыщенность × GRAD_MAX; около 50% — прозрачно
+  const GRAD_MAX=.3;
+  const gradStops=(PL,pcs)=>pcs.map((pc,i)=>{ const t=toneOf(pc); return {offset:(i+.5)/pcs.length, color:t.hue==='down'?PL.barDn:PL.barUp, opacity:t.hue==='mid'?0:GRAD_MAX*t.strength}; });
+  g.DAYTONE={gradStops,GRAD_MAX,toneOf,avg,pcOf,dayPc,fill,bar,emoji,DEV,BLOOM,isBloom,bloomDays};
 })(typeof window!=='undefined'?window:globalThis);
