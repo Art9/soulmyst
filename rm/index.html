@@ -399,7 +399,7 @@ function draw(){
       :z==='hi'?`<path d="M${X0} ${Y0-13}L${X0+11} ${Y0+7}L${X0-11} ${Y0+7}Z" fill="${sr.col}" stroke="#fff" stroke-width="2"/>`:`<path d="M${X0} ${Y0+13}L${X0+11} ${Y0-7}L${X0-11} ${Y0-7}Z" fill="${sr.col}" stroke="#fff" stroke-width="2"/>`;}});
   if(WM) s+=wmOverlay(S);
   LBOX=[]; if(EMB) s+=embOverlay(); if(GROUP) s+=groupBold();   // the pair's «общий фон» goes first → the rhythm names avoid it (LBOX)
-  if(tab!==-2||!GROUP||members.length<=2) s+=labels(WM?[{name:WMT.avg,col:'#1f2a4a',dy:-27,f:d=>avg7(t0+d)},...S]:S,[...ZBOX,...LBOX]);   // wave mode: «общий фон» is labelled along its own line first   // in wave mode labels also keep clear of the bold average line
+  if(tab!==-2||!GROUP||members.length<=2) s+=labels(WM?[{name:WMT.avg,col:'#1f2a4a',dy:-27,f:d=>avg7(t0+d)},...S]:S,[...ZBOX,...LBOX,...BBOX]);   // wave mode: «общий фон» is labelled along its own line first   // in wave mode labels also keep clear of the bold average line
   s+=`<text x="${W/2}" y="${B+152}" font-size="30" fill="#7a7468" text-anchor="middle">${String(el('bars').textContent).replace(/</g,'&lt;')}</text>`;   // «Красные и зелёные столбики…» — сразу под датами, по центру (владелец 11.12.2026)
   S.forEach(sr=>{s+=`<circle cx="${x(sel)}" cy="${y(sr.f(sel))}" r="10" fill="${sr.col}" stroke="#fff" stroke-width="3"/>`;});
   s+=`<rect x="${L}" y="${TT}" width="${R-L}" height="${B-TT+80}" fill="none" stroke="#a8863a" stroke-width="1.5" rx="4"/>`;
@@ -737,14 +737,15 @@ function groupBold(){ let s=''; const lo=center-BEFORE, hi=lo+N-1;
   for(let d=lo-.5;d<=hi+.5+1e-9;d+=.125) pts.push(x(d).toFixed(1)+','+y(g(d)).toFixed(1));
   s+=`<polyline points="${pts.join(' ')}" fill="none" stroke="#f8f4ea" stroke-width="16" stroke-linejoin="round"/><polyline points="${pts.join(' ')}" fill="none" stroke="#1f2a4a" stroke-width="9" stroke-linejoin="round"/>`;
   s+=`<circle cx="${x(sel)}" cy="${y(g(sel))}" r="13" fill="#1f2a4a" stroke="#fff" stroke-width="4"/>`;
-  s+=labels([{name:groupName(),col:'#1f2a4a',dy:-27,f:g}],ZBOX);
+  s+=labels([{name:groupName(),col:'#1f2a4a',dy:-27,f:g}],[...ZBOX,...BBOX]);
   return s; }
 // ---- embedded mode (&emb=1, circle only): just the chart inside waves.html; the parent sends {t:'wv',center,sel,band} ----
-let EBAND=null;
-function embOverlay(){ let s=''; const lo=center-BEFORE, hi=lo+N-1, o=EBAND;
+let EBAND=null, BBOX=[];   // BBOX: box of the band caption → curve names keep away from it (QA 2026-12-12: «▲ ближайший подъём» × «Интел.»)
+function embOverlay(){ let s=''; BBOX=[]; const lo=center-BEFORE, hi=lo+N-1, o=EBAND;
   if(o){ const a=Math.max(o.s,lo), b=Math.min(o.e,hi); if(b>=a){ const x0=L+(a-lo)*CW, x1=L+(b-lo+1)*CW;
       s+=`<rect x="${x0}" y="${TT}" width="${x1-x0}" height="${B-TT}" fill="${WB(o.best)}" opacity="${RW()?PL.waveOp:.13}"/><rect x="${x0}" y="${TT}" width="${x1-x0}" height="12" fill="${WB(o.best)}"/>`;
-      s+=`<text x="${(x0+x1)/2}" y="${TT+44}" font-size="26" font-weight="bold" fill="${RW()?(o.best?PL.waveHi[2]:PL.waveLo[2]):(o.best?PL.bestTxt:PL.quietTxt)}" stroke="#f8f4ea" stroke-width="7" paint-order="stroke" text-anchor="middle">${o.best?'▲ ':'▼ '}${o.nm||(o.best?'лучший период':'трудный период')}</text>`; } }
+      const cap=(o.best?'▲ ':'▼ ')+(o.nm||(o.best?'лучший период':'трудный период')), hw=cap.length*26*.31+8, bx=Math.max(L+hw,Math.min(R-hw,(x0+x1)/2)); BBOX=[[bx-hw,TT+10,bx+hw,TT+54]];
+      s+=`<text x="${bx}" y="${TT+44}" font-size="26" font-weight="bold" fill="${RW()?(o.best?PL.waveHi[2]:PL.waveLo[2]):(o.best?PL.bestTxt:PL.quietTxt)}" stroke="#f8f4ea" stroke-width="7" paint-order="stroke" text-anchor="middle">${o.best?'▲ ':'▼ '}${o.nm||(o.best?'лучший период':'трудный период')}</text>`; } }
   for(const v of LVL()) s+=`<line x1="${L}" y1="${y(v)}" x2="${R}" y2="${y(v)}" stroke="${v>0?PL.lvHi:PL.lvLo}" stroke-width="2.5" stroke-dasharray="14 9"/><text x="${L+8}" y="${y(v)+(v>0?-8:26)}" font-size="22" font-weight="bold" fill="${v>0?PL.lvHiTxt:PL.lvLo}">${Math.round((v+1)*50)}%</text>`;
   return s; }
 if(EMB){ const st=document.createElement('style'); st.textContent='html,body{background:#f8f4ea;overflow:hidden}#wrap{padding:0!important;max-width:none!important}#wrap>*:not(#c):not(#tabs):not(#h):not(#who):not(#date):not(#hint){display:none!important}#tabs{margin:2px 0 10px!important}#h{margin-top:2px!important}'; document.head.appendChild(st);
