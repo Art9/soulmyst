@@ -6,8 +6,8 @@
 <meta name="twitter:card" content="summary_large_image"><meta name="description" content="7 ритмов, совместимость, переходные дни и окна силы: посмотрите, что происходит с вами в выбранный день.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Rhythm Me</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script><script src="backto.js?v=tpgvxj"></script><script src="legend.js?v=tpgyho"></script><script src="tuner.js?v=tpw3bi"></script><script src="whose.js?v=tpw4hc"></script><script src="theme.js?v=tpwj9x"></script>
-<script src="astronomy.min.js?v=tp6e25"></script><script src="lived.js?v=tpvtzv"></script><script src="daydata.js?v=tpo3qg"></script><script src="help.js?v=tplxz1"></script><script src="daytype.js?v=tpvpmn"></script><script src="wavecore.js?v=tpwfxk"></script><script src="dayvar.js?v=tp9vnr"></script><script src="pairday.js?v=tpvm3n"></script><script src="ring.js?v=tpw4cw"></script><script src="ringview.js?v=tpw4cw"></script><script src="pairviz.js?v=tpw4cw"></script>
+<script src="https://telegram.org/js/telegram-web-app.js"></script><script src="backto.js?v=tpgvxj"></script><script src="legend.js?v=tpgyho"></script><script src="tuner.js?v=tpw3bi"></script><script src="whose.js?v=tpw4hc"></script><script src="theme.js?v=tpxfmo"></script>
+<script src="astronomy.min.js?v=tp6e25"></script><script src="lived.js?v=tpxewm"></script><script src="wincore.js?v=tpxfmo"></script><script src="daydata.js?v=tpo3qg"></script><script src="help.js?v=tplxz1"></script><script src="daytype.js?v=tpvpmn"></script><script src="wavecore.js?v=tpwfxk"></script><script src="dayvar.js?v=tp9vnr"></script><script src="pairday.js?v=tpvm3n"></script><script src="ring.js?v=tpw4cw"></script><script src="ringview.js?v=tpw4cw"></script><script src="pairviz.js?v=tpw4cw"></script>
 <style>
 html,body{margin:0;background:#f8f4ea;color:#1f2a4a;font-family:"DejaVu Sans",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none}
 #wrap{max-width:720px;margin:0 auto;padding:8px 8px 16px}
@@ -132,7 +132,7 @@ if(APP){ const h0=location.hash.slice(1), W=window.Telegram&&Telegram.WebApp, l0
   else if(!h){ const v=localStorage.getItem('rd_hash'); if(v) history.replaceState(null,'',location.pathname+location.search+'#'+v);
     else try{ Telegram.WebApp.CloudStorage.getItem('h',(e,x)=>{ if(!e&&x){ location.hash=x; location.reload(); } }); }catch(e){} }
 }catch(e){} })();
-const q=new URLSearchParams(location.hash.slice(1)), SH=q.get('sh')==='1'; if(!SH&&q.get('bz')) LIVED.setZones(q.get('bz'));   // точный счёт по поясам городов рождения (владелец 11.12.2026)   // SH: a chart someone shared — no name, no birth date, no person switcher
+const q=new URLSearchParams(location.hash.slice(1)), SH=q.get('sh')==='1'; if(!SH&&q.get('bz')) LIVED.setZones(q.get('bz')); if(q.get('rw')==='1'&&!SH) LIVED.setRelWin(true);   // точный счёт по поясам городов рождения (владелец 11.12.2026)   // SH: a chart someone shared — no name, no birth date, no person switcher
 // back from «Добавить человека» with nobody added: same person, mode, day and place (backto.js)
 const SQ=new URLSearchParams(location.search), FB=SQ.get('fb')==='1';   // открыто из «Лучшего времени» на нужном дне; в адресе, а не в #hash: hash запоминается для значка
 const BACK=window.BACKTO&&!SH&&!FB&&!q.get('m')?BACKTO.take(Date.now(),q):null;
@@ -173,7 +173,9 @@ const CYDN={ru:n=>n+'-й день цикла',en:n=>'cycle day '+n,es:n=>'día '
 const CYCAP={ru:'🌸 Мой цикл · фазы по дням',en:'🌸 My cycle · phases by day',es:'🌸 Mi ciclo · fases por día',pt:'🌸 Meu ciclo · fases por dia'}; let CYI=false;   // caption of the cycle strip; ⓘ toggles the explanation (#cyn)
 const CYS={ru:['🩸 мес.','🥚 зачатие','🌙 до мес.'],en:['🩸 period','🥚 fertile','🌙 pre'],es:['🩸 regla','🥚 fértil','🌙 pre'],pt:['🩸 menstr.','🥚 fértil','🌙 pré']};   // short phase names for narrow strips
 const CYZ={ru:['🩸 месячные','🥚 окно зачатия','🌙 до месячных'],en:['🩸 period','🥚 fertile window','🌙 pre-period'],es:['🩸 regla','🥚 ventana fértil','🌙 pre-regla'],pt:['🩸 menstruação','🥚 janela fértil','🌙 pré-menstrual']};
-const CYA=10, CYC=[PL.cycPeriod,PL.cycFol,PL.cycOvul,PL.cycLut,PL.cycPms];
+const RW=()=>!!(window.LIVED&&LIVED.relWin&&LIVED.relWin());   // шаг 3 (12.12.2026): новые цвета волн и цикла — только при &rw=1 (владелец и тестовые)
+const CYP=()=>RW()&&PL.cyL?{p:PL.cyL.per,f:PL.cyL.fol,o:PL.cyL.ovu,l:PL.cyL.lut,m:PL.cyL.pms}:{p:PL.cycPeriod,f:PL.cycFol,o:PL.cycOvul,l:PL.cycLut,m:PL.cycPms};
+const CYA=10, CYC=(c=>[c.p,c.f,c.o,c.l,c.m])(CYP());
 function cyPhV2(n,L,P,ov,k){const K=k===0?[[1,-.6],[Math.max(2,P),-.2],[P+2,0],[L+1,0]]:[[1,-.35],[Math.max(2,P),-.1],[Math.max(P+2,ov-5),.15],[ov,.3],[Math.min(ov+3,L-6),.1],[Math.max(ov+4,L-4),0],[Math.max(ov+5,L-1),-.35],[L+1,-.35]];
   for(let i=0;i<K.length-1;i++){const[a,va]=K[i],[b,vb]=K[i+1];if(n>=a&&n<=b){if(b===a)return vb;const f=(1-Math.cos(Math.PI*(n-a)/(b-a)))/2;return va+(vb-va)*f;}}return K[K.length-1][1];}   // same as cycphase.mjs PhV2
 function cyPh(n,L,P,ov){const k=[[1,-.7],[Math.max(2,P),-.3],[Math.max(P+2,ov-5),.5],[ov,1],[Math.min(ov+3,L-6),.3],[Math.max(ov+4,L-5),0],[Math.max(ov+5,L-2),-.8],[L+1,-.7]];
@@ -208,18 +210,31 @@ let TH=null,ARR=null,THK='';function thr(ts){if(TH!=null&&THK===TSK())return TH;
 
 // ---- waves (same as waves.mjs on the server): Окно силы avg>=70 / Период тишины avg<=30, min 3 days ----
 const WV={HI:70,TOP:80,LO:30,BOT:20,MIN:3}, apc=t=>(avg7(t)+1)*50+cyAvgD(t);
-function windows(t0,from,to,A=apc){t0-=LIVED.shift();const apc=A,out=[];   // окна — на весь день: считаем от 12:00
+// правило «сильнейшие 10% дней года группы» (wincore.js; как relWindows в waves.mjs) — только при &rw=1 (владелец и тестовые); B — фон без слоя цикла
+const baseAbs=t=>(avg7(t)+1)*50; let LASTTH=null;   // границы окон группы (p90/p10), для линий на графике
+const WB=b=>RW()?(b?PL.waveHi[2]:PL.waveLo[2]):(b?PL.best:PL.quiet);
+const LVL=()=>{ if(RW()){ try{ wins(); }catch(e){} if(LASTTH) return [LASTTH.H/50-1,LASTTH.L/50-1]; } return [.4,-.4]; };
+function relW(ts,from,to,As,Bs){const t=ts.map(x=>x-LIVED.shift()),WC=WINCORE;
+  const ref=d=>t.reduce((a,x,i)=>a+(Bs&&Bs[i]?Bs[i]:baseAbs)(x+d),0)/t.length, f=d=>t.reduce((a,x,i)=>a+(As&&As[i]?As[i]:apc)(x+d),0)/t.length;
+  const th=WC.thresholds(ref); LASTTH=th; return WC.find(f,from,to,th);}
+function windows(t0,from,to,A=apc,B=null){if(LIVED.relWin())return relW([t0],from,to,[A],[B]);t0-=LIVED.shift();const apc=A,out=[];   // окна — на весь день: считаем от 12:00
   let d=from-20;while(apc(t0+d)>=WV.HI||apc(t0+d)<=WV.LO)d--;
   for(;d<=to;d++){const a=apc(t0+d),type=a>=WV.HI?'hi':a<=WV.LO?'lo':null;if(!type)continue;const inW=v=>type==='hi'?v>=WV.HI:v<=WV.LO;
     let e=d,ext=a;while(inW(apc(t0+e+1))){e++;ext=type==='hi'?Math.max(ext,apc(t0+e)):Math.min(ext,apc(t0+e));}
     let c=d;while(type==='hi'?apc(t0+c)>50:apc(t0+c)<50)c--;if(Math.abs(apc(t0+c+1)-50)<Math.abs(apc(t0+c)-50))c++;
     if(e>=from&&e-d+1>=WV.MIN)out.push({type,start:d,end:e,conv:c,strong:type==='hi'?ext>=WV.TOP:ext<=WV.BOT});d=e;}return out;}
-function jointW(ts,from,to,As){const ws=ts.map((t,i)=>windows(t,from,to,As?As[i]:apc)),out=[];for(const type of['hi','lo']){let s=null;for(let d=from;d<=to+1;d++){const all=d<=to&&ws.every(w=>w.some(o=>o.type===type&&o.start<=d&&d<=o.end));if(all&&s==null)s=d;if(!all&&s!=null){out.push({type,start:s,end:d-1,conv:null});s=null;}}}return out;}
+function jointW(ts,from,to,As,Bs){if(LIVED.relWin())return relW(ts,from,to,As,Bs);const ws=ts.map((t,i)=>windows(t,from,to,As?As[i]:apc)),out=[];for(const type of['hi','lo']){let s=null;for(let d=from;d<=to+1;d++){const all=d<=to&&ws.every(w=>w.some(o=>o.type===type&&o.start<=d&&d<=o.end));if(all&&s==null)s=d;if(!all&&s!=null){out.push({type,start:s,end:d-1,conv:null});s=null;}}}return out;}
 const WVT={ru:{hi:'Окно силы',top:'Пик раскрытия',lo:'Период тишины',deep:'глубокий Период тишины',cv:{hi:n=>`↗ Порог силы — общий фон переходит в фазу силы, через ${n} дн. начинается Окно силы`,lo:n=>`↘ Порог тишины — общий фон переходит в фазу тишины, через ${n} дн. начинается Период тишины`},in:n=>`через ${n} дн.`,jt:'у всех в круге'},
  en:{hi:'Power window',top:'Peak of opening',lo:'Quiet period',deep:'Deep quiet period',cv:{hi:n=>`↗ Power threshold — the overall background enters the power phase; the power window begins in ${n} d`,lo:n=>`↘ Quiet threshold — the overall background enters the quiet phase; the quiet period begins in ${n} d`},in:n=>`in ${n} d`,jt:'for everyone in the circle'},
  es:{hi:'Ventana de fuerza',top:'Pico de apertura',lo:'Período de calma',deep:'Período de calma profundo',cv:{hi:n=>`↗ Umbral de fuerza — el fondo general entra en la fase de fuerza; la ventana de fuerza empieza en ${n} d`,lo:n=>`↘ Umbral de calma — el fondo general entra en la fase de calma; el período de calma empieza en ${n} d`},in:n=>`en ${n} d`,jt:'para todo el círculo'},
  pt:{hi:'Janela de força',top:'Pico de abertura',lo:'Período de calma',deep:'Período de calma profundo',cv:{hi:n=>`↗ Limiar de força — o fundo geral entra na fase de força; a janela de força começa em ${n} d`,lo:n=>`↘ Limiar de calma — o fundo geral entra na fase de calma; o período de calma começa em ${n} d`},in:n=>`em ${n} d`,jt:'para todo o círculo'}}[q.get('l')]||null;
-let WINS=null,WC=0,WK='';const wins=()=>{if(WINS&&WK===TSK()&&Math.abs(center-WC)<=300)return WINS;WC=center;WK=TSK();const I=SELI(),A=i=>{if(!TON())return apc;const t=GROUP?members[i].t0:t0;return x=>{return pcI(i,x-t)}};return WINS=(GROUP?jointW(I.map(i=>members[i].t0),WC-400,WC+400,I.map(A)):windows(t0,WC-400,WC+400,A(0)))};   // re-centred when the user jumps far away; окна — по выбранным людям и чакрам   // re-centred when the user jumps far away
+let WINS=null,WC=0,WK='';const wins=()=>{if(WINS&&WK===TSK()&&Math.abs(center-WC)<=300)return WINS;WC=center;WK=TSK();const I=SELI(),A=i=>{if(!TON())return apc;const t=GROUP?members[i].t0:t0;return x=>{return pcI(i,x-t)}};const B=i=>TON()?A(i):null;return WINS=(GROUP?jointW(I.map(i=>members[i].t0),WC-400,WC+400,I.map(A),I.map(B)):windows(t0,WC-400,WC+400,A(0),B(0)))};   // re-centred when the user jumps far away; окна — по выбранным людям и чакрам   // re-centred when the user jumps far away
+// ступени цвета волн дня (шаг 3): тот же ряд фона, что у окон (выбранные люди и чакры, слой цикла), ступень = волна / ядро / окно
+let TFK='',TFF=null;
+function waveTierF(){ const I=SELI(), k=TSK()+'|'+center+'|'+(TON()?1:0); if(TFF&&TFK===k) return TFF;
+  const ts=(GROUP?I.map(i=>members[i].t0):[t0]).map(x=>x-LIVED.shift()), As=I.map(i=>{ if(!TON()) return apc; const t=GROUP?members[i].t0:t0; return x=>pcI(i,x-t); }), A=GROUP?As:[As[0]||apc];
+  const f=d=>ts.reduce((a,x,i)=>a+(A[i]||apc)(x+d),0)/ts.length;
+  TFK=k; return TFF=WINCORE.tiers(f,center-BEFORE-2,center-BEFORE+N+2,wins()); }
 const winAt=d=>wins().find(o=>o.start<=d&&d<=o.end), wName=o=>{const W=WVT||{hi:'Окно силы',top:'Пик раскрытия',lo:'Период тишины',deep:'глубокий Период тишины'};return o.type==='hi'?(o.strong?W.top:W.hi):(o.strong?W.deep:W.lo)};
 const TS=()=>GROUP?SELI().map(i=>members[i].t0):[t0];   // ⚡ и «Напряжённость в круге» — по выбранным людям
 const WS=()=>GROUP?SELI().map(i=>TMSK(members[i].w)):[TMSK(MYW)];   // выключенная чакра не даёт напряжения (владелец 06.12)
@@ -319,8 +334,9 @@ function draw(){
   { const HH=cyLane()?1470:1265; el('c').setAttribute('viewBox','0 0 1080 '+HH); }   // +50: подпись столбиков сразу под датами (владелец 11.12.2026)   // 🌸 taller chart: room for a readable cycle-phase strip under the dates
   if(!WM&&!EMB){ const wd=(new Date(today+center*DAY).getUTCDay()+6)%7; center+=3-wd; }   // 📅 the chart = exactly 3 calendar weeks, Monday first (center is the Thursday of the middle week)
   if(TN()){ if(GROUP) tab=-1; tunerUI(); }
+  const TFN=RW()?waveTierF():null;
   const S=series(); let s=`<rect width="1080" height="${cyLane()?1395:1265}" fill="#f9f5eb"/>`; CYL=[];
-  {const cn=el('cyn');if(cn){const on=cyOn()&&(TN()?tst().on.some(k=>k<2):ptab<2);cn.style.display=cyOn()&&CYI?'block':'none';const T=(CY&&CY.v2?CYN2:CYN)[q.get('l')]||(CY&&CY.v2?CYN2:CYN).ru;cn.textContent=cyOn()?T[0]+(on?' '+T[1](Math.round(CY.w*100)):'')+(CYIRR()&&T[2]?' '+T[2]:''):'';}}
+  {const cn=el('cyn');if(cn){const on=cyOn()&&(TN()?tst().on.some(k=>k<2):ptab<2);cn.style.display=cyOn()&&CYI?'block':'none';let T=(CY&&CY.v2?CYN2:CYN)[q.get('l')]||(CY&&CY.v2?CYN2:CYN).ru;if(RW()&&(q.get('l')||'ru')==='ru'){ T=[T[0].replace('красные столбцы — месячные, зелёные — окно зачатия (ярче — день овуляции), сиреневые —','на ленте под графиком розовый — месячные, бирюзовый — окно зачатия (ярче — день овуляции), серо-синий —')].concat(T.slice(1)); }cn.textContent=cyOn()?T[0]+(on?' '+T[1](Math.round(CY.w*100)):'')+(CYIRR()&&T[2]?' '+T[2]:''):'';}}
   const sx=L+(sel-center+BEFORE)*CW, GW=CW*0.7;
   s+=`<defs><linearGradient id="gl"><stop offset="0" stop-color="${PL.selGlow}" stop-opacity="0"/><stop offset="1" stop-color="${PL.selGlow}" stop-opacity="${PL.selGlowOp}"/></linearGradient><linearGradient id="gr"><stop offset="0" stop-color="${PL.selGlow}" stop-opacity="${PL.selGlowOp}"/><stop offset="1" stop-color="${PL.selGlow}" stop-opacity="0"/></linearGradient></defs>`;
   s+=`<rect x="${sx-GW}" y="${TT}" width="${GW}" height="${B-TT+80}" fill="url(#gl)"/><rect x="${sx+CW}" y="${TT}" width="${GW}" height="${B-TT+80}" fill="url(#gr)"/><rect x="${sx}" y="${TT}" width="${CW}" height="${B-TT+80}" fill="${PL.sel}" opacity="${PL.selOp}"/>`;
@@ -340,7 +356,7 @@ function draw(){
     // risk strip above the chart: number of crisis coincidences per day, red ⚡ for super-crisis days
     const th=thr(TS());
     for(let i=0;i<N;i++){const d=center-BEFORE+i,sc=dayScore(d),cx=L+(i+.5)*CW,sup=sc>=th;
-      if(sup) s+=`<rect x="${L+i*CW}" y="${TT}" width="${CW}" height="${B-TT}" fill="${PL.superBand}" opacity="${PL.superOp}"/>`;
+      if(sup&&!RW()) s+=`<rect x="${L+i*CW}" y="${TT}" width="${CW}" height="${B-TT}" fill="${PL.superBand}" opacity="${PL.superOp}"/>`;
       if(sc>0){const a=Math.min(1,sc/th);s+=`<rect x="${L+i*CW+2}" y="14" width="${CW-4}" height="52" rx="8" fill="${sup?'#c0392b':'#e0a030'}" opacity="${sup?1:.25+.5*a}"/>`;
         s+=`<text x="${cx}" y="${sup?40:50}" font-size="${sup?26:24}" font-weight="bold" fill="${sup?'#fff':PL.superTxt}" text-anchor="middle">${sup?'⚡':Math.max(1,Math.round(sc))}</text>`;if(sup)s+=`<text x="${cx}" y="62" font-size="18" fill="#fff" text-anchor="middle">${Math.round(sc)}</text>`;}}
   }
@@ -351,12 +367,12 @@ function draw(){
     const c=sun?'#a23b22':(isS||isT)?'#1f2a4a':'#7a7468', fw=(isS||isT)?'bold':'normal';
     s+=`<text x="${cx}" y="${B+38}" fill="${c}" font-size="31" font-weight="${fw}" text-anchor="middle"${isT?' text-decoration="underline"':''}>${dt.getUTCDate()}</text>`;
     s+=`<text x="${cx}" y="${B+70}" fill="${c}" font-size="${X.wd[0].length>2?21:24}" font-weight="${fw}" text-anchor="middle">${X.wd[dt.getUTCDay()]}</text>`;
-    { const w=winAt(d); if(w) s+=`<rect x="${L+i*CW}" y="${TT}" width="${CW}" height="${B-TT}" fill="${w.type==='hi'?PL.winHi:PL.winLo}" opacity="${w.type==='hi'?PL.winHiOp:PL.winLoOp}"/><rect x="${L+i*CW}" y="${TT}" width="${CW}" height="10" fill="${w.type==='hi'?PL.winStripHi:PL.winStripLo}"/>`;
+    { const w=winAt(d); if(RW()){ const te=TFN&&TFN(d), tc=WINCORE.shade(PL,te); if(tc) s+=`<rect x="${L+i*CW}" y="${TT}" width="${CW}" height="${B-TT}" fill="${tc}" opacity="${PL.waveOp}"/>`; } else if(w) s+=`<rect x="${L+i*CW}" y="${TT}" width="${CW}" height="${B-TT}" fill="${w.type==='hi'?PL.winHi:PL.winLo}" opacity="${w.type==='hi'?PL.winHiOp:PL.winLoOp}"/><rect x="${L+i*CW}" y="${TT}" width="${CW}" height="10" fill="${w.type==='hi'?PL.winStripHi:PL.winStripLo}"/>`;
       {const cv=wins().find(o=>o.conv===d);if(cv) s+=`<line x1="${cx}" y1="${TT}" x2="${cx}" y2="${B}" stroke="#7a5c00" stroke-width="3" stroke-dasharray="10 8" opacity=".7"/><text x="${cx}" y="${PILL&&Math.abs(cx-PILL.cx)<PILL.wv/2+16?TT+82:TT+34}" font-size="26" text-anchor="middle" fill="#7a5c00">${cv.type==='hi'?'↗':'↘'}</text>`;} }
     if(cyLane()){const c=cyDay(today+d*DAY);if(c){const ph=cyPhase(c),fw=c.n>=c.ov-5&&c.n<=c.ov,pm=c.n>=c.L-CYPM()&&c.n>c.P,zc=c.n<=c.P?PL.cycPeriod:fw?PL.cycOvul:pm?PL.cycPms:null;
-      if(zc){const op=(c.n<=c.P?.26:c.n===c.ov?.28:fw?.16:.15)*(c.fut?.75:1);s+=cyOn()?`<rect x="${L+i*CW}" y="${TT}" width="${CW}" height="${B-TT}" fill="${zc}" opacity="${op}"/>`:'';
+      if(zc){const op=(c.n<=c.P?.26:c.n===c.ov?.28:fw?.16:.15)*(c.fut?.75:1);s+=cyOn()&&!RW()?`<rect x="${L+i*CW}" y="${TT}" width="${CW}" height="${B-TT}" fill="${zc}" opacity="${op}"/>`:'';
         const prev=cyDay(today+(d-1)*DAY),pz=prev&&(prev.n<=prev.P?1:(prev.n>=prev.ov-5&&prev.n<=prev.ov)?2:(prev.n>=prev.L-CYPM()&&prev.n>prev.P)?3:0),cz=c.n<=c.P?1:fw?2:3;
-        if(pz!==cz||i===0) CYL.push([L+i*CW+6,(CYZ[q.get('l')]||CYZ.ru)[cz-1]]);}s+=fw?`<rect x="${L+i*CW+4}" y="1319" width="${CW-8}" height="68" rx="7" fill="${CYC[ph]}" fill-opacity="${c.fut?.45:.8}" stroke="${PL.cycOvul}" stroke-width="7" stroke-opacity="${c.fut?.6:1}"${CYIRR()?' stroke-dasharray="14 9"':''}/>`   // fertile days: a thick green frame (user 2026-12-02: the 3px one was hard to see)
+        if(pz!==cz||i===0) CYL.push([L+i*CW+6,(CYZ[q.get('l')]||CYZ.ru)[cz-1]]);}s+=fw?`<rect x="${L+i*CW+4}" y="1319" width="${CW-8}" height="68" rx="7" fill="${CYC[ph]}" fill-opacity="${c.fut?.45:.8}" stroke="${CYP().o}" stroke-width="7" stroke-opacity="${c.fut?.6:1}"${CYIRR()?' stroke-dasharray="14 9"':''}/>`   // fertile days: a thick green frame (user 2026-12-02: the 3px one was hard to see)
           :`<rect x="${L+i*CW+1}" y="1316" width="${CW-2}" height="74" rx="8" fill="${CYC[ph]}" opacity="${c.fut?.45:.8}"/>`;
       }}
     const avg=TN()?tmean(d):S.reduce((a,sr)=>a+sr.f(d),0)/S.length, h=Math.abs(avg)*AMP;
@@ -512,7 +528,7 @@ const CYT={ru:{h:'🌸 Ваш цикл в этот день',fc:' <i>(по пр�
   c:'Os ritmos Físico e Emocional do gráfico já levam isso em conta.'}};
 function cyHtml(dd){ if(!cyOn()) return ''; const c=cyDay(today+dd*DAY); if(!c) return ''; const T=CYT[LG]||CYT.ru, fw=c.n>=c.ov-5&&c.n<=c.ov;
   const x=c.n<=c.P?T.p(c.n,c.P):fw?T.w(c.ov-c.n,c.n===c.ov):c.n>=c.L-CYPM()?T.m(c.L-c.n+1):c.n<c.ov?T.a(c.n):T.s(c.n);
-  const col=c.n<=c.P?PL.cycPeriod:fw?PL.cycOvul:c.n>=c.L-CYPM()?PL.cycPms:PL.cycLut;
+  const Y=CYP(), col=c.n<=c.P?Y.p:fw?Y.o:c.n>=c.L-CYPM()?Y.m:Y.l;
   return `<div style="border-left:6px solid ${col};padding:2px 10px"><h3 style="margin:4px 0 6px">${T.h}${c.fut?T.fc:''}</h3>${x}<div style="opacity:.75;font-size:.92em;margin-top:6px">${T.c}</div></div>`; }
 function cyRange(a,b){ if(!cyOn()) return null; let p=0,m=0,w=0; for(let d=a;d<=b;d++){const c=cyDay(today+d*DAY); if(!c) continue; if(c.n<=c.P)p++; else if(c.n>=c.ov-5&&c.n<=c.ov)w++; else if(c.n>=c.L-CYPM())m++;} return {p,m,w}; }
 function bioHtml(dd){ const st=P.map(p=>rSt(t0+dd,p,0)), avg=P.reduce((a,p)=>a+val(t0+dd,p),0)/P.length*100;
@@ -654,7 +670,7 @@ function calDraw(){ const box=el('cal'); if(!box) return; if(WM||EMB){ box.style
     if(isStar(d,th)){ ic.push('<span class="zs">'+DZ+'</span>'); star=1; }
     let top='', bot='';
     const w=winAt(d); if(w) top=w.type==='hi'?PL.calWinHi:PL.calWinLo;
-    if(cyOn()){ const c=cyDay(today+d*DAY); if(c){ if(c.n<=c.P){ bot=PL.cycPeriod; cyc=1; ic.push('<span class="zc">🩸</span>'); } else if(c.n>=c.ov-5&&c.n<=c.ov){ bot=PL.cycOvul; cyc=1; ic.push('<span class="zc">🥚</span>'); } } }
+    if(cyOn()){ const c=cyDay(today+d*DAY); if(c){ if(c.n<=c.P){ bot=CYP().p; cyc=1; ic.push('<span class="zc">🩸</span>'); } else if(c.n>=c.ov-5&&c.n<=c.ov){ bot=CYP().o; cyc=1; ic.push('<span class="zc">🥚</span>'); } } }
     const bg=(top?`linear-gradient(to bottom,${top} 0 10px,transparent 10px),`:'')+(bot?`linear-gradient(to top,${bot} 0 10px,transparent 10px),`:'')+cols[pc>=60?0:pc>=40?1:2];
     const md=GROUP?'<u class="pd">'+SELI().map(i=>{const v=pcI(i,d);return `<em style="background:${PL.tone[v>=60?0:v>=40?1:2]}"></em>`}).join('')+'</u>':'', nt=NOTES[iso(d)]?' pn':'';   // 👥 one dot per member (their own tone) · 📌 corner mark for a note
     h+=`<div class="c${d===0?' t':''}${d===sel?' s':''}${dt.getUTCDay()===0?' su':''}${nt}${GROUP?' gp':''}" data-d="${d}" style="background:${bg}"><b>${dt.getUTCDate()}</b><i>${ic.join('')}</i>${md}</div>`; }
@@ -723,9 +739,9 @@ function groupBold(){ let s=''; const lo=center-BEFORE, hi=lo+N-1;
 let EBAND=null;
 function embOverlay(){ let s=''; const lo=center-BEFORE, hi=lo+N-1, o=EBAND;
   if(o){ const a=Math.max(o.s,lo), b=Math.min(o.e,hi); if(b>=a){ const x0=L+(a-lo)*CW, x1=L+(b-lo+1)*CW;
-      s+=`<rect x="${x0}" y="${TT}" width="${x1-x0}" height="${B-TT}" fill="${o.best?PL.best:PL.quiet}" opacity=".13"/><rect x="${x0}" y="${TT}" width="${x1-x0}" height="12" fill="${o.best?PL.best:PL.quiet}"/>`;
-      s+=`<text x="${(x0+x1)/2}" y="${TT+44}" font-size="26" font-weight="bold" fill="${o.best?PL.bestTxt:PL.quietTxt}" stroke="#f8f4ea" stroke-width="7" paint-order="stroke" text-anchor="middle">${o.best?'▲ ':'▼ '}${o.nm||(o.best?'лучший период':'трудный период')}</text>`; } }
-  for(const v of [.4,-.4]) s+=`<line x1="${L}" y1="${y(v)}" x2="${R}" y2="${y(v)}" stroke="${v>0?PL.lvHi:PL.lvLo}" stroke-width="2.5" stroke-dasharray="14 9"/><text x="${L+8}" y="${y(v)+(v>0?-8:26)}" font-size="22" font-weight="bold" fill="${v>0?PL.lvHiTxt:PL.lvLo}">${v>0?70:30}%</text>`;
+      s+=`<rect x="${x0}" y="${TT}" width="${x1-x0}" height="${B-TT}" fill="${WB(o.best)}" opacity="${RW()?PL.waveOp:.13}"/><rect x="${x0}" y="${TT}" width="${x1-x0}" height="12" fill="${WB(o.best)}"/>`;
+      s+=`<text x="${(x0+x1)/2}" y="${TT+44}" font-size="26" font-weight="bold" fill="${RW()?(o.best?PL.waveHi[2]:PL.waveLo[2]):(o.best?PL.bestTxt:PL.quietTxt)}" stroke="#f8f4ea" stroke-width="7" paint-order="stroke" text-anchor="middle">${o.best?'▲ ':'▼ '}${o.nm||(o.best?'лучший период':'трудный период')}</text>`; } }
+  for(const v of LVL()) s+=`<line x1="${L}" y1="${y(v)}" x2="${R}" y2="${y(v)}" stroke="${v>0?PL.lvHi:PL.lvLo}" stroke-width="2.5" stroke-dasharray="14 9"/><text x="${L+8}" y="${y(v)+(v>0?-8:26)}" font-size="22" font-weight="bold" fill="${v>0?PL.lvHiTxt:PL.lvLo}">${Math.round((v+1)*50)}%</text>`;
   return s; }
 if(EMB){ const st=document.createElement('style'); st.textContent='html,body{background:#f8f4ea;overflow:hidden}#wrap{padding:0!important;max-width:none!important}#wrap>*:not(#c):not(#tabs):not(#h):not(#who):not(#date):not(#hint){display:none!important}#tabs{margin:2px 0 10px!important}#h{margin-top:2px!important}'; document.head.appendChild(st);
   window.addEventListener('message',ev=>{ const m=ev.data||{}; if(m.t==='tun'&&m.s&&TN()){ TST=TUNER.load(m.s,TNN); try{ localStorage.setItem(TKEY,JSON.stringify({...TST,m:members.map(m=>m.n).join('|')})); }catch(e){} draw(); return; } if(m.t!=='wv') return; center=m.center; sel=m.sel; EBAND=m.band||null; PIN=false; draw(); });
@@ -744,17 +760,17 @@ function wmOverlay(S){ let s=''; const o=YW[WI];
   if(o){ for(let d=o.start-7;d<o.start;d++){ if(d<center-BEFORE||d>center-BEFORE+N-1) continue; const i=d-(center-BEFORE);
       s+=`<rect x="${L+i*CW}" y="${TT}" width="${CW}" height="${B-TT}" fill="url(#hatch)"/>`; }
     const p0=Math.max(o.start-7,center-BEFORE),p1=Math.min(o.start-1,center-BEFORE+N-1); if(p1>=p0) s+=`<text x="${(x(p0)+x(p1))/2}" y="${TT+66}" font-size="23" font-weight="bold" fill="#7a6a40" stroke="#f8f4ea" stroke-width="6" paint-order="stroke" text-anchor="middle">${WMT.prep}</text>`; }
-  for(const v of [.4,-.4]) s+=`<line x1="${L}" y1="${y(v)}" x2="${R}" y2="${y(v)}" stroke="${v>0?PL.lvHi:PL.lvLo}" stroke-width="2.5" stroke-dasharray="14 9"/><text x="${L+8}" y="${y(v)+(v>0?-8:26)}" font-size="22" font-weight="bold" fill="${v>0?PL.lvHiTxt:PL.lvLo}">${v>0?70:30}%</text>`;
+  for(const v of LVL()) s+=`<line x1="${L}" y1="${y(v)}" x2="${R}" y2="${y(v)}" stroke="${v>0?PL.lvHi:PL.lvLo}" stroke-width="2.5" stroke-dasharray="14 9"/><text x="${L+8}" y="${y(v)+(v>0?-8:26)}" font-size="22" font-weight="bold" fill="${v>0?PL.lvHiTxt:PL.lvLo}">${Math.round((v+1)*50)}%</text>`;
   const pts=[];for(let d=center-BEFORE-.5;d<=center-BEFORE+N-.5+1e-9;d+=.125)pts.push(x(d).toFixed(1)+','+y(avg7(t0+d)).toFixed(1));
   s+=`<polyline points="${pts.join(' ')}" fill="none" stroke="#f8f4ea" stroke-width="16" stroke-linejoin="round"/><polyline points="${pts.join(' ')}" fill="none" stroke="#1f2a4a" stroke-width="9" stroke-linejoin="round"/>`;
   s+=`<circle cx="${x(sel)}" cy="${y(avg7(t0+sel))}" r="13" fill="#1f2a4a" stroke="#fff" stroke-width="4"/>`;
   return `<defs><pattern id="hatch" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="16" stroke="${PL.hatch}" stroke-width="5" opacity="${PL.hatchOp}"/></pattern></defs>`+s; }
 const RB={W0:1080,H0:150,LL:L,RR:R,D0:-7,D1:365}; RB.cw=(RB.RR-RB.LL)/(RB.D1-RB.D0+1);   // ribbon aligned with the chart's plot area
 function ribbon(){ const W0=1080,H0=150,LL=L,RR=R,D0=-7,D1=365,cw=(RR-LL)/(D1-D0+1),xd=d=>LL+(d-D0)*cw; let s=`<rect width="${W0}" height="${H0}" fill="#f9f5eb"/>`;
-  for(let d=D0;d<=D1;d++){const a=avg7(t0+d); s+=`<rect x="${xd(d)}" y="30" width="${cw+.6}" height="70" fill="${a>=0?PL.wmUp:PL.wmDn}"/>`;}
+  for(let d=D0;d<=D1;d++){const a=avg7(t0+d); s+=`<rect x="${xd(d)}" y="30" width="${cw+.6}" height="70" fill="${RW()?(a>=0?PL.waveHi[0]:PL.waveLo[0]):(a>=0?PL.wmUp:PL.wmDn)}"/>`;}
   YW.forEach((o,i)=>{const hi=o.type==='hi',x0=xd(Math.max(o.start,D0)),x1=xd(Math.min(o.end,D1)+1);
-    s+=`<rect x="${x0}" y="30" width="${x1-x0}" height="70" fill="${hi?(o.strong?PL.wmHiS:PL.wmHi):(o.strong?PL.wmLoS:PL.wmLo)}"${o.small?' opacity=".55"':''}/>`;
-    {const cx=(x0+x1)/2; s+=`<circle cx="${cx}" cy="15" r="13" fill="${hi?'#2e7d4a':'#5b43a0'}" stroke="#fff" stroke-width="2"/><path d="${hi?`M${cx-6} 19 L${cx} 9 L${cx+6} 19 Z`:`M${cx-6} 11 L${cx+6} 11 L${cx} 21 Z`}" fill="#fff"/>`;}   // метка волны видна на любой теме: тёмный кружок и белая стрелка вместо жёлтого эмодзи (владелец 11.12.2026)
+    s+=`<rect x="${x0}" y="30" width="${x1-x0}" height="70" fill="${RW()?(hi?PL.waveHi:PL.waveLo)[o.strong?2:1]:hi?(o.strong?PL.wmHiS:PL.wmHi):(o.strong?PL.wmLoS:PL.wmLo)}"${o.small?' opacity=".55"':''}/>`;
+    {const cx=(x0+x1)/2; s+=`<circle cx="${cx}" cy="15" r="13" fill="${RW()?(hi?'#a8760a':'#5b3fa0'):(hi?'#2e7d4a':'#5b43a0')}" stroke="#fff" stroke-width="2"/><path d="${hi?`M${cx-6} 19 L${cx} 9 L${cx+6} 19 Z`:`M${cx-6} 11 L${cx+6} 11 L${cx} 21 Z`}" fill="#fff"/>`;}   // метка волны видна на любой теме: тёмный кружок и белая стрелка вместо жёлтого эмодзи (владелец 11.12.2026)
     if(i===WI) s+=`<rect x="${x0-4}" y="27" width="${x1-x0+8}" height="76" fill="none" stroke="#1f2a4a" stroke-width="4" rx="4"/>`;});
   const t0d=new Date(today); for(let m=0;m<=12;m++){const md=Date.UTC(t0d.getUTCFullYear(),t0d.getUTCMonth()+m,1),d=Math.round((md-today)/DAY); if(d<D0||d>D1) continue;
     s+=`<line x1="${xd(d)}" y1="30" x2="${xd(d)}" y2="108" stroke="#a8863a" stroke-width="1.5"/>`; const mm=new Date(md).getUTCMonth();
