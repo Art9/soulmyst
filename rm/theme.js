@@ -13,10 +13,12 @@ window.RD_PALS={
     cycPeriod:'#d9534f', cycOvul:'#3a9d58', cycPms:'#8e6cc0', cycLut:'#c9a227', cycFol:'#f2a7c3', cycCap:'#a8324a', cyFrame:'rgb(31,42,74)', cyInk:'rgb(255,255,255)',   // cycle phases: chart strip = calendar edge = phase card
     member:['#c62828','#1e88c8','#2e8b57','#8e3fc0','#e67e00','#1f3c9e','#c9a000','#d81b60','#00897b','#6d4c41','#5e35b1','#7cb342'],   // people in a circle
     lvHi:'#b8860b', lvHiTxt:'#9a7400', lvLo:'#5b3f99', best:'#3d9a5a', bestTxt:'#2d6e41', quiet:'#6a50a8', quietTxt:'#4a3880',   // pair chart: 70/30 levels, best / quiet periods
+    waveHi:['#f1e3b0','#d9b44a','#a8760a'], waveLo:['#dcd2ee','#a58fd0','#5b3fa0'], waveOp:.55, cyL:{per:'#e88aa8',fol:'#f2d7e0',ovu:'#4fb3b0',lut:'#cfe5e4',pms:'#7d8fb3'},   // шаг 3 (12.12.2026): ступени волн и лента цикла — только при &rw=1
     hatch:'#a8863a', hatchOp:.28, wmUp:'#e8d9a8', wmDn:'#d9d0e6', wmHiS:'#c99700', wmHi:'#e3b52a', wmLoS:'#3f2a7a', wmLo:'#6a50a8'},
   night:{chakra:['#e0605a','#e8913a','#d4b13c','#4fb383','#33c1ff','#4d6dff','#bd4dff'],
     zoneOp:.6, selGlowOp:.4, sel:'#7fb6ec', selOp:.55, superOp:.07, winHiOp:.12, winLo:'#7464b8', cycCap:'#ff8fa3', cyFrame:'rgb(240,244,255)', cyInk:'rgb(16,24,48)', calWinLo:'#8f7ad6', winStripLo:'#8f7ad6', barUp:'#4fd18a', barDn:'#f0705c', barOp:.6,
     calTone:['rgba(79,209,138,.42)','rgba(224,168,0,.42)','rgba(240,112,92,.45)'], yearTone:['rgba(79,209,138,.55)','rgba(224,168,0,.5)','rgba(240,112,92,.55)'],
+    waveHi:['#5a4a1e','#a8862a','#e3b52a'], waveLo:['#3a3358','#6c5cb4','#a08cf0'], waveOp:.6, cyL:{per:'#e0708f',fol:'#6b4a58',ovu:'#4fb3b0',lut:'#3d6663',pms:'#8f9fc8'},
     hatch:'#e0c27a', hatchOp:.3, wmUp:'#3a3524', wmDn:'#2c2942', wmHiS:'#a8862a', wmHi:'#7d6a2e', wmLoS:'#6c5cb4', wmLo:'#4c4288'},
   lav:{} };
 (function(){
