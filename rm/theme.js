@@ -13,14 +13,14 @@ window.RD_PALS={
     cycPeriod:'#d9534f', cycOvul:'#3a9d58', cycPms:'#8e6cc0', cycLut:'#c9a227', cycFol:'#f2a7c3', cycCap:'#a8324a', cyFrame:'rgb(31,42,74)', cyInk:'rgb(255,255,255)',   // cycle phases: chart strip = calendar edge = phase card
     member:['#c62828','#1e88c8','#2e8b57','#8e3fc0','#e67e00','#1f3c9e','#c9a000','#d81b60','#00897b','#6d4c41','#5e35b1','#7cb342'],   // people in a circle
     lvHi:'#b8860b', lvHiTxt:'#9a7400', lvLo:'#5b3f99', best:'#3d9a5a', bestTxt:'#2d6e41', quiet:'#6a50a8', quietTxt:'#4a3880',   // pair chart: 70/30 levels, best / quiet periods
-    waveHi:['#ecd488','#d1a52c','#8f6208'], waveLo:['#cdbfe8','#9279c8','#47298f'], waveOp:.55, barUpW:'#b8860b', barDnW:'#6a50a8', toneW:['#d1a52c','#aaa08a','#6a50a8'], calToneW:['rgba(209,165,44,.42)','rgba(170,160,135,.26)','rgba(106,80,168,.36)'], yearToneW:['rgba(209,165,44,.58)','rgba(170,160,135,.40)','rgba(106,80,168,.52)'], cyL:{per:'#e88aa8',fol:'#f2d7e0',ovu:'#4fb3b0',lut:'#cfe5e4',pms:'#7d8fb3'},   // шаг 3 (12.12.2026): ступени волн и лента цикла — только при &rw=1
+    waveHi:['#ecd488','#d1a52c','#8f6208'], waveLo:['#cdbfe8','#9279c8','#47298f'], waveOp:.13, cyL:{per:'#e88aa8',fol:'#f2d7e0',ovu:'#4fb3b0',lut:'#cfe5e4',pms:'#7d8fb3'},   // шаг 3 (12.12.2026): ступени волн и лента цикла — только при &rw=1
     hatch:'#a8863a', hatchOp:.28, wmUp:'#e8d9a8', wmDn:'#d9d0e6', wmHiS:'#c99700', wmHi:'#e3b52a', wmLoS:'#3f2a7a', wmLo:'#6a50a8'},
   night:{chakra:['#e0605a','#e8913a','#d4b13c','#4fb383','#33c1ff','#4d6dff','#bd4dff'],
     zoneOp:.6, selGlowOp:.4, sel:'#7fb6ec', selOp:.55, superOp:.07, winHiOp:.12, winLo:'#7464b8', cycCap:'#ff8fa3', cyFrame:'rgb(240,244,255)', cyInk:'rgb(16,24,48)', calWinLo:'#8f7ad6', winStripLo:'#8f7ad6', barUp:'#4fd18a', barDn:'#f0705c', barOp:.6,
     calTone:['rgba(79,209,138,.42)','rgba(224,168,0,.42)','rgba(240,112,92,.45)'], yearTone:['rgba(79,209,138,.55)','rgba(224,168,0,.5)','rgba(240,112,92,.55)'],
-    waveHi:['#5a4a1e','#a8862a','#f0c43a'], waveLo:['#3a3358','#6c5cb4','#b6a3f5'], waveOp:.6, barUpW:'#e3b52a', barDnW:'#a08cf0', toneW:['#e3b52a','#8e8ea6','#a08cf0'], calToneW:['rgba(227,181,42,.40)','rgba(150,150,172,.22)','rgba(160,140,240,.40)'], yearToneW:['rgba(227,181,42,.55)','rgba(150,150,172,.32)','rgba(160,140,240,.55)'], cyL:{per:'#e0708f',fol:'#6b4a58',ovu:'#4fb3b0',lut:'#3d6663',pms:'#8f9fc8'},
+    waveHi:['#5a4a1e','#a8862a','#f0c43a'], waveLo:['#3a3358','#6c5cb4','#b6a3f5'], waveOp:.24, cyL:{per:'#e0708f',fol:'#6b4a58',ovu:'#4fb3b0',lut:'#3d6663',pms:'#8f9fc8'},
     hatch:'#e0c27a', hatchOp:.3, wmUp:'#3a3524', wmDn:'#2c2942', wmHiS:'#a8862a', wmHi:'#7d6a2e', wmLoS:'#6c5cb4', wmLo:'#4c4288'},
-  lav:{waveHi:['#e0c466','#cc9f26','#8f6208'], waveLo:['#b7a2e4','#8267c4','#47298f'], barUpW:'#b8860b', barDnW:'#5b3fa0', toneW:['#c99700','#9a90a8','#5b3fa0']} };
+  lav:{waveHi:['#e0c466','#cc9f26','#8f6208'], waveLo:['#b7a2e4','#8267c4','#47298f']} };
 (function(){
   const LS='rd_ui'; let ui={th:'auto',vb:1,sd:0};
   try{Object.assign(ui,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
