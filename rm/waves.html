@@ -2,8 +2,8 @@
 <html><head><meta charset="utf-8"><script>/* переход между вкладками без мигания: сразу цвет темы, страницу показываем готовой */(function(){try{if(!/[?&]tb=\d/.test(location.search)&&!sessionStorage.getItem('sm_tb'))return;var h=new URLSearchParams(location.hash.slice(1)).get('th')||JSON.parse(localStorage.getItem('rd_ui')||'{}').th,c={night:'#151a28',lav:'#e3dbf6',light:'#e4e9f2'}[h]||(matchMedia('(prefers-color-scheme:dark)').matches?'#151a28':'#e4e9f2'),v='@view-transition{navigation:auto}html{background:'+c+'}',s=document.createElement('style');s.textContent=v+'body{opacity:0}';document.head.appendChild(s);var off=function(){s.textContent=v};addEventListener('DOMContentLoaded',function(){requestAnimationFrame(off)});setTimeout(off,2500)}catch(e){}})()</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Rhythm Me — Волны на год</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script><script src="theme.js?v=tpxlob"></script>
-<script src="lived.js?v=tpxewm"></script><script src="pairviz.js?v=tpw4cw"></script><script src="ring.js?v=tpw4cw"></script><script src="legendrow.js?v=tpxxv0"></script><script src="ringview.js?v=tpw4cw"></script><script src="tuner.js?v=tpw3bi"></script><script src="pairday.js?v=tpvm3n"></script><script src="pyidx.js?v=tpvpmn"></script><script src="wavecore.js?v=tpwfxk"></script>
+<script src="https://telegram.org/js/telegram-web-app.js"></script><script src="theme.js?v=tpxysx"></script>
+<script src="lived.js?v=tpxewm"></script><script src="daytone.js?v=tpxya7"></script><script src="pairviz.js?v=tpw4cw"></script><script src="ring.js?v=tpw4cw"></script><script src="legendrow.js?v=tpxxv0"></script><script src="ringview.js?v=tpw4cw"></script><script src="tuner.js?v=tpw3bi"></script><script src="pairday.js?v=tpvm3n"></script><script src="pyidx.js?v=tpvpmn"></script><script src="wavecore.js?v=tpwfxk"></script>
 <style>
 html,body{margin:0;background:#f8f4ea;color:#1f2a4a;font-family:"DejaVu Sans",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none}
 #wrap{max-width:720px;margin:0 auto;padding:8px 8px 16px}
@@ -228,7 +228,7 @@ function dayCard(){ const v=ix(sel), x=dt(sel), ymd=x.toISOString().slice(0,10).
   const lab=v==null?'':v>=90?E1+' один из самых лёгких дней года для общения':v>=70?E1+' лёгкий день для общения':v<=10?E2+' один из самых трудных дней года — больше бережности':v<=30?E2+' непростой день — больше бережности':'⚪ обычный день';
   el('day').innerHTML=`<h3>${x.getUTCDate()} ${MON[x.getUTCMonth()]} ${x.getUTCFullYear()}, ${WD[x.getUTCDay()]}${sel===TOD?' · сегодня':''}</h3>`
     +(v!=null?`<div>Индекс взаимодействия${SEL()?' (для выбранных людей и чакр)':''}: <b>${v}</b> из 100 — ${lab}</div>`+(CORE?`<div class="m">Отдельная оценка: на даты подъёмов, спадов и ядра не влияет.</div>`:'')+``:'')
-    +members.map((m,i)=>{if(!SWHO().includes(i)) return ''; const b=Math.round(bgOf(m,sel,SKS()));return `<div class="row"><span class="dot" style="background:${MCOL[i%MCOL.length]}"></span><span class="n">${esc(m.n)} — общий фон</span><span class="v">${b>=60?'🟢':b>=40?'🟡':'🔴'} ${b}%</span></div>`}).join('')
+    +members.map((m,i)=>{if(!SWHO().includes(i)) return ''; const b=Math.round(bgOf(m,sel,SKS()));return `<div class="row"><span class="dot" style="background:${MCOL[i%MCOL.length]}"></span><span class="n">${esc(m.n)} — общий фон</span><span class="v">${DAYTONE.emoji(b)} ${b}%</span></div>`}).join('')
     +(q.get('ci')?`<button class="pdbtn" id="pdg">💬 Как вы взаимодействуете в этот день ${PDWO?'▲':'▼'}</button>${PDWO?pdwHtml(x):''}`:'');
   const b=el('pdg'); if(b) b.onclick=()=>{ PDWO=!PDWO; dayCard(); };   // описание открывается тут же, в этом окне (владелец 06.12); выбранные вверху люди учитываются
   pich(); }
