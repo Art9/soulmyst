@@ -358,7 +358,7 @@ function draw(){
     for(let i=0;i<N;i++){const d=center-BEFORE+i,sc=dayScore(d),cx=L+(i+.5)*CW,sup=sc>=th;
       if(sup&&!RW()) s+=`<rect x="${L+i*CW}" y="${TT}" width="${CW}" height="${B-TT}" fill="${PL.superBand}" opacity="${PL.superOp}"/>`;
       if(sc>0){const a=Math.min(1,sc/th);s+=`<rect x="${L+i*CW+2}" y="14" width="${CW-4}" height="52" rx="8" fill="${sup?'#c0392b':'#e0a030'}" opacity="${sup?1:.25+.5*a}"/>`;
-        s+=`<text x="${cx}" y="${sup?40:50}" font-size="${sup?26:24}" font-weight="bold" fill="${sup?'#fff':PL.superTxt}" text-anchor="middle">${sup?'⚡':Math.max(1,Math.round(sc))}</text>`;if(sup)s+=`<text x="${cx}" y="62" font-size="18" fill="#fff" text-anchor="middle">${Math.round(sc)}</text>`;}}
+        s+=`<text x="${cx}" y="${sup?40:50}" font-size="${sup?26:24}" font-weight="bold" fill="${sup?'#fff':PL.superTxt}" text-anchor="middle">${sup?'⚡':Math.max(1,Math.round(sc))}</text>`;if(sup)s+=`<text x="${cx}" y="62" font-size="18" fill="#fff" text-anchor="middle">${Math.round(sc)}</text>`;if(sup&&RW())s+=`<rect x="${L+i*CW}" y="67" width="${CW}" height="8" fill="#d62828"/>`;}}   // ⚡ при rw: тонкая красная полоска под значком, у самого графика (шаг 3, 12.12.2026)
   }
   const PILL=(()=>{ if(WM||EMB) return null; const dt=new Date(today+sel*DAY), tx='◆ '+dt.getUTCDate()+' '+X.mon[dt.getUTCMonth()].slice(0,3)+', '+X.wd[dt.getUTCDay()], wv=tx.length*18+30; return {tx,wv,cx:Math.max(L+wv/2+2,Math.min(R-wv/2-2,x(sel)))}; })();   // ◆ label of the chosen day; drag the finger to move it
   for(let i=0;i<N;i++){
