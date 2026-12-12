@@ -1,0 +1,20 @@
+// Цвет дня по общему фону — ОДИН источник правды (владелец 12.12.2026): столбик, клетка календаря, ▲ выбранного дня,
+// точки круга, карта года и значки 🟢/🔴 берут цвет отсюда. Над 50% — зелёный, под 50% — красный (знак = знак столбика),
+// чем сильнее отход от 50%, тем гуще цвет; около 50% — почти прозрачный. Цвета — из палитры PL (barUp / barDn), без порогов 60/40.
+(function(g){
+  const DEV=25;   // отход от 50 пунктов, при котором цвет уже самый густой
+  // pc — общий фон дня, 0..100 (= (avg+1)*50, avg — высота столбика −1..1)
+  const toneOf=pc=>{ const d=pc-50; return {hue:d>0?'up':d<0?'down':'mid', strength:Math.min(1,Math.abs(d)/DEV)}; };
+  // среднее значение рядов S (каждый с f(d) в −1..1) — ровно то, что рисует столбик
+  const avg=(S,d)=>S.reduce((a,sr)=>a+sr.f(d),0)/S.length;
+  const pcOf=a=>(a+1)*50;
+  // общий фон дня d (в %) — ОДНА функция и для столбика, и для клетки календаря; tm — среднее по чакрам (режим чакр) вместо среднего по рядам
+  const dayPc=(S,d,tm)=>pcOf(tm?tm(d):avg(S,d));
+  const rgb=h=>{ h=h.replace('#',''); if(h.length===3) h=h.split('').map(c=>c+c).join(''); return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16)); };
+  // цвет заливки: прозрачность растёт с насыщенностью от lo до hi; 'mid' — без цвета
+  const fill=(PL,pc,lo,hi)=>{ const t=toneOf(pc); if(t.hue==='mid') return 'rgba(0,0,0,0)'; const c=rgb(t.hue==='up'?PL.barUp:PL.barDn);
+    return 'rgba('+c[0]+','+c[1]+','+c[2]+','+(lo+(hi-lo)*t.strength).toFixed(3)+')'; };
+  const bar=(PL,pc)=>pc>=50?PL.barUp:PL.barDn;   // столбик: тот же знак (над 50% — зелёный)
+  const emoji=pc=>{ const h=toneOf(pc).hue; return h==='up'?'🟢':h==='down'?'🔴':'⚪'; };
+  g.DAYTONE={toneOf,avg,pcOf,dayPc,fill,bar,emoji,DEV};
+})(typeof window!=='undefined'?window:globalThis);
