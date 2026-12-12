@@ -180,7 +180,9 @@ function chart(){ const o=VIS[PI]; let s=`<rect width="1080" height="800" fill="
   if(CY){ const cw=(CR-CL)/(HI-LO+1), y0=CB+70; s+=`<text x="${CL-8}" y="${y0+17}" font-size="20" fill="#5a5040" text-anchor="end">🌸</text>`;
     for(let d=LO;d<=HI;d++){ const c=cyDay(base+d*DAY); if(!c) continue; const fw=c.n>=c.ov-5&&c.n<=c.ov, pm=c.n>=c.L-3&&c.n>c.P, k=c.n<=c.P?'p':fw?'o':pm?'m':null; if(!k) continue;
       s+=`<rect x="${cx(d)-cw/2+1}" y="${y0}" width="${cw-2}" height="24" rx="4" fill="${CYCOL[k]}" fill-opacity="${c.fut?.55:.85}"${c.n===c.ov&&!c.fut?` stroke="#1f2a4a" stroke-width="2"`:''}/>`; }
-    s+=`<text x="${CR}" y="${y0+44}" font-size="17" fill="#8a7a5a" text-anchor="end">🌸 цикл: ${CORE_RW?'розовое — месячные, бирюзовое — окно зачатия, серо-синее — дни перед месячными':'красное — месячные, зелёное — окно зачатия, сиреневое — дни перед месячными'} (расчёт примерный)</text>`; }
+    { const cyLegend=[[CYCOL.p,'месячные'],[CYCOL.o,'окно зачатия'],[CYCOL.m,'дни перед месячными']]; let lx=CL; s+=`<text x="${lx}" y="${y0+39}" font-size="17" fill="#8a7a5a">🌸 цикл:</text>`; lx+=92;
+      cyLegend.forEach(([col,t])=>{ s+=`<rect x="${lx}" y="${y0+28}" width="28" height="11" rx="3" fill="${col}"/><text x="${lx+34}" y="${y0+39}" font-size="17" fill="#8a7a5a">${t}</text>`; lx+=34+t.length*10+24; });
+      s+=`<text x="${lx}" y="${y0+39}" font-size="17" fill="#8a7a5a">(расчёт примерный)</text>`; } }
   // legend
   let lx=CL; s+=`<line x1="${lx}" y1="${CB+90+LOF}" x2="${lx+44}" y2="${CB+90+LOF}" stroke="#1f2a4a" stroke-width="9"/><text x="${lx+52}" y="${CB+98+LOF}" font-size="22" fill="#1f2a4a">взаимодействие${CORE?' — отдельная оценка':''}</text>`; lx+=CORE?560:260;
   s+=`<line x1="${lx}" y1="${CB+90+LOF}" x2="${lx+44}" y2="${CB+90+LOF}" stroke="#b8860b" stroke-width="7"/><text x="${lx+52}" y="${CB+98+LOF}" font-size="22" fill="#1f2a4a">${gn}</text>`; lx=CL; let LY=CB+132+LOF;   // люди — второй строкой легенды, чтобы все поместились
