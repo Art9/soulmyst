@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Rhythm Me — Волны на год</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script><script src="theme.js?v=tpxlob"></script>
-<script src="lived.js?v=tpxewm"></script><script src="pairviz.js?v=tpw4cw"></script><script src="ring.js?v=tpw4cw"></script><script src="ringview.js?v=tpw4cw"></script><script src="tuner.js?v=tpw3bi"></script><script src="pairday.js?v=tpvm3n"></script><script src="pyidx.js?v=tpvpmn"></script><script src="wavecore.js?v=tpwfxk"></script>
+<script src="lived.js?v=tpxewm"></script><script src="pairviz.js?v=tpw4cw"></script><script src="ring.js?v=tpw4cw"></script><script src="legendrow.js?v=tpxxv0"></script><script src="ringview.js?v=tpw4cw"></script><script src="tuner.js?v=tpw3bi"></script><script src="pairday.js?v=tpvm3n"></script><script src="pyidx.js?v=tpvpmn"></script><script src="wavecore.js?v=tpwfxk"></script>
 <style>
 html,body{margin:0;background:#f8f4ea;color:#1f2a4a;font-family:"DejaVu Sans",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none}
 #wrap{max-width:720px;margin:0 auto;padding:8px 8px 16px}
@@ -186,7 +186,8 @@ function chart(){ const o=VIS[PI]; let s=`<rect width="1080" height="800" fill="
   // legend
   let lx=CL; s+=`<line x1="${lx}" y1="${CB+90+LOF}" x2="${lx+44}" y2="${CB+90+LOF}" stroke="#1f2a4a" stroke-width="9"/><text x="${lx+52}" y="${CB+98+LOF}" font-size="22" fill="#1f2a4a">взаимодействие${CORE?' — отдельная оценка':''}</text>`; lx+=CORE?560:260;
   s+=`<line x1="${lx}" y1="${CB+90+LOF}" x2="${lx+44}" y2="${CB+90+LOF}" stroke="#b8860b" stroke-width="7"/><text x="${lx+52}" y="${CB+98+LOF}" font-size="22" fill="#1f2a4a">${gn}</text>`; lx=CL; let LY=CB+132+LOF;   // люди — второй строкой легенды, чтобы все поместились
-  members.forEach((m,i)=>{ if(lx>980){ lx=CL; LY+=36; } s+=`<line x1="${lx}" y1="${LY}" x2="${lx+40}" y2="${LY}" stroke="${MCOL[i%MCOL.length]}" stroke-width="5" stroke-dasharray="${DASH[i%DASH.length]}"/><text x="${lx+46}" y="${LY+8}" font-size="22" fill="#1f2a4a">${esc(m.n).slice(0,14)}</text>`; lx+=70+Math.min(14,m.n.length)*13; });
+  const LP=LEGENDROW.place(members.map(m=>m.n),CL,1070); LY=CB+132+LOF+36*(LP.length?LP[LP.length-1].row:0);
+  members.forEach((m,i)=>{ const p=LP[i], yy=CB+132+LOF+36*p.row; s+=`<line x1="${p.x}" y1="${yy}" x2="${p.x+40}" y2="${yy}" stroke="${MCOL[i%MCOL.length]}" stroke-width="5" stroke-dasharray="${DASH[i%DASH.length]}"/><text x="${p.x+46}" y="${yy+8}" font-size="22" fill="#1f2a4a">${esc(p.t)}</text>`; });
   const sv=el('c'), HH=Math.max(800,LY+30); s=s.replace('height="800" fill="#f8f4ea"',`height="${HH}" fill="#f8f4ea"`); sv.setAttribute('viewBox',`0 0 1080 ${HH}`); sv.innerHTML=s; postBio(); }
 hDrag(el('c'),ev=>{const r=el('c').getBoundingClientRect(),xx=(ev.clientX-r.left)/r.width*1080,d=Math.round(LO+(xx-CL)/((CR-CL)/(HI-LO+1))-.5); const nd=Math.max(LO,Math.min(HI,d)); if(nd!==sel){sel=nd;chart();dayCard();try{W.HapticFeedback.selectionChanged()}catch(e){}}});
 
