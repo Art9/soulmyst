@@ -19,10 +19,10 @@
   // «Расцвет» (владелец 12.12.2026): общий фон дня выше 75% — тот же pc, что красит столбик и клетку; один порог для человека, пары и круга
   const BLOOM=75, isBloom=pc=>pc>BLOOM;
   const bloomDays=(S,from,to,tm)=>{ const o=[]; for(let d=from;d<=to;d++) if(isBloom(dayPc(S,d,tm))) o.push(d); return o; };
-  // «Затишье» 🍂 (владелец 12.12.2026) — зеркало Расцвета: общий фон дня НИЖЕ 25% (строго); тот же pc, что у столбика и клетки; не то же, что «Период тишины» (слабейшие ~10% дней года)
+  // «Затишье» (батарея; владелец 12.12.2026) — зеркало Расцвета: общий фон дня НИЖЕ 25% (строго); тот же pc, что у столбика и клетки; не то же, что «Период тишины» (слабейшие ~10% дней года)
   const LULL=25, isLull=pc=>pc<LULL;
   const lullDays=(S,from,to,tm)=>{ const o=[]; for(let d=from;d<=to;d++) if(isLull(dayPc(S,d,tm))) o.push(d); return o; };
-  // «Впадина» 🌑 — зеркало «Лучшего дня» 👑: самый низкий общий фон в ±7 днях (≈2 недели), не выше 48% (зеркало 52%), и фон следующего дня выше (день поворота).
+  // «Впадина волны» (жёлтая батарея) — зеркало «Лучшего дня» 👑: самый низкий общий фон в ±7 днях (≈2 недели), не выше 48% (зеркало 52%), и фон следующего дня выше (день поворота).
   // pcAt(d) — общий фон дня d в %; день у границы, после которого фон ещё падает, впадиной не считается
   const TROUGH_MAX=48, TROUGH_SPAN=7;
   const isTrough=(pcAt,d)=>{ const m=pcAt(d); if(m>TROUGH_MAX||!(pcAt(d+1)>m)) return false; for(let k=-TROUGH_SPAN;k<=TROUGH_SPAN;k++) if(k&&pcAt(d+k)<m) return false; return true; };
@@ -33,5 +33,9 @@
   // плавный фон графика (12.12.2026): stop на центре каждого дня; цвет = знак дня, прозрачность = насыщенность × GRAD_MAX; около 50% — прозрачно
   const GRAD_MAX=.3;
   const gradStops=(PL,pcs)=>pcs.map((pc,i)=>{ const t=toneOf(pc); return {offset:(i+.5)/pcs.length, color:t.hue==='down'?PL.barDn:PL.barUp, opacity:t.hue==='mid'?0:GRAD_MAX*t.strength}; });
-  g.DAYTONE={gradStops,GRAD_MAX,toneOf,avg,pcOf,dayPc,fill,bar,emoji,DEV,BLOOM,isBloom,bloomDays,LULL,isLull,lullDays,TROUGH_MAX,isTrough,pickTrough};
+  // Значок-батарея (владелец 12.12.2026) — ОДИН источник для клетки, карточки дня, легенды и кнопок: тёмный корпус, красная заливка в треть, торец;
+  // контур белый — «Затишье», жёлтый (толще) — «Впадина волны». size — ширина в px (высота = 0.6 ширины)
+  const BAT_WHITE='rgb(255,255,255)', BAT_YELLOW='#f0c43a';
+  const batSvg=(outline,size)=>{ const sw=outline===BAT_YELLOW?6:5; return `<svg class="bat" width="${size}" height="${+(size*.6).toFixed(1)}" viewBox="0 0 100 60" style="width:${size}px;height:${+(size*.6).toFixed(1)}px;max-width:none;display:inline-block;vertical-align:middle;flex:none" aria-hidden="true"><rect x="4" y="8" width="78" height="44" rx="8" fill="#1b1424" stroke="${outline}" stroke-width="${sw}"/><rect x="84" y="20" width="9" height="20" rx="2" fill="${outline}"/><rect x="11" y="15" width="24" height="30" rx="4" fill="#ff4d4d"/></svg>`; };
+  g.DAYTONE={batSvg,BAT_WHITE,BAT_YELLOW,gradStops,GRAD_MAX,toneOf,avg,pcOf,dayPc,fill,bar,emoji,DEV,BLOOM,isBloom,bloomDays,LULL,isLull,lullDays,TROUGH_MAX,isTrough,pickTrough};
 })(typeof window!=='undefined'?window:globalThis);
