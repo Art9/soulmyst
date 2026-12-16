@@ -112,14 +112,14 @@ pt:{h:'Atividade diária dos chakras',hg:'Biorritmos do círculo',hint:'Deslize 
 // shared web link (?s=CODE): ask the bot's server for the chart, then show it (name and birth date never travel in the link)
 { const h0=location.hash.slice(1), m=/(?:^|[?&#])s=([A-Za-z0-9]{6,12})(?:&|$)/.exec(location.search)||/(?:^|&)s=([A-Za-z0-9]{6,12})(?:&|$)/.exec(h0);
   if(m&&!/(^|&)[bm]=/.test(h0)){ const ru=/^(ru|uk|be|kk)/.test(navigator.language||'ru'); document.body.innerHTML='<p style="text-align:center;margin-top:40vh;font:18px sans-serif">⏳</p>';
-    fetch('https://rhythm.51-20-86-87.sslip.io/sh?c='+m[1]).then(r=>r.ok?r.json():Promise.reject()).then(j=>{ history.replaceState(null,'',location.pathname+location.search+'#'+j.h); location.reload(); })
+    fetch('https://rhythm.51-20-13-36.sslip.io/sh?c='+m[1]).then(r=>r.ok?r.json():Promise.reject()).then(j=>{ history.replaceState(null,'',location.pathname+location.search+'#'+j.h); location.reload(); })
       .catch(()=>{ document.body.innerHTML='<p style="text-align:center;margin:35vh 20px 0;font:19px sans-serif;color:#1f2a4a">'+(ru?'⌛ Эта ссылка устарела или отправитель её отключил.':'⌛ This link has expired or the sender turned it off.')+'</p>'; });
     throw 'shared-link-loading'; } }
 // the tabbed app (?app=1, opened from the bot): the person's data comes fresh from the bot's server by Telegram initData, not from the link
 const APP=/[?&]app=1(&|$)/.test(location.search);
 if(APP){ const h0=location.hash.slice(1), W=window.Telegram&&Telegram.WebApp, l0=(W&&W.initDataUnsafe&&W.initDataUnsafe.user&&W.initDataUnsafe.user.language_code)||'ru', ru=/^(ru|uk|be|kk)/.test(l0);
   if(!/(^|&)[bm]=/.test(h0)&&W&&W.initData){ const msg=(t,b)=>{ document.body.innerHTML='<p style="text-align:center;margin:33vh 22px 14px;font:19px/1.4 sans-serif;color:#1f2a4a">'+t+'</p>'+(b?'<p style="text-align:center"><button id="ab" style="font-size:17px;padding:10px 18px;border:0;border-radius:10px;background:#1f2a4a;color:#fff">'+b+'</button></p>':''); };
-    msg('⏳'); fetch('https://rhythm.51-20-86-87.sslip.io/app',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:W.initData})})
+    msg('⏳'); fetch('https://rhythm.51-20-13-36.sslip.io/app',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:W.initData})})
       .then(r=>r.ok?r.json():Promise.reject()).then(j=>{ if(j.h){ history.replaceState(null,'',location.pathname+location.search+'#'+j.h); location.reload(); return; }
         const r2=(j.l||'ru')==='ru'; msg(r2?'📈 Чтобы открыть ваш график, сначала укажите дату рождения в боте.':'📈 To open your chart, first enter your birth date in the bot.',r2?'◂ В бот':'◂ To the bot');
         document.getElementById('ab').onclick=()=>{ try{W.openTelegramLink('https://t.me/RhythmMeBot?start=menu');setTimeout(()=>W.close(),400)}catch(e){} }; })
@@ -575,7 +575,7 @@ function dayCards(){ const ok=DL&&!WM; if(window.RVX) try{ el('rgc').style.displ
   try{el('lun').innerHTML=secWrap('lun',lunarHtml(sel));}catch(e){el('lun').style.display='none';} figDraw();   // pictures first: chart → calendar → chakra figure, then the texts
   el('bio').classList.toggle('sc',!GROUP); el('bio').innerHTML=GROUP?groupBioHtml(sel):secWrap('bio',bioHtml(sel)); if(GROUP) armGW(); }
 function rememberPlace(){ if(GROUP||SH||!window.BACKTO) return ''; const s={t:Date.now(), b:q.get('b'), p:q.get('p')||'', pi:window.PI_NOW||0, w:WM?1:0, wi:WM?WI:0, sel, center, pin:PIN, y:window.scrollY}; BACKTO.save(s); return BACKTO.pack(s); }
-{ const bn=q.get('bn')||'RhythmMeBot', go=p=>{const bk=p==='addperson'?rememberPlace():'';if(window.rdTab&&rdTab(p))return; try{const W=Telegram.WebApp;if(W.initData&&!W.initDataUnsafe.query_id){W.sendData(p);return}const vl=()=>{W.openTelegramLink(`https://t.me/${bn}?start=${p}`);setTimeout(()=>W.close(),400)};if((p==='menu'||p==='addperson'||/^shc?_/.test(p))&&W.initData){fetch('https://rhythm.51-20-86-87.sslip.io/ta',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:W.initData,pl:p,bk:bk||undefined})}).then(r=>{if(!r.ok)throw 0;W.close()}).catch(vl);return}vl()}catch(e){location.href=`https://t.me/${bn}?start=${p}`}};
+{ const bn=q.get('bn')||'RhythmMeBot', go=p=>{const bk=p==='addperson'?rememberPlace():'';if(window.rdTab&&rdTab(p))return; try{const W=Telegram.WebApp;if(W.initData&&!W.initDataUnsafe.query_id){W.sendData(p);return}const vl=()=>{W.openTelegramLink(`https://t.me/${bn}?start=${p}`);setTimeout(()=>W.close(),400)};if((p==='menu'||p==='addperson'||/^shc?_/.test(p))&&W.initData){fetch('https://rhythm.51-20-13-36.sslip.io/ta',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:W.initData,pl:p,bk:bk||undefined})}).then(r=>{if(!r.ok)throw 0;W.close()}).catch(vl);return}vl()}catch(e){location.href=`https://t.me/${bn}?start=${p}`}};
   el('bb').innerHTML=`<button id="bm">${LX.menu}</button>`+(GROUP||SH?'':`<button id="bd">${LX.bd}</button>`);
   el('bm').onclick=()=>go('menu'); if(SH&&!(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData)) el('bm').style.display='none';   // shared chart in a plain browser: no bot menu
   if(!GROUP&&!SH) el('bd').onclick=()=>go('addperson'); window._go=go;
@@ -924,7 +924,7 @@ if(BACK){ const wr=el('wrap'); wr.style.visibility='hidden';   // no glimpse of 
     const sw=el('swb'); if(sw) sw.style.display='none';
     const put=()=>{ if(hands) return; window.scrollTo(0,BACK.y); if(n===2) wr.style.visibility=''; if(++n<20) setTimeout(put,150); else told(); }; put(); },30);
   // a short note to the bot's journal: where the page was meant to be and where it is
-  const told=()=>{ try{const W=Telegram.WebApp; if(W.initData) fetch('https://rhythm.51-20-86-87.sslip.io/ta',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:W.initData,pl:'back_'+Math.round(BACK.y)+'_'+Math.round(window.scrollY)+'_'+(q.get('bk')?1:0)})}).catch(()=>{})}catch(e){} };
+  const told=()=>{ try{const W=Telegram.WebApp; if(W.initData) fetch('https://rhythm.51-20-13-36.sslip.io/ta',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:W.initData,pl:'back_'+Math.round(BACK.y)+'_'+Math.round(window.scrollY)+'_'+(q.get('bk')?1:0)})}).catch(()=>{})}catch(e){} };
   setTimeout(()=>{ wr.style.visibility=''; },900); }
 // the tabbed app: bottom tab bar (stage 1 — only «Мой день» works, the other tabs show what is coming)
 if(APP){ const TD={ru:[['📈','Мой день'],['💞','Пары'],['🌊','Волны'],['👤','Я'],'Скоро здесь',['Ваши пары и круги из бота — с их графиками.','Волны на год для выбранной пары.','Ваш Ранг Души, ссылки, настройки, справка и язык.'],'Пока это можно открыть в боте:','◂ Открыть бот'],
