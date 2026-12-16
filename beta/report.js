@@ -7,5 +7,5 @@
   b.id='rep'; b.textContent='🐞 Сообщить об ошибке';
   b.style.cssText='display:block;margin:10px auto 18px;min-height:44px;padding:8px 16px;border:0;background:none;color:inherit;font:inherit;opacity:.8;text-decoration:underline;text-underline-offset:3px';
   b.onclick=()=>{ if(!T||!T.initData) return; const link=()=>{ T.openTelegramLink('https://t.me/'+(q.get('bn')||'SoulMystBot')+'?start=err_'+page); setTimeout(()=>T.close(),400); };
-    fetch('https://rank.51-20-86-87.sslip.io/ta',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:T.initData,pl:'err_'+page})}).then(r=>{ if(!r.ok) throw 0; T.close(); }).catch(link); };
+    fetch('https://rank.51-20-13-36.sslip.io/ta',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:T.initData,pl:'err_'+page})}).then(r=>{ if(!r.ok) throw 0; T.close(); }).catch(link); };
   (document.getElementById('bb')||document.body.lastElementChild).insertAdjacentElement('afterend',b); })();
