@@ -84,7 +84,7 @@ window.RD_PALS={
 (()=>{ let t=0,ss={}; try{ if(window!==top&&parent.location.origin===location.origin) return }catch(e){}   // страница внутри страницы: вкладки уже есть
   try{ ss=sessionStorage; t=+new URLSearchParams(location.search).get('tb')||+ss.getItem('sm_tb')||0; if(t) ss.setItem('sm_tb',t) }catch(e){} if(!(t>=1&&t<=3)) return;
   const th=()=>{ try{return JSON.parse(localStorage.getItem('rd_ui')||'{}').th||'auto'}catch(e){return 'auto'} }, dark=()=>{ const h=th(); return h==='night'||h==='auto'&&!!(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.colorScheme==='dark') };
-  const open=x=>{ const P=(window.Telegram&&Telegram.WebView&&Telegram.WebView.initParams)||{}; location.href='https://rhythm.51-20-86-87.sslip.io/app?p=win&th='+th()+x+'#'+Object.keys(P).filter(k=>/^tgWebApp/.test(k)&&P[k]!=null).map(k=>k+'='+encodeURIComponent(P[k])).join('&') };
+  const open=x=>{ const P=(window.Telegram&&Telegram.WebView&&Telegram.WebView.initParams)||{}; location.href='https://rhythm.51-20-13-36.sslip.io/app?p=win&th='+th()+x+'#'+Object.keys(P).filter(k=>/^tgWebApp/.test(k)&&P[k]!=null).map(k=>k+'='+encodeURIComponent(P[k])).join('&') };
   window.rdTab=p=>p==='addperson'?(open('&t=3&add=1'),true):p==='menu'?(open('&t=3'),true):false;
   const draw=()=>{ try{Telegram.WebApp.BackButton.hide()}catch(e){} const d=dark(), n=document.createElement('nav'), s=document.createElement('style'), ac=d?'#e0bd62':th()==='lav'?'#5b3f99':'#1f3f7a';
     const bg=getComputedStyle(document.body).backgroundColor, ln=d?'#3a4260':th()==='lav'?'#c3b5ec':'#cdd5e3', tx=d?'#e9ecf6':'#23262f', card=d?'#1e2436':th()==='lav'?'#f8f5ff':'#fff', on=d?'rgb(26,26,34)':'#fff';
