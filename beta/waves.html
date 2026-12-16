@@ -249,7 +249,7 @@ function hDrag(node,act){ let g=null;
   node.addEventListener('pointerup',e=>{ if(g&&!g.m) act(e); g=null; }); node.addEventListener('pointercancel',()=>g=null); }
 // ---- bottom buttons ----
 const bn=q.get('bn')||'SoulMystBot', go=p=>{if(window.rdTab&&rdTab(p))return;try{if(W.initData&&!W.initDataUnsafe.query_id){W.sendData(p);return} const vl=()=>{W.openTelegramLink(`https://t.me/${bn}?start=${p}`);setTimeout(()=>W.close(),400)};   // menu: the bot shows it by server call, then the window CLOSES (no minimized leftover)
-  if(p==='menu'&&W.initData){fetch('https://rank.51-20-86-87.sslip.io/ta',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:W.initData,pl:p})}).then(r=>{if(!r.ok)throw 0;W.close()}).catch(vl);return} vl()}catch(e){location.href=`https://t.me/${bn}?start=${p}`}};
+  if(p==='menu'&&W.initData){fetch('https://rank.51-20-13-36.sslip.io/ta',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:W.initData,pl:p})}).then(r=>{if(!r.ok)throw 0;W.close()}).catch(vl);return} vl()}catch(e){location.href=`https://t.me/${bn}?start=${p}`}};
 el('bb').innerHTML=`<button class="btn" id="gc2"></button><button class="btn" id="bm">◂ Главное меню</button>`;
 el('bm').onclick=()=>go('menu');
 { const ct=new URLSearchParams(location.hash.slice(1)).get('ct'), BN={pair:'Биоритмы пары',family:'Биоритмы семьи',work:'Биоритмы команды',pals:'Биоритмы друзей'}; if(BN[ct]) el('gc').textContent='📈 '+BN[ct]; }
